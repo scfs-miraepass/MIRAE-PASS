@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "yarn@4.19.0",
   "engines": {
-    "node": ">=24"
+    "node": ">=26.13"
   },
   "workspaces": [
     "client",

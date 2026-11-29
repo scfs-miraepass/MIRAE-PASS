@@ -35,7 +35,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: 'package.json'
           cache: 'yarn'
 
       # Pages 사이트의 하위 경로(/MIRAE-PASS 등)를 알아냅니다.
