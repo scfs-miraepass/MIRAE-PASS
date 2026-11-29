@@ -208,7 +208,7 @@ const onDelete = () => {
 
                     <!-- 메모 (확인 단계에서만 표시) -->
                     <Motion
-                        class="w-full"
+                        class="w-full px-5"
                         :initial="{ marginTop: '-1.625rem', opacity: 0 }"
                         :animate="{
                             marginTop: !isConfirm ? '-1.625rem' : '1.5rem',
