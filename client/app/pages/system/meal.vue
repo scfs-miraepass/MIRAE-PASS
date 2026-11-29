@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MealInfo } from "@miraepass/api-client";
+import { useSwipe } from "@vueuse/core";
 
 definePageMeta({
     permissions: [ UserPermission.VIEW_MEAL ],
@@ -41,6 +42,21 @@ const moveDay = (direction: 1 | -1) => {
     slideDirection.value = direction;
     dayOffset.value = nextWeekday(dayOffset.value, direction);
 };
+// 모바일에서 좌우로 밀어 날짜를 넘깁니다. 왼쪽으로 밀면 다음 날, 오른쪽으로 밀면 이전 날입니다.
+const swipeArea = useTemplateRef<HTMLElement>("swipeArea");
+// 화면 가장자리에서 시작한 밀기는 브라우저 뒤로 가기 제스처와 겹치므로 무시합니다.
+const EDGE_GUARD = 24;
+const { coordsStart, lengthX, lengthY } = useSwipe(swipeArea, {
+    threshold: 60,
+    onSwipeEnd: (_, direction) => {
+        if (direction !== "left" && direction !== "right") return;
+        // 비스듬히 스크롤하다 날짜가 넘어가지 않게, 가로로 충분히 민 경우만 넘깁니다.
+        if (Math.abs(lengthX.value) < Math.abs(lengthY.value) * 1.5) return;
+        if (coordsStart.x < EDGE_GUARD || coordsStart.x > window.innerWidth - EDGE_GUARD) return;
+        moveDay(direction === "left" ? 1 : -1);
+    },
+});
+
 const returnToStart = () => {
     slideDirection.value = dayOffset.value > startOffset ? -1 : 1;
     dayOffset.value = startOffset;
@@ -127,42 +143,44 @@ const mealState = computed(() => {
         <p class="text-2xl font-bold text-gray-900 dark:text-white ml-1">급식</p>
     </div>
 
-    <div class="flex items-center justify-between">
-        <UButton @click="moveDay(-1)" color="neutral" variant="ghost" icon="i-ph-caret-left-bold" aria-label="이전 날" class="p-2 rounded-2xl hover:bg-accented active:bg-accented focus-visible:bg-accented" size="lg" />
-        <Transition :name="slideDirection === 1 ? 'meal-next' : 'meal-prev'" mode="out-in">
-            <div :key="dateQuery" class="text-center">
-                <p class="text-p0 font-semibold">{{ dateLabel }}</p>
-                <p class="text-ui-p2 light:text-black/50 dark:text-white/50 mt-0.5">{{ relativeLabel }}</p>
-            </div>
-        </Transition>
-        <UButton @click="moveDay(1)" color="neutral" variant="ghost" icon="i-ph-caret-right-bold" aria-label="다음 날" class="p-2 rounded-2xl hover:bg-accented active:bg-accented focus-visible:bg-accented" size="lg" />
-    </div>
+    <div ref="swipeArea">
+        <div class="flex items-center justify-between">
+            <UButton @click="moveDay(-1)" color="neutral" variant="ghost" icon="i-ph-caret-left-bold" aria-label="이전 날" class="p-2 rounded-2xl hover:bg-accented active:bg-accented focus-visible:bg-accented" size="lg" />
+            <Transition :name="slideDirection === 1 ? 'meal-next' : 'meal-prev'" mode="out-in">
+                <div :key="dateQuery" class="text-center">
+                    <p class="text-p0 font-semibold">{{ dateLabel }}</p>
+                    <p class="text-ui-p2 light:text-black/50 dark:text-white/50 mt-0.5">{{ relativeLabel }}</p>
+                </div>
+            </Transition>
+            <UButton @click="moveDay(1)" color="neutral" variant="ghost" icon="i-ph-caret-right-bold" aria-label="다음 날" class="p-2 rounded-2xl hover:bg-accented active:bg-accented focus-visible:bg-accented" size="lg" />
+        </div>
 
-    <hr class="border-default my-5" />
+        <hr class="border-default my-5" />
 
-    <!-- 내용 높이가 바뀌어도 화면이 위아래로 튀지 않게 최소 높이를 둡니다. -->
-    <div class="min-h-[60dvh] overflow-x-clip">
-        <Transition :name="slideDirection === 1 ? 'meal-next' : 'meal-prev'" mode="out-in">
-            <div :key="dateQuery">
-                <Transition name="meal-fade" mode="out-in">
-                    <div v-if="mealState === 'loading'" key="loading" class="space-y-10">
-                        <USkeleton v-for="i in 3" :key="i" class="h-52 rounded-2xl" />
-                    </div>
-                    <div v-else-if="mealState === 'meals'" key="meals" class="space-y-10">
-                        <MealCard v-for="item in meals" :key="item.type" :item="item" />
-                    </div>
-                    <div v-else-if="mealState === 'error'" key="error" class="text-center py-16 light:text-black/50 dark:text-white/50">
-                        <UIcon name="i-ph-warning-circle" class="text-h6" />
-                        <p class="text-p1 mt-2">급식을 불러오지 못했어요</p>
-                        <UButton @click="retry" color="neutral" variant="soft" class="mt-4 rounded-xl">다시 시도</UButton>
-                    </div>
-                    <div v-else key="empty" class="text-center py-16 light:text-black/50 dark:text-white/50">
-                        <UIcon name="i-ph-bowl-food" class="text-h6" />
-                        <p class="text-p1 mt-2">급식 정보가 없어요</p>
-                    </div>
-                </Transition>
-            </div>
-        </Transition>
+        <!-- 내용 높이가 바뀌어도 화면이 위아래로 튀지 않게 최소 높이를 둡니다. -->
+        <div class="min-h-[60dvh] overflow-x-clip">
+            <Transition :name="slideDirection === 1 ? 'meal-next' : 'meal-prev'" mode="out-in">
+                <div :key="dateQuery">
+                    <Transition name="meal-fade" mode="out-in">
+                        <div v-if="mealState === 'loading'" key="loading" class="space-y-10">
+                            <USkeleton v-for="i in 3" :key="i" class="h-52 rounded-2xl" />
+                        </div>
+                        <div v-else-if="mealState === 'meals'" key="meals" class="space-y-10">
+                            <MealCard v-for="item in meals" :key="item.type" :item="item" />
+                        </div>
+                        <div v-else-if="mealState === 'error'" key="error" class="text-center py-16 light:text-black/50 dark:text-white/50">
+                            <UIcon name="i-ph-warning-circle" class="text-h6" />
+                            <p class="text-p1 mt-2">급식을 불러오지 못했어요</p>
+                            <UButton @click="retry" color="neutral" variant="soft" class="mt-4 rounded-xl">다시 시도</UButton>
+                        </div>
+                        <div v-else key="empty" class="text-center py-16 light:text-black/50 dark:text-white/50">
+                            <UIcon name="i-ph-bowl-food" class="text-h6" />
+                            <p class="text-p1 mt-2">급식 정보가 없어요</p>
+                        </div>
+                    </Transition>
+                </div>
+            </Transition>
+        </div>
     </div>
 
     <!-- 플로팅 버튼이 마지막 급식 카드를 가리지 않도록 공간을 둡니다. -->
