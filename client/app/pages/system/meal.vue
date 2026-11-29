@@ -44,6 +44,9 @@ const moveDay = (direction: 1 | -1) => {
 const returnToStart = () => {
     slideDirection.value = dayOffset.value > startOffset ? -1 : 1;
     dayOffset.value = startOffset;
+    // 아래로 내려 본 상태에서 돌아가면 처음 날짜의 급식을 위에서부터 볼 수 있게 맨 위로 올립니다.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 };
 
 const queryAt = (offset: number) => dateAt(offset).toISOString().slice(0, 10);
