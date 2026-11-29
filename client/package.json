@@ -1,6 +1,6 @@
 {
     "name": "scfs-miraepass-front",
-    "version": "1.17.0",
+    "version": "1.18.0-dev.2",
     "type": "module",
     "private": true,
     "scripts": {
@@ -12,26 +12,28 @@
         "dev:build": "nuxt build && node .output/server/index.mjs"
     },
     "dependencies": {
-        "@miraepass/api-client": "workspace:*",
-        "@nuxt/fonts": "catalog:",
-        "@nuxt/ui": "catalog:",
-        "@nuxtjs/device": "4.0.0",
-        "@tailwindcss/vite": "^4.2.1",
-        "@vite-pwa/nuxt": "1.1.1",
-        "@vueuse/core": "catalog:",
-        "motion-v": "^2.0.0",
-        "nuxt": "catalog:",
-        "ofetch": "catalog:",
-        "tailwindcss": "catalog:",
-        "vue": "catalog:",
-        "vue-router": "^5.4.0",
-        "ws": "^8.18.3",
-        "zod": "catalog:"
+        "@miraepass/api-client": "workspace:^",
+        "@nuxt/fonts": "^1.2.1",
+        "@nuxt/ui": "^4.13.1",
+        "@nuxtjs/device": "^4.0.0",
+        "@tailwindcss/vite": "^4.3.5",
+        "@vite-pwa/nuxt": "^2.0.5",
+        "@vueuse/core": "^15.1.0",
+        "motion-v": "^2.13.0",
+        "nuxt": "^4.7.0",
+        "ofetch": "^1.5.1",
+        "rolldown": "~1.2.1",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8",
+        "vue": "^3.5.46",
+        "vue-router": "^5.5.3",
+        "ws": "^8.23.1",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@types/node": "catalog:",
-        "@types/ws": "^8.18.1",
-        "typescript": "catalog:",
-        "vue-tsc": "catalog:"
+        "@types/node": "^26.6.11",
+        "@types/ws": "^8.18.2",
+        "typescript": "^6.0.0",
+        "vue-tsc": "^3.3.14"
     }
 }

@@ -1,3 +1,17 @@
+# [1.18.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.18.0-dev.1...v1.18.0-dev.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **client:** 포인트 지급 화면의 메모 입력란 가독성 개선 ([#48](https://github.com/scfs-miraepass/MIRAE-PASS/issues/48)) ([760bad8](https://github.com/scfs-miraepass/MIRAE-PASS/commit/760bad87b66ab210149e47a991c1f9e5a7f0db2c))
+
+# [1.18.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.17.0...v1.18.0-dev.1) (2026-11-29)
+
+
+### Features
+
+* 급식 기능 추가 ([#44](https://github.com/scfs-miraepass/MIRAE-PASS/issues/44)) ([fbf2068](https://github.com/scfs-miraepass/MIRAE-PASS/commit/fbf2068615b67ab24af906cbce9ba8d6c02caee7))
+
 # [1.17.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.16.0...v1.17.0) (2026-11-25)
 
 
