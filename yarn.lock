@@ -1540,7 +1540,7 @@ __metadata:
   dependencies:
     "@hey-api/openapi-ts": "npm:^0.99.0"
     ofetch: "npm:^1.5.1"
-    typescript: "npm:^7.0.2"
+    typescript: "npm:^6.0.0"
     zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
