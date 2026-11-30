@@ -113,7 +113,7 @@ async def _release_limits(reservations: list[LimitReservation]):
 async def get_limit(auth_data: LoginDep, target_user_id: int):
     user, _ = auth_data
     student_limit = await _remaining_limit(_student_limit_key(target_user_id)[0], STUDENT_POINT_LIMIT)
-    if user.has_permission(UserPermission.NO_LIMIT_POINT):
+    if user.has_permission(UserPermission.MANAGE_POINT):
         return ResponseModel[GetLimitResponse](
             success=True,
             data=GetLimitResponse(limit=TEACHER_POINT_LIMIT, target_limit=student_limit),
@@ -142,7 +142,7 @@ async def get_limit_session(
     auth_data: LoginDep,
 ):
     user, _ = auth_data
-    if user.has_permission(UserPermission.NO_LIMIT_POINT):
+    if user.has_permission(UserPermission.MANAGE_POINT):
         return ResponseModel[int](success=True, data=TEACHER_POINT_LIMIT)
     limit = await _remaining_limit(_grant_limit_key(user.id)[0], TEACHER_POINT_LIMIT)
 
@@ -179,7 +179,7 @@ async def grant_points(
             detail="Permission denied.",
         )
 
-    no_limit = user.has_permission(UserPermission.NO_LIMIT_POINT)
+    no_limit = user.has_permission(UserPermission.MANAGE_POINT)
     grant_key, grant_expire = _grant_limit_key(user.id)
     student_key, student_expire = _student_limit_key(operation.target_user_id)
 
@@ -422,7 +422,7 @@ async def _get_ranking(
 
     conditions: Any = [Users.type == user_type]
     if user_type == UserType.teacher:
-        conditions.append(col(Users.permissions).op("&")(UserPermission.NO_LIMIT_POINT.value) == 0)
+        conditions.append(col(Users.permissions).op("&")(UserPermission.MANAGE_POINT.value) == 0)
 
     async with client.session as session:
         cached_count = await client.redis.get(count_cache_key)
