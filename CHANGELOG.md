@@ -1,3 +1,10 @@
+# [1.19.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.18.0...v1.19.0) (2026-11-30)
+
+
+### Features
+
+* 관리자용 포인트 지급 분리 ([#54](https://github.com/scfs-miraepass/MIRAE-PASS/issues/54)) ([9c23a23](https://github.com/scfs-miraepass/MIRAE-PASS/commit/9c23a23e736e7081b709a506f3f21376c284ebcb)), closes [#53](https://github.com/scfs-miraepass/MIRAE-PASS/issues/53)
+
 # [1.19.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.18.0...v1.19.0-dev.1) (2026-11-30)
 
 
