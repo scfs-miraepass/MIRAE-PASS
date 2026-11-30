@@ -2763,7 +2763,12 @@ export type GetLimitSessionPointLimitGetResponse = GetLimitSessionPointLimitGetR
 export type GrantPointsPointGrantPostData = {
     body: PointOperation;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Manage
+         */
+        manage?: boolean;
+    };
     url: '/point/grant';
 };
 

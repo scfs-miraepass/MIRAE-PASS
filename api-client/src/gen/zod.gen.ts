@@ -1017,6 +1017,10 @@ export const zGetLimitSessionPointLimitGetResponse = zResponseModelInt;
 
 export const zGrantPointsPointGrantPostBody = zPointOperation;
 
+export const zGrantPointsPointGrantPostQuery = z.object({
+    manage: z.boolean().optional().default(false)
+});
+
 /**
  * 정상적으로 지급이 되었음
  */
