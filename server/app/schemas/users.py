@@ -43,9 +43,11 @@ class UserPermission(IntFlag):
     GRANT_POINT = _GRANT_POINT | SEARCH_USER
     """포인트를 지급할 수 있는 권한"""
 
-    NO_LIMIT_POINT = 2**2
+    _MANAGE_POINT = 2**2
+    MANAGE_POINT = _MANAGE_POINT | SEARCH_USER
     """
-    제한 없이 포인트를 지급할 수 있는 권한
+    포인트 관리 권한
+    - 교사/학생 상관없으며 제한을 받지 않는 포인트 지급이 가능해짐
     **해당 권한을 가진 사용자는 포인트 랭킹에 표기되지 않습니다**
     """
 

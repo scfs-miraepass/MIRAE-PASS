@@ -739,6 +739,7 @@ export const zUserPermission = z.union([
     z.literal(2),
     z.literal(131074),
     z.literal(4),
+    z.literal(131076),
     z.literal(8),
     z.literal(16),
     z.literal(32),
@@ -1015,6 +1016,10 @@ export const zGetLimitPointLimitTargetUserIdGetResponse = zResponseModelGetLimit
 export const zGetLimitSessionPointLimitGetResponse = zResponseModelInt;
 
 export const zGrantPointsPointGrantPostBody = zPointOperation;
+
+export const zGrantPointsPointGrantPostQuery = z.object({
+    manage: z.boolean().optional().default(false)
+});
 
 /**
  * 정상적으로 지급이 되었음

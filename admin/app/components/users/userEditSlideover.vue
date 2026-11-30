@@ -39,7 +39,7 @@ const permissionList = [
     { label: '유저 검색', value: UserPermission.SEARCH_USER, description: '다른 유저의 정보를 검색하고 조회할 수 있는 권한' },
     { label: '포인트 차감(결제)', value: UserPermission._DEDUCT_POINT, description: '유저의 보유 포인트를 차감할 수 있는 권한' },
     { label: '포인트 지급', value: UserPermission._GRANT_POINT, description: '유저에게 포인트를 지급할 수 있는 권한' },
-    { label: '포인트 무제한', value: UserPermission.NO_LIMIT_POINT, description: '포인트 지급/차감 시 시스템 한도 제한을 받지 않는 권한' },
+    { label: '포인트 관리', value: UserPermission._MANAGE_POINT, description: '포인트를 관리할 수 있는 권한. 포인트 지급과 차감은 각각 권한을 따로 지급해야 합니다.' },
     { label: '퀘스트 생성', value: UserPermission.CREATE_QUEST, description: '새로운 퀘스트를 생성할 수 있는 권한' },
     { label: '퀘스트 관리', value: UserPermission.MANAGE_QUEST, description: '퀘스트 정보를 수정, 삭제 등 전반적으로 관리할 수 있는 권한' },
     { label: '스탬프 지급', value: UserPermission._GIVE_STAMP, description: '유저에게 스탬프를 부여할 수 있는 권한' },

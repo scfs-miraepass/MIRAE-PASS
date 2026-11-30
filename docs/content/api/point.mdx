@@ -8,7 +8,7 @@ import { Callout } from 'nextra/components'
 | --- | --- | --- | --- |
 | `GET` | `/point/limit` | [내 지급 한도 조회](#내-지급-한도-조회) | 로그인 |
 | `GET` | `/point/limit/{target_user_id}` | [지급 한도 조회](#지급-한도-조회) | 로그인 |
-| `POST` | `/point/grant` | [포인트 지급](#포인트-지급) | `GRANT_POINT` |
+| `POST` | `/point/grant` | [포인트 지급](#포인트-지급) | `GRANT_POINT`, `MANAGE_POINT` |
 | `POST` | `/point/deduct` | [포인트 차감](#포인트-차감) | `DEDUCT_POINT` |
 | `GET` | `/point/{target_user_id}` | [다른 유저의 포인트 조회](#다른-유저의-포인트-조회) | `VIEW_USER_POINT` |
 | `GET` | `/point/history` | [내 포인트 기록](#내-포인트-기록) | `VIEW_POINT_HISTORY` |
@@ -81,12 +81,13 @@ const max = Math.min(req.data!.data.limit, req.data!.data.target_limit)
 | 본문 | `amount` | 숫자 | ○ | 지급할 포인트 (1 이상) |
 | 본문 | `memo` | 문자 | | 지급 이유 (예: `"수업 참여"`). 학생의 포인트 기록에 표시됩니다. |
 | 본문 | `change_type` | [기록 종류](#기록-종류) | | 기록 종류를 직접 지정할 때 사용합니다. |
+| 쿼리 | `manage` | 참/거짓 | | 관리자 지급 여부. `MANAGE_POINT` 권한이 필요하며.<br />포인트 한도에 영향받지 않습니다. |
 
 **응답** `204` — 본문이 없습니다.
 
 | 오류 | 이유 |
 | --- | --- |
-| `403` | `GRANT_POINT` 권한이 없습니다. |
+| `403` | `GRANT_POINT`, `MANAGE_POINT`(manage=True의 경우) 권한이 없습니다. |
 | `404` | 받을 유저가 없습니다. |
 | `429` | 교사의 주간 지급 한도 또는 학생의 일일 수령 한도를 넘었습니다. |
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import PageButton from "~/components/setting/object.vue";
 
-const session = useSession();
 const { pending, data: limitResult } = await useAsyncData(
     'grant_point.point_limit',
     (_nuxtApp, { signal }) => $API.getLimitSessionPointLimitGet({ signal }),
@@ -37,12 +36,7 @@ const pointLimit = computed<number>(() => {
                 <USkeleton class="blur-xs" v-if="pending">
                     1000 포인트 남음
                 </USkeleton>
-                <template v-else-if="hasPermission(session!.permissions, UserPermission.NO_LIMIT_POINT)">
-                    제한 없음
-                </template>
-                <template v-else>
-                    {{ pointLimit }} 포인트 남음
-                </template>
+                {{ pointLimit }} 포인트 남음
             </template>
         </PageButton>
     </NuxtLink>

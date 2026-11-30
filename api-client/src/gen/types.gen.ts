@@ -2139,9 +2139,13 @@ export const UserPermission = {
      */
     GRANT_POINT: 131074,
     /**
-     * NO_LIMIT_POINT
+     * _MANAGE_POINT
      */
-    NO_LIMIT_POINT: 4,
+    _MANAGE_POINT: 4,
+    /**
+     * MANAGE_POINT
+     */
+    MANAGE_POINT: 131076,
     /**
      * CREATE_QUEST
      */
@@ -2759,7 +2763,12 @@ export type GetLimitSessionPointLimitGetResponse = GetLimitSessionPointLimitGetR
 export type GrantPointsPointGrantPostData = {
     body: PointOperation;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Manage
+         */
+        manage?: boolean;
+    };
     url: '/point/grant';
 };
 
