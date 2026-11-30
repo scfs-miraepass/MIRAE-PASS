@@ -167,7 +167,7 @@ async def grant_points(operation: PointOperation, auth_data: LoginDep, manage: b
             detail="Permission denied.",
         )
 
-    if manage and user.has_permission(UserPermission.MANAGE_POINT):
+    if manage and not user.has_permission(UserPermission.MANAGE_POINT):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Permission denied.",
