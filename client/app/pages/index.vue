@@ -12,6 +12,7 @@ import Sticker from "@/components/home/section/sticker.vue";
 import StickerGive from "@/components/home/section/stickerGive.vue";
 import Meal from "@/components/home/section/meal.vue";
 import Notice from "~/components/home/section/notice.vue";
+import MangePoint from "~/components/home/section/mangePoint.vue";
 
 const session = useSession()
 const sectionItem = computed(() => {
@@ -27,6 +28,7 @@ const sectionItem = computed(() => {
     if (hasPermission(permissions, UserPermission.GIVE_STICKER)) items.push(StickerGive)
     if (hasPermission(permissions, UserPermission.VIEW_STICKER)) items.push(Sticker)
     if (hasPermission(permissions, UserPermission.VIEW_MEAL)) items.push(Meal)
+    if (hasPermission(permissions, UserPermission.MANAGE_POINT)) items.push(MangePoint)
 
     return items
 })

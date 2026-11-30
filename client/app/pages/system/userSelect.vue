@@ -46,6 +46,12 @@ const actionList = computed<{
             selectUrl: "/system/pointProcessing?a=deduct",
             searchTarget: session.value?.type == "teacher"? ["student"]:["student", "teacher"],
             permissions: [ UserPermission.DEDUCT_POINT ]
+        },
+        "grant-point-manage": {
+            title: "포인트 지급 (관리자)",
+            selectUrl: "/system/pointProcessing?a=manage",
+            searchTarget: ["student", "teacher"],
+            permissions: [ UserPermission.MANAGE_POINT ]
         }
     }
 })
