@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Section from "~/components/setting/section.vue";
 import History from "~/components/home/history/index.vue";
-import Point from "~/components/home/point.vue";
+import Point from "~/components/home/section/point.vue";
 import Ranking from "@/components/home/section/ranking.vue";
 import Stamp from "@/components/home/section/stamp.vue";
 import StampGive from "@/components/home/section/stampGive.vue";
@@ -11,7 +11,7 @@ import Karaoke from "@/components/home/section/karaoke.vue";
 import Sticker from "@/components/home/section/sticker.vue";
 import StickerGive from "@/components/home/section/stickerGive.vue";
 import Meal from "@/components/home/section/meal.vue";
-import Notice from "~/components/home/notice.vue";
+import Notice from "~/components/home/section/notice.vue";
 
 const session = useSession()
 const sectionItem = computed(() => {
