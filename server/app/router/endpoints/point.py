@@ -136,10 +136,7 @@ async def get_limit_session(
     auth_data: LoginDep,
 ):
     user, _ = auth_data
-    if user.has_permission(UserPermission.MANAGE_POINT):
-        return ResponseModel[int](success=True, data=TEACHER_POINT_LIMIT)
     limit = await _remaining_limit(_grant_limit_key(user.id)[0], TEACHER_POINT_LIMIT)
-
     return ResponseModel[int](success=True, data=limit)
 
 
