@@ -7,7 +7,7 @@ definePageMeta({
     middleware: [
         (to, from) => {
             const action = to.query.a as string | undefined
-            if (action != 'grant' && action != 'deduct') {
+            if (action != 'grant' && action != 'deduct' && action != 'manage') {
                 return navigateTo("/", { replace: true });
             }
             const userData = useState<User | undefined>(
@@ -18,7 +18,7 @@ definePageMeta({
             }
         },
     ],
-    permissions: { or: [ UserPermission._GRANT_POINT, UserPermission._DEDUCT_POINT ] } as PermissionCondition
+    permissions: { or: [ UserPermission._GRANT_POINT, UserPermission._DEDUCT_POINT, UserPermission._MANAGE_POINT ] } as PermissionCondition
 });
 
 const route = useRoute();
@@ -30,6 +30,7 @@ const isLoading = ref<boolean>(false);
 const isComplete = ref<boolean>(false);
 const memoValue = ref<string>('');
 const isDeduct = computed<boolean>(() => route.query.a == "deduct");
+const isManage = computed<boolean>(() => route.query.a == "manage");
 const pointLimit = ref<GetLimitResponse>({
     limit: 0,
     target_limit: 0,
@@ -39,7 +40,7 @@ const pointError = ref<boolean>(false);
 const [pointScope, pointAnimate] = useAnimate();
 
 if (import.meta.client) {
-    if (!isDeduct.value) {
+    if (!isDeduct.value && !isManage.value) {
         const req = await $API.getLimitPointLimitTargetUserIdGet({
             path: {
                 target_user_id: userData.value.id!,
@@ -67,7 +68,7 @@ const onButton = async () => {
     if (isDeduct.value) {
         req = await $API.deductPointsPointDeductPost({ body: body });
     } else {
-        req = await $API.grantPointsPointGrantPost({ body: body });
+        req = await $API.grantPointsPointGrantPost({ body: body, query: { manage: isManage.value } });
     }
     if (req.error) {
         // TODO: 에러처리
@@ -82,29 +83,31 @@ const onInput = ({ value: val, vibration }: InputEmit) => {
 
     // 초기값이 0이면 새 숫자로 교체, 아니면 뒤에 추가
     const _new = Number(amount.value === 0 ? val : currentStr + val);
-    const limit = isDeduct.value
-        ? userData.value.point!
-        : Math.min(pointLimit.value!.target_limit, pointLimit.value!.limit)!;
-    if (_new > limit) {
-        vibration(20);
-        setTimeout(() => vibration(100), 100);
+    if (!isManage.value) {
+        const limit = isDeduct.value
+            ? userData.value.point!
+            : Math.min(pointLimit.value!.target_limit, pointLimit.value!.limit)!;
+        if (_new > limit) {
+            vibration(20);
+            setTimeout(() => vibration(100), 100);
 
-        pointError.value = true;
-        pointAnimate(
-            pointScope.value,
-            { translate: "20px" },
-            { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
-        );
-        setTimeout(
-            () =>
-                pointAnimate(
-                    pointScope.value,
-                    { translate: "0" },
-                    { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
-                ),
-            25,
-        );
-        return;
+            pointError.value = true;
+            pointAnimate(
+                pointScope.value,
+                { translate: "20px" },
+                { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
+            );
+            setTimeout(
+                () =>
+                    pointAnimate(
+                        pointScope.value,
+                        { translate: "0" },
+                        { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
+                    ),
+                25,
+            );
+            return;
+        }
     }
     pointError.value = false;
     amount.value = _new;
@@ -190,6 +193,7 @@ const onDelete = () => {
                         class="text-ui-p2 mt-2 px-3 py-1.5 rounded-xl dark:bg-muted light:text-black/45 dark:text-white/40"
                         :class="{ 'text-error!': pointError }"
                         ref="pointScope"
+                        v-if="!isManage"
                     >
                         <template v-if="isDeduct">
                             {{ userData.point!.toLocaleString() }} 포인트
@@ -326,7 +330,7 @@ const onDelete = () => {
                 }}
             </div>
             <NuxtLink
-                :to="`/system/userSelect?a=${isDeduct? 'deduct-point':'grant-point'}`"
+                :to="`/system/userSelect?a=${isManage? 'grant-point-manage' : (isDeduct? 'deduct-point':'grant-point')}`"
                 v-slot="{ navigate }"
                 custom
             >
