@@ -10,11 +10,11 @@
     "sdk-gen": "openapi-ts"
   },
   "dependencies": {
-    "ofetch": "catalog:",
-    "zod": "catalog:"
+    "ofetch": "^1.5.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
-    "typescript": "catalog:"
+    "typescript": "^6.0.0"
   }
 }

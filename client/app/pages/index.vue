@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Section from "~/components/setting/section.vue";
 import History from "~/components/home/history/index.vue";
-import Point from "~/components/home/point.vue";
+import Point from "~/components/home/section/point.vue";
 import Ranking from "@/components/home/section/ranking.vue";
 import Stamp from "@/components/home/section/stamp.vue";
 import StampGive from "@/components/home/section/stampGive.vue";
@@ -10,7 +10,9 @@ import DeductPoint from "@/components/home/section/deductPoint.vue";
 import Karaoke from "@/components/home/section/karaoke.vue";
 import Sticker from "@/components/home/section/sticker.vue";
 import StickerGive from "@/components/home/section/stickerGive.vue";
-import Notice from "~/components/home/notice.vue";
+import Meal from "@/components/home/section/meal.vue";
+import Notice from "~/components/home/section/notice.vue";
+import MangePoint from "~/components/home/section/mangePoint.vue";
 
 const session = useSession()
 const sectionItem = computed(() => {
@@ -25,6 +27,8 @@ const sectionItem = computed(() => {
     if (hasPermission(permissions, UserPermission.VIEW_KARAOKE)) items.push(Karaoke)
     if (hasPermission(permissions, UserPermission.GIVE_STICKER)) items.push(StickerGive)
     if (hasPermission(permissions, UserPermission.VIEW_STICKER)) items.push(Sticker)
+    if (hasPermission(permissions, UserPermission.VIEW_MEAL)) items.push(Meal)
+    if (hasPermission(permissions, UserPermission.MANAGE_POINT)) items.push(MangePoint)
 
     return items
 })

@@ -7,7 +7,7 @@ import { Steps, Tabs, Table } from 'nextra/components'
 ## 요구 사항
 
 - Git (설치 방법은 [Git 설치 가이드](/docs/install-git), Git이 무엇인지는 [Git 이해하기](/docs/concept/git)를 확인하세요)
-- [Node.js](https://nodejs.org) 24 이상
+- [Node.js](https://nodejs.org) 26.13 이상
 - [uv](https://docs.astral.sh/uv/) (Python 3.14는 uv가 알아서 설치합니다)
 - Docker (MySQL·Redis를 띄우거나 전체를 컨테이너로 실행할 때)
 
@@ -20,6 +20,7 @@ git clone https://github.com/scfs-miraepass/MIRAE-PASS.git
 cd MIRAE-PASS
 
 # CLIENT & ADMIN
+npm install -g corepack   # Node.js 25부터 corepack이 기본 포함되지 않습니다
 corepack enable
 yarn install
 

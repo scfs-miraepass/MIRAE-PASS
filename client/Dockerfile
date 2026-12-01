@@ -1,6 +1,6 @@
 # 빌드 컨텍스트는 저장소 루트입니다: docker build -f client/Dockerfile .
 # 빌드 환경 (Builder)
-FROM node:24-slim AS builder
+FROM node:26-slim AS builder
 
 WORKDIR /src
 
@@ -12,6 +12,7 @@ COPY docs/package.json docs/
 
 RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
+    && npm install -g corepack \
     && corepack enable \
     && yarn install --immutable
 
@@ -19,7 +20,7 @@ COPY . .
 RUN yarn workspace scfs-miraepass-front postinstall && yarn workspace scfs-miraepass-front build
 
 # 실행 환경 (Runner)
-FROM node:24-slim
+FROM node:26-slim
 
 WORKDIR /app
 

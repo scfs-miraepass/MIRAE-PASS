@@ -39,7 +39,7 @@ const permissionList = [
     { label: '유저 검색', value: UserPermission.SEARCH_USER, description: '다른 유저의 정보를 검색하고 조회할 수 있는 권한' },
     { label: '포인트 차감(결제)', value: UserPermission._DEDUCT_POINT, description: '유저의 보유 포인트를 차감할 수 있는 권한' },
     { label: '포인트 지급', value: UserPermission._GRANT_POINT, description: '유저에게 포인트를 지급할 수 있는 권한' },
-    { label: '포인트 무제한', value: UserPermission.NO_LIMIT_POINT, description: '포인트 지급/차감 시 시스템 한도 제한을 받지 않는 권한' },
+    { label: '포인트 관리', value: UserPermission._MANAGE_POINT, description: '포인트를 관리할 수 있는 권한. 포인트 지급과 차감은 각각 권한을 따로 지급해야 합니다.' },
     { label: '퀘스트 생성', value: UserPermission.CREATE_QUEST, description: '새로운 퀘스트를 생성할 수 있는 권한' },
     { label: '퀘스트 관리', value: UserPermission.MANAGE_QUEST, description: '퀘스트 정보를 수정, 삭제 등 전반적으로 관리할 수 있는 권한' },
     { label: '스탬프 지급', value: UserPermission._GIVE_STAMP, description: '유저에게 스탬프를 부여할 수 있는 권한' },
@@ -61,6 +61,7 @@ const permissionList = [
     { label: '스티커 보기', value: UserPermission.VIEW_STICKER, description: '자신의 스티커 보유 수와 스티커 랭킹(개인·학급)을 열람할 수 있는 권한' },
     { label: '스티커 관리', value: UserPermission._MANAGE_STICKER, description: '스티커 지급·회수, 기록 조회·취소, 수동 초기화 등 전반적으로 관리할 수 있는 권한' },
     { label: '학급에 스티커 전달', value: UserPermission.GIVE_CLASS_STICKER, description: '받은 스티커를 원하는 학급에 전달할 수 있는 권한 (교사용)' },
+    { label: '급식 보기', value: UserPermission.VIEW_MEAL, description: '학교 급식(아침·점심·저녁) 식단을 열람할 수 있는 권한' },
 ]
 
 const presetPermissions = [
