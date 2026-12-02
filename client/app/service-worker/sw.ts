@@ -4,7 +4,7 @@ import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 import { NavigationRoute, registerRoute } from "workbox-routing";
 import { NetworkFirst } from "workbox-strategies";
 
-// 미래패스 서비스 워커 (@vite-pwa/nuxt injectManifest)
+// 미래패스 서비스 워커 (@vite-pwa/nuxt buildSW)
 // 빌드하면 /sw.js로 나오며, nuxt.config.ts의 pwa 설정으로 등록됩니다.
 declare let self: ServiceWorkerGlobalScope;
 
