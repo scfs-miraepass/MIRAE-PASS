@@ -1,9 +1,9 @@
 from datetime import date as dt_date, datetime
 from enum import StrEnum
 from pydantic import field_serializer
-from sqlmodel import SQLModel, Field, Index, Column, String, DateTime, Relationship, func
+from sqlmodel import SQLModel, Field, Index, Column, String, Relationship, func
 
-from .core import SchemaCore
+from .core import KSTDateTime, SchemaCore
 
 
 class KaraokeStatus(StrEnum):
@@ -23,8 +23,8 @@ class Karaoke(SQLModel):
         description="현재 예약 상태",
     )
 
-    start_time: datetime = Field(description="경매 시작 시간")
-    end_time: datetime = Field(description="경매 종료 시간")
+    start_time: datetime = Field(sa_type=KSTDateTime, description="경매 시작 시간")
+    end_time: datetime = Field(sa_type=KSTDateTime, description="경매 종료 시간")
 
     min_point: int = Field(default=0, description="최소 입찰가")
 
@@ -74,7 +74,7 @@ class KaraokeBids(SQLModel, table=True):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
         sa_column=Column(
-            DateTime(timezone=True),
+            KSTDateTime(timezone=True),
             server_default=func.now(),
         ),
         description="입찰된 시간",
@@ -132,6 +132,6 @@ class KaraokeMembers(SQLModel, table=True):
 
     accepted_at: datetime | None = Field(
         default=None,
-        sa_column=Column(DateTime(timezone=True), nullable=True),
+        sa_column=Column(KSTDateTime(timezone=True), nullable=True),
         description="초대를 수락한 시간 (대기중이면 None). 입찰 취소시 당시 파티원을 복원하는 데 사용됨",
     )

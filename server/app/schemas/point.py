@@ -3,10 +3,10 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from pydantic import field_serializer
-from sqlalchemy import Column, DateTime, String, func
+from sqlalchemy import Column, String, func
 from sqlmodel import Field, Relationship, SQLModel
 
-from .core import SchemaCore
+from .core import KSTDateTime, SchemaCore
 
 if TYPE_CHECKING:
     from .users import Users
@@ -44,7 +44,7 @@ class PointHistory(SQLModel, table=True):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
         sa_column=Column(
-            DateTime(timezone=True),
+            KSTDateTime(timezone=True),
             server_default=func.now(),
             onupdate=func.now(),
         ),

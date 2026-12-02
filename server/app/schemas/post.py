@@ -2,10 +2,10 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Annotated, Any
 
 from pydantic import BaseModel, StringConstraints, field_serializer, field_validator
-from sqlalchemy import Column, DateTime, Index, func
+from sqlalchemy import Column, Index, func
 from sqlmodel import JSON, Field, ForeignKey, Integer, Relationship, SQLModel
 
-from .core import SchemaCore
+from .core import KSTDateTime, SchemaCore
 
 if TYPE_CHECKING:
     from .users import Users
@@ -27,13 +27,13 @@ class Post(SQLModel):
     # 시간 관련 데이터
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now()),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now()),
         description="게시글이 작성된 시간",
     )
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
         sa_column=Column(
-            DateTime(timezone=True),
+            KSTDateTime(timezone=True),
             server_default=func.now(),
             onupdate=func.now(),
         ),
@@ -91,12 +91,12 @@ class PostPolls(SQLModel, table=True):
     allow_multiple: bool = Field(default=False, description="복수 선택 허용 여부")
     closes_at: datetime | None = Field(
         default=None,
-        sa_column=Column(DateTime(timezone=True), nullable=True),
+        sa_column=Column(KSTDateTime(timezone=True), nullable=True),
         description="설문 마감 시각 (없으면 마감 없음)",
     )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now()),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now()),
         description="설문이 만들어진 시간",
     )
 
@@ -131,7 +131,7 @@ class PostPollVotes(SQLModel, table=True):
     )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now()),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now()),
         description="응답한 시간",
     )
 

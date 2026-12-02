@@ -2,10 +2,10 @@ from datetime import datetime
 from typing import Any
 
 from pydantic import ConfigDict, field_serializer
-from sqlalchemy import Column, DateTime, Index, String, func
+from sqlalchemy import Column, Index, String, func
 from sqlmodel import Field, SQLModel
 
-from .core import SchemaCore
+from .core import KSTDateTime, SchemaCore
 from .users import UserSummary
 
 
@@ -35,7 +35,7 @@ class StickerHistoryBase(SQLModel):
     )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now(), index=True),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now(), index=True),
         description="처리 일시",
     )
 
@@ -77,7 +77,7 @@ class StickerReset(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True, description="고유 ID")
     reset_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now(), index=True),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now(), index=True),
         description="초기화 일시",
     )
     reset_by_id: int | None = Field(

@@ -2,10 +2,10 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from pydantic import field_serializer
-from sqlalchemy import Column, DateTime, Index, func
+from sqlalchemy import Column, Index, func
 from sqlmodel import Field, Relationship, SQLModel
 
-from .core import SchemaCore
+from .core import KSTDateTime, SchemaCore
 
 if TYPE_CHECKING:
     from .users import Users
@@ -23,12 +23,12 @@ class Quests(SQLModel, table=True):
     description: str = Field(..., description="퀘스트 내용")
 
     reward: int = Field(..., description="퀘스트 보상 포인트")
-    end_date: datetime = Field(..., description="퀘스트 종료 날짜", index=True)
+    end_date: datetime = Field(..., sa_type=KSTDateTime, description="퀘스트 종료 날짜", index=True)
     max_repeat: int = Field(1, description="학생 당 최대 반복 완료 횟수")
 
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now()),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now()),
         description="퀘스트를 작성한 시간",
     )
 
@@ -60,7 +60,7 @@ class QuestCompletion(SQLModel, table=True):
     )  # autoincrement
     completed_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now()),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now()),
         description="퀘스트 완료한 일자",
     )
 
