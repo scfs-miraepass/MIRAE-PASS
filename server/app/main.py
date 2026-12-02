@@ -8,9 +8,7 @@ from apscheduler.triggers.cron import CronTrigger
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
 from sqlmodel import select, col
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .core import ServiceClient, settings
 from .core.service.karaoke import Karaoke as KaraokeService
@@ -20,7 +18,7 @@ from .schemas.response import ErrorResponse
 from .schemas.core import SchemaCore
 
 
-scheduler = AsyncIOScheduler(timezone=ZoneInfo("Asia/Seoul"))
+scheduler = AsyncIOScheduler(timezone=SchemaCore.timezone)
 client = ServiceClient()
 
 # pyproject.toml에서 버전을 동적으로 불러오기
@@ -56,9 +54,9 @@ async def process_karaoke_auctions():
         karaoke = KaraokeService(row)
 
         if row.status == KaraokeStatus.PENDING:
-            # start_time/end_time은 시간대 정보가 없는 DATETIME 컬럼이라 DB 서버 시간대 기준의
+            # start_time/end_time은 시간대 정보가 없는 DATETIME 컬럼이라 KST 기준의
             # wall clock으로 저장됩니다. 백엔드 프로세스의 로컬 시계(datetime.now())와 그대로
-            # 비교하면 두 시간대의 시차만큼 어긋나므로, DB 시간대를 붙여 aware끼리 비교합니다.
+            # 비교하면 실행 환경의 시간대만큼 어긋나므로, KST를 붙여 aware끼리 비교합니다.
             if SchemaCore.sync_timezone(row.start_time) > SchemaCore.now():
                 continue
 
@@ -95,19 +93,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         client.logs.global_.warning("디버그 모드가 활성화 되어있습니다!")
 
     await client.initialize()
-
-    client.logs.global_.info("데이터베이스 서버와 시간대를 동기화")
-    async with client.session as session:
-        # PostgreSQL 사용하는경우 `SHOW TIME ZONE` 으로 SQL문 변경해야함
-        tz_string = (await session.execute(text("SELECT @@time_zone"))).scalar()
-        if tz_string.lower() == "system":
-            tz_string = (await session.execute(text("SELECT @@system_time_zone"))).scalar()
-
-        try:
-            SchemaCore.timezone = ZoneInfo(tz_string)
-            client.logs.global_.debug(f"DB의 시간대: {SchemaCore.timezone}")
-        except ZoneInfoNotFoundError:
-            client.logs.global_.warning("DB의 서버 시간대를 해석할 수 없습니다.")
 
     scheduler.start()
     client.logs.global_.info("Scheduler 시작")

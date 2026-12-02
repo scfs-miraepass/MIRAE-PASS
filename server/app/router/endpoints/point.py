@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from math import ceil
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
@@ -19,8 +18,8 @@ client = ServiceClient()
 TEACHER_POINT_LIMIT = 1000
 STUDENT_POINT_LIMIT = 1000
 MAX_PAGE_LIMIT = 100
-WEEKLY_RANKING_TIMEZONE = ZoneInfo("Asia/Seoul")
-POINT_LIMIT_TIMEZONE = ZoneInfo("Asia/Seoul")
+WEEKLY_RANKING_TIMEZONE = SchemaCore.timezone
+POINT_LIMIT_TIMEZONE = SchemaCore.timezone
 
 
 class RankingPeriod(StrEnum):

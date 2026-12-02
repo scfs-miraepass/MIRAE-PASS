@@ -237,8 +237,9 @@ async def create_karaoke(body: KaraokeCreate, auth_data: LoginDep):
         karaoke = Karaokes(
             date=body.date,
             time=body.time,
-            start_time=body.start_time,
-            end_time=body.end_time,
+            # DB DATETIME에는 시간대가 저장되지 않으므로 KST로 맞춰 저장합니다. (관리자 화면은 UTC로 보냄)
+            start_time=SchemaCore.sync_timezone(body.start_time),
+            end_time=SchemaCore.sync_timezone(body.end_time),
             min_point=body.min_point,
         )
         session.add(karaoke)

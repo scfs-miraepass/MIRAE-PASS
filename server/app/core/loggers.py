@@ -1,11 +1,84 @@
+import gzip
 import logging
 import os
-from datetime import datetime
+import shutil
+from datetime import datetime, time, timedelta
 from logging.handlers import TimedRotatingFileHandler
 from sys import stdout
 from typing import ClassVar
 
 from .config import settings
+from .timezone import TIMEZONE
+
+
+class KSTFormatter(logging.Formatter):
+    """
+    로그 시각을 실행 환경의 로컬 시간대가 아닌 서비스 시간대(KST)로 기록하는 포맷터
+    """
+
+    def formatTime(self, record: logging.LogRecord, datefmt: str | None = None) -> str:
+        dt = datetime.fromtimestamp(record.created, TIMEZONE)
+        return dt.strftime(datefmt or "%Y-%m-%d %H:%M:%S")
+
+
+class KSTTimedRotatingFileHandler(TimedRotatingFileHandler):
+    """
+    서비스 시간대(KST)의 자정마다 로그 파일을 교체하는 핸들러.
+
+    기본 `TimedRotatingFileHandler`는 실행 환경의 로컬 시간대(또는 UTC)를 기준으로 자정과 백업 파일 이름을 정하므로,
+    컨테이너(UTC)에서는 KST 오전 9시에 파일이 바뀌고 이름의 날짜도 하루씩 어긋납니다.
+    """
+
+    def __init__(self, filename: str, *, backup_count: int, encoding: str, delay: bool):
+        super().__init__(
+            filename,
+            when="midnight",
+            interval=1,
+            backupCount=backup_count,
+            encoding=encoding,
+            delay=delay,
+        )
+        # 지난 로그는 gzip으로 압축해 `{이름}.log.YYYY-MM-DD.gz`로 보관합니다.
+        # namer를 지정하면 기본 getFilesToDelete도 같은 이름 규칙으로 오래된 백업을 찾아 지웁니다.
+        self.namer = self._gzip_namer
+        self.rotator = self._gzip_rotator
+
+    @staticmethod
+    def _gzip_namer(default_name: str) -> str:
+        return f"{default_name}.gz"
+
+    @staticmethod
+    def _gzip_rotator(source: str, dest: str):
+        """교체할 로그 파일을 gzip으로 압축해 `dest`에 저장하고 원본을 지웁니다."""
+        if not os.path.exists(source):
+            return
+        with open(source, "rb") as src, gzip.open(dest, "wb") as dst:
+            shutil.copyfileobj(src, dst)
+        os.remove(source)
+
+    def computeRollover(self, currentTime: int) -> int:
+        """`currentTime` 다음에 오는 KST 자정의 timestamp를 반환합니다."""
+        today = datetime.fromtimestamp(currentTime, TIMEZONE).date()
+        return int(datetime.combine(today + timedelta(days=1), time.min, tzinfo=TIMEZONE).timestamp())
+
+    def doRollover(self):
+        """현재 로그 파일에 교체 직전 구간이 시작된 날짜(KST)를 붙여 보관하고, 새 파일로 바꿉니다."""
+        period_start = datetime.fromtimestamp(self.rolloverAt - self.interval, TIMEZONE)
+        dfn = self.rotation_filename(f"{self.baseFilename}.{period_start.strftime(self.suffix)}")
+
+        # 같은 이름의 백업이 이미 있으면 다른 프로세스가 교체한 것이므로 파일은 그대로 둡니다.
+        if not os.path.exists(dfn):
+            if self.stream:
+                self.stream.close()
+                self.stream = None
+            self.rotate(self.baseFilename, dfn)
+            if self.backupCount > 0:
+                for s in self.getFilesToDelete():
+                    os.remove(s)
+            if not self.delay:
+                self.stream = self._open()
+
+        self.rolloverAt = self.computeRollover(int(datetime.now(TIMEZONE).timestamp()))
 
 
 class CustomFormatter(logging.Formatter):
@@ -43,8 +116,30 @@ class CustomFormatter(logging.Formatter):
             f"%(asctime)s | {level_color}%(levelname)-8s{self.reset} | {self.cyan}%(name)-30s{self.reset} | %(message)s"
         )
 
-        formatter = logging.Formatter(log_fmt, datefmt=self.date_fmt)
+        formatter = KSTFormatter(log_fmt, datefmt=self.date_fmt)
         return formatter.format(record)
+
+
+LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)-40s | %(message)s"
+LOG_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+LOG_RETENTION_DAYS: dict[str, int] = {
+    "service": 90,
+    "error": 90,
+    "access": 14,
+    "server": 14,
+}
+"""
+로그 파일별 보관 기간(일). 지난 로그는 하루에 하나씩 압축되어 이 개수만큼 남고, 오래된 것부터 지워집니다.
+
+- service: 포인트 · 게시글 · 노래방 등 데이터 변경 기록 (분석의 중심이라 오래 보관)
+- error: 모든 로거의 WARNING 이상 (장애 분석용)
+- access: API 요청 기록 (양이 많음)
+- server: 서버 시작 · 종료, DB · Redis 연결 등 시스템 이벤트
+"""
+
+ERROR_LOG_FILE = "error"
+"""모든 로거의 WARNING 이상을 함께 모으는 파일"""
 
 
 class LoggerCore:
@@ -63,7 +158,6 @@ class LoggerCore:
     service: logging.Logger = ...
     service_point: logging.Logger = ...
     service_post: logging.Logger = ...
-    service_quest: logging.Logger = ...
     service_karaoke: logging.Logger = ...
     service_sticker: logging.Logger = ...
     service_meal: logging.Logger = ...
@@ -81,25 +175,26 @@ class LoggerCore:
         if not os.path.exists(cls.LOG_DIR):
             os.makedirs(cls.LOG_DIR, exist_ok=True)
 
-        for logger_name in ["uvicorn", "uvicorn.access", "uvicorn.error", "fastapi"]:
+        for logger_name in ["uvicorn", "uvicorn.error", "fastapi"]:
             self.get_logger(logger_name, filename="server", debug=settings.debug)
+        self.get_logger("uvicorn.access", filename="access", debug=settings.debug)
 
+        # sqlalchemy.engine은 INFO부터 실행한 SQL을 모두 남기므로, DATABASE_DEBUG가 꺼져 있으면 WARNING부터만 기록합니다.
         self.get_logger(
             "sqlalchemy.engine",
-            filename="database",
+            filename="server",
             debug=settings.database_debug,
             default_level=logging.WARNING,
         )
-        self.get_logger("sqlalchemy.pool", filename="database", debug=settings.database_debug)
+        self.get_logger("sqlalchemy.pool", filename="server", debug=settings.database_debug)
 
-        cls.global_ = self.get_logger("global", debug=settings.debug)
-        cls.redis = self.get_logger("redis", debug=settings.debug)
-        cls.database = self.get_logger("database", filename="database", debug=settings.debug)
+        cls.global_ = self.get_logger("global", filename="server", debug=settings.debug)
+        cls.redis = self.get_logger("redis", filename="server", debug=settings.debug)
+        cls.database = self.get_logger("database", filename="server", debug=settings.debug)
 
         cls.service = self.get_logger("service", filename="service", debug=settings.debug)
         cls.service_point = self.get_logger("service.point", filename="service", debug=settings.debug)
         cls.service_post = self.get_logger("service.post", filename="service", debug=settings.debug)
-        cls.service_quest = self.get_logger("service.quest", filename="service", debug=settings.debug)
         cls.service_karaoke = self.get_logger("service.karaoke", filename="service", debug=settings.debug)
         cls.service_sticker = self.get_logger("service.sticker", filename="service", debug=settings.debug)
         cls.service_meal = self.get_logger("service.meal", filename="service", debug=settings.debug)
@@ -112,14 +207,22 @@ class LoggerCore:
         if not os.path.exists(path):
             try:
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(f"====== Log Initialized at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} ======\n")
+                    f.write(
+                        f"====== Log Initialized at {datetime.now(TIMEZONE).strftime('%Y-%m-%d %H:%M:%S')} ======\n"
+                    )
             except PermissionError:
                 # 다른 프로세스가 이미 파일을 생성/사용 중인 경우 무시
                 pass
 
     @classmethod
-    def _get_file_handler(cls, filename: str) -> logging.Handler:
-        """파일 핸들러를 생성하거나 캐시된 핸들러를 반환합니다."""
+    def _get_file_handler(cls, filename: str, *, level: int = logging.NOTSET) -> logging.Handler:
+        """
+        파일 핸들러를 생성하거나 캐시된 핸들러를 반환합니다.
+
+        Args:
+            filename: 로그 파일 이름 (확장자 제외). `LOG_RETENTION_DAYS`에 등록된 이름이어야 합니다.
+            level: 핸들러 레벨. 기본값(NOTSET)이면 로거 레벨을 통과한 로그를 모두 기록합니다.
+        """
         log_path = os.path.join(cls.LOG_DIR, f"{filename}.log")
 
         if log_path in cls._file_handlers:
@@ -127,22 +230,15 @@ class LoggerCore:
 
         cls._initialize_log_file(log_path)
 
-        file_formatter = logging.Formatter(
-            "%(asctime)s | %(levelname)-8s | %(name)-40s | %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-        )
-
         # delay=True를 사용하여 파일이 실제로 기록될 때까지 열지 않음 (Windows 파일 잠금 문제 완화)
-        file_handler = TimedRotatingFileHandler(
+        file_handler = KSTTimedRotatingFileHandler(
             log_path,
-            when="midnight",
-            interval=1,
-            backupCount=30,
+            backup_count=LOG_RETENTION_DAYS[filename],
             encoding="utf-8",
             delay=True,
         )
-        file_handler.setFormatter(file_formatter)
-        file_handler.setLevel(logging.DEBUG)
+        file_handler.setFormatter(KSTFormatter(LOG_FORMAT, datefmt=LOG_DATE_FORMAT))
+        file_handler.setLevel(level)
 
         cls._file_handlers[log_path] = file_handler
         return file_handler
@@ -163,8 +259,8 @@ class LoggerCore:
 
         Args:
             name: 로거 이름
-            filename: 로그 파일 이름 (확장자 제외). None이면 name 사용
-            debug: 디버그 모드 여부 (True면 콘솔에도 DEBUG 레벨 출력)
+            filename: 로그 파일 이름 (확장자 제외, `LOG_RETENTION_DAYS`에 등록된 이름). None이면 `server`
+            debug: 디버그 모드 여부 (True면 파일과 콘솔에 DEBUG 레벨까지 기록)
             add_stream: 콘솔 출력 여부
 
             debug_level: 디버그 모드 활성화시 로그 레벨
@@ -174,7 +270,7 @@ class LoggerCore:
             return cls._loggers[name]
 
         if filename is None:
-            filename = name
+            filename = "server"
 
         logger = logging.getLogger(name)
 
@@ -183,19 +279,20 @@ class LoggerCore:
             for handler in logger.handlers[:]:
                 logger.removeHandler(handler)
 
-        logger.setLevel(logging.DEBUG)  # 기본 레벨은 DEBUG로 설정하고 핸들러에서 필터링
+        # 레벨은 로거에서 한 번만 거릅니다. 파일과 콘솔이 같은 레벨로 기록되고,
+        # 꺼진 레벨(예: 운영의 DEBUG)은 메시지를 만들기 전에 버려집니다.
+        logger.setLevel(debug_level if debug else default_level)
 
-        # 파일 핸들러 (DEBUG 레벨 이상 모두 기록)
+        # 파일 핸들러 (로거 레벨을 통과한 로그 모두)
         logger.addHandler(cls._get_file_handler(filename))
 
-        # 전체 로그 파일 핸들러
-        logger.addHandler(cls._get_file_handler("global"))
+        # 오류 로그 파일 핸들러 (WARNING 이상만 모아서 한 번 더 기록)
+        logger.addHandler(cls._get_file_handler(ERROR_LOG_FILE, level=logging.WARNING))
 
         # 스트림 핸들러 (콘솔용)
         if add_stream:
             stream_handler = logging.StreamHandler(stdout)
             stream_handler.setFormatter(CustomFormatter())
-            stream_handler.setLevel(debug_level if debug else default_level)
             logger.addHandler(stream_handler)
 
         # 전파 방지 (상위 로거로 로그가 중복 전송되는 것 방지)
