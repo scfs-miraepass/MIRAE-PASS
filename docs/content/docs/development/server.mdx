@@ -338,7 +338,18 @@ self.logs.service_point.info(f"포인트 지급 - {self.name}({self.id}) +{amoun
 | `warning` | 동작은 하지만 확인이 필요한 상황 |
 | `exception` / `error` | 처리하지 못한 오류 (`except` 안에서는 `exception`으로 스택까지 남김) |
 
-로그는 `server/logs/`에 파일별(`server`, `database`, `service` 등)로 저장됩니다.
+로그는 `server/logs/`에 아래 파일로 저장됩니다. 파일과 보관 기간은 `app/core/loggers.py`의 `LOG_RETENTION_DAYS`에서 정합니다.
+
+| 파일 | 로거 | 보관 기간 |
+| --- | --- | --- |
+| `service.log` | `service.*` (`self.logs.service_point` 등) | 90일 |
+| `error.log` | 모든 로거의 `warning` 이상 (원래 파일에도 함께 기록) | 90일 |
+| `access.log` | `uvicorn.access` (API 요청) | 14일 |
+| `server.log` | 그 밖의 로거 (`global`, `database`, `redis`, `uvicorn`, `sqlalchemy` 등) | 14일 |
+
+- 레벨은 로거에서 거릅니다. 기본은 `info` 이상이고, `DEBUG`(SQL은 `DATABASE_DEBUG`)를 켜야 `debug`까지 파일과 콘솔에 기록됩니다.
+- 지난 로그는 KST 자정마다 `{파일}.log.YYYY-MM-DD.gz`로 압축해 보관합니다.
+- 새 로거는 `LoggerCore.get_logger(이름, filename=...)`로 만들고, `filename`에는 위 표의 파일 이름만 씁니다. 새 파일이 필요하면 `LOG_RETENTION_DAYS`에 보관 기간과 함께 추가합니다.
 
 ## 데이터베이스
 
