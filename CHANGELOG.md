@@ -1,3 +1,10 @@
+## [1.19.1-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.0...v1.19.1-dev.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **client:** 서비스 워커를 직접 구현하여 기존 Build 파일을 이용하는 현상 수정 ([#46](https://github.com/scfs-miraepass/MIRAE-PASS/issues/46)) ([268c19a](https://github.com/scfs-miraepass/MIRAE-PASS/commit/268c19ae201d36dafd5541980aa700bfec637aed))
+
 # [1.19.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.18.0...v1.19.0) (2026-11-30)
 
 
