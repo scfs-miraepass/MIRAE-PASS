@@ -58,14 +58,14 @@ uv run ruff format --line-length 120 .
 
 | 대상 | 규칙 | 예시 |
 | --- | --- | --- |
-| 모듈 · 함수 · 변수 | `snake_case` | `point_grant`, `complete_count` |
-| 클래스 | `PascalCase` | `QuestOperation` |
-| 엔드포인트 함수 | `{동사}_{대상}` (SDK 함수 이름이 됨) | `get_quest`, `list_quests`, `create_quest` |
+| 모듈 · 함수 · 변수 | `snake_case` | `point_grant`, `get_period_start` |
+| 클래스 | `PascalCase` | `PostCreateRequest` |
+| 엔드포인트 함수 | `{동사}_{대상}` (SDK 함수 이름이 됨) | `get_post`, `get_posts`, `create_post` |
 | 상수 | `UPPER_SNAKE_CASE`, 모듈 맨 위에 선언 | `MAX_PAGE_LIMIT = 100` |
-| DB 테이블 모델 | **복수형** | `Users`, `Quests`, `Karaokes` |
-| 서비스 클래스 | **단수형** (모델을 감싸는 객체) | `User`, `Quest`, `Karaoke` |
-| 요청 Body 모델 | `{도메인}{동작}` | `QuestOperation`, `QuestUpdate` |
-| 권한 | `동사_목적`, 대문자 | `MANAGE_POINT`, `CREATE_QUEST` |
+| DB 테이블 모델 | **복수형** | `Users`, `Posts`, `Karaokes` |
+| 서비스 클래스 | **단수형** (모델을 감싸는 객체) | `User`, `Post`, `Karaoke` |
+| 요청 Body 모델 | `{도메인}{동작}` | `KaraokeCreate`, `PollVote` |
+| 권한 | `동사_목적`, 대문자 | `MANAGE_POINT`, `CREATE_POST` |
 | Redis Key | `{도메인}:{종류}:{파라미터...}` | `user:item:{user_id}` |
 
 ### 타입 힌트
@@ -79,16 +79,17 @@ uv run ruff format --line-length 120 .
 주석과 Docstring은 **한국어**로 씁니다. 공개 메서드에는 Google 스타일 Docstring을 붙이고, 발생할 수 있는 예외를 `Raises`에 적습니다.
 
 ```python
-async def complete(self, user: User):
+async def vote(self, *, user_id: int, option_ids: list[int]):
     """
-    퀘스트 완료 처리하고, 유저에게 보상을 지급합니다.
+    설문 응답을 저장합니다. 이미 응답했다면 새 선택으로 바꿉니다.
 
     Args:
-        user: 유저
+        user_id: 응답하는 유저 ID
+        option_ids: 선택한 선택지 ID 목록
 
     Raises:
-        ServiceError.ExpiredError: 퀘스트가 만료되었을 경우 발생합니다.
-        ServiceError.LimitExceeded: 퀘스트 중복 참가 횟수를 모두 소진했을 경우 발생합니다.
+        NotFound: 설문이 없는 경우 발생합니다.
+        ExpiredError: 설문이 마감된 경우 발생합니다.
     """
 ```
 
@@ -104,30 +105,29 @@ DB 쿼리, Redis 호출, 외부 요청 등 모든 I/O는 `async`/`await`로 작�
 
 도메인마다 파일 하나를 두고, 파일 맨 위에 `router`와 `client`를 만듭니다.
 
-```python filename="app/router/endpoints/quest.py"
+```python filename="app/router/endpoints/posts.py"
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from app.core import LoginDep, ServiceClient
-from app.schemas import Quests, UserPermission
+from app.schemas import Posts, UserPermission
 from app.schemas.response import ResponseModel, api_responses
 
-router = APIRouter(prefix="/quest", tags=["quest"])
+router = APIRouter(prefix="/posts", tags=["posts"])
 client = ServiceClient()
-MAX_PAGE_LIMIT = 100
 
 
-class QuestOperation(BaseModel):
-    title: str = Field(..., description="퀘스트 제목")
-    reward: int = Field(..., gt=0, description="퀘스트 보상(포인트)")
+class PostCreateRequest(BaseModel):
+    title: str = Field(..., description="게시글 제목")
+    content_data: dict = Field(..., description="게시글의 본문 데이터")
 ```
 
 만든 라우터는 `app/router/__init__.py`에서 등록해야 실제로 동작합니다.
 
 ```python filename="app/router/__init__.py"
-from .endpoints import admin, auth, karaoke, point, posts, quest, search, stamp
+from .endpoints import admin, auth, karaoke, meal, point, posts, search, stamp, sticker
 
-router.include_router(quest.router)
+router.include_router(posts.router)
 ```
 
 ### 엔드포인트 메타데이터
@@ -137,21 +137,21 @@ router.include_router(quest.router)
 
 ```python
 @router.get(
-    "/{quest_id}",
-    response_model=ResponseModel[Quests],
+    "/{post_id}",
+    response_model=ResponseModel[PostResponse],
     responses=api_responses(
         {
-            200: "퀘스트 조회 성공",
+            200: "게시글 상세 조회 성공",
             401: "세션이 만료되었거나 유효하지 않음",
             403: "권한이 없음",
-            404: "퀘스트를 찾을 수 없음",
+            404: "게시글을 찾을 수 없음",
         }
     ),
     status_code=status.HTTP_200_OK,
-    summary="퀘스트 조회",
-    description="퀘스트 상세 정보를 조회합니다.",
+    summary="게시글 단일 조회",
+    description="특정 ID의 게시글 상세 정보를 조회합니다.",
 )
-async def get_quest(quest_id: int, auth_data: LoginDep):
+async def get_post(post_id: int, auth_data: LoginDep):
     ...
 ```
 
@@ -166,10 +166,10 @@ async def get_quest(quest_id: int, auth_data: LoginDep):
 로그인이 필요한 API는 `LoginDep`을 받습니다. 값은 `(User, session_id)` 튜플입니다.
 
 ```python
-async def create_quest(operation: QuestOperation, auth_data: LoginDep):
+async def create_post(request: PostCreateRequest, auth_data: LoginDep):
     user, _ = auth_data
 
-    if not user.has_permission(UserPermission.CREATE_QUEST):
+    if not user.has_permission(UserPermission.CREATE_POST):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission denied.")
 ```
 
@@ -177,8 +177,8 @@ async def create_quest(operation: QuestOperation, auth_data: LoginDep):
 - "작성자 본인 또는 관리 권한"처럼 조건이 섞이면 라우터에서 함께 확인합니다.
 
 ```python
-if quest.author_id != user.id and not user.has_permission(UserPermission.MANAGE_QUEST):
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the quest creator can delete this quest.")
+if post.author_id != user.id and not user.has_permission(UserPermission.MANAGE_POST):
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="게시글을 작성한 사람만 삭제할 수 있습니다.")
 ```
 
 ### 응답
@@ -186,7 +186,7 @@ if quest.author_id != user.id and not user.has_permission(UserPermission.MANAGE_
 정상 응답은 항상 `ResponseModel`로 감쌉니다.
 
 ```python
-return ResponseModel(success=True, data=quest)
+return ResponseModel(success=True, data=post)
 ```
 
 삭제처럼 돌려줄 값이 없는 API는 `status_code=status.HTTP_204_NO_CONTENT`로 두고 아무것도 반환하지 않습니다.
@@ -199,11 +199,11 @@ return ResponseModel(success=True, data=quest)
 
 ```python
 try:
-    await quest.complete(user)
+    await post.vote(user_id=user.id, option_ids=request.option_ids)
+except NotFound:
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="설문이 없습니다.")
 except ExpiredError:
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Quest is expired.")
-except LimitExceeded:
-    raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="...")
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="마감된 설문입니다.")
 ```
 
 | 서비스 예외 | 의미 | 주로 쓰는 상태 코드 |
@@ -225,7 +225,7 @@ except LimitExceeded:
 목록 API는 `limit` · `offset` 쿼리 파라미터를 받고, 전체 페이지 수를 `X-MAX-PAGE` 헤더로 알려줍니다. 캐시에서 응답했다면 `X-CACHED: true`를 붙입니다.
 
 ```python
-async def list_quests(
+async def get_history_list(
     response: Response,
     auth_data: LoginDep,
     limit: int = Query(20, ge=1, le=MAX_PAGE_LIMIT, description=f"페이지 당 데이터 갯수 (최대 {MAX_PAGE_LIMIT})"),
@@ -241,35 +241,35 @@ async def list_quests(
 
 ### ServiceCore
 
-서비스 클래스는 `ServiceCore[모델]`을 상속해 DB 모델(`_payload`)을 감쌉니다. 모델의 필드는 서비스 객체에서 바로 읽고 쓸 수 있습니다. (`quest.title`, `user.point`)
+서비스 클래스는 `ServiceCore[모델]`을 상속해 DB 모델(`_payload`)을 감쌉니다. 모델의 필드는 서비스 객체에서 바로 읽고 쓸 수 있습니다. (`post.title`, `user.point`)
 
-```python filename="app/core/service/quest.py"
+```python filename="app/core/service/post.py"
 from typing import TYPE_CHECKING
 
-from app.schemas import Quests
+from app.schemas import Posts
 
-from ..cache_events import on_quest_changed
+from ..cache_events import on_post_changed
 from ..core import ServiceCore
 
 if TYPE_CHECKING:
-    _Type = Quests
+    _Type = Posts
 else:
     _Type = object
 
 
-class Quest(ServiceCore[Quests], _Type):
+class Post(ServiceCore[Posts], _Type):
     async def delete(self):
         """
-        퀘스트를 삭제합니다.
+        게시글을 삭제합니다.
         """
         ...
 ```
 
 <Callout type="info">
-    `_Type`은 IDE와 타입 검사기가 `quest.title` 같은 모델 필드를 인식하도록 하는 장치입니다. 실행 중에는 `object`가 되므로 동작에 영향을 주지 않습니다.
+    `_Type`은 IDE와 타입 검사기가 `post.title` 같은 모델 필드를 인식하도록 하는 장치입니다. 실행 중에는 `object`가 되므로 동작에 영향을 주지 않습니다.
 </Callout>
 
-- `ServiceCore(None)`은 `None`을 반환합니다. 조회 결과를 그대로 감싸고 `if not quest:`로 확인하면 됩니다.
+- `ServiceCore(None)`은 `None`을 반환합니다. 조회 결과를 그대로 감싸고 `if not post:`로 확인하면 됩니다.
 - `self.session`, `self.redis`, `self.logs`로 DB · Redis · 로거에 접근합니다.
 
 ### 데이터 조회하기
@@ -277,7 +277,7 @@ class Quest(ServiceCore[Quests], _Type):
 서비스 객체는 `ServiceClient`의 `get_*` 메서드로 가져옵니다.
 
 ```python
-quest = await client.get_quest(quest_id, cache=True)
+post = await client.get_post(post_id, cache=True)
 user = await client.get_user(user_id, lock=True)
 ```
 
@@ -304,12 +304,12 @@ user = await client.get_user(user_id, lock=True)
     `app/core/client.py`의 `ServiceClient`에 `get_{도메인}()`을 추가합니다. 캐시 Key와 함께 `_get_item()`을 호출하면 됩니다.
 
     ```python
-    async def get_quest(self, /, _id: int, *, cache: bool = False, save_cache: bool = True, lock: bool = False) -> Quest | None:
+    async def get_post(self, /, _id: int, *, cache: bool = False, save_cache: bool = True, lock: bool = False) -> Post | None:
         return await self._get_item(
             _id=_id,
-            wrapper_cls=Quest,
-            model_cls=Quests,
-            key=Keys.Quest.ITEM(quest_id=_id),
+            wrapper_cls=Post,
+            model_cls=Posts,
+            key=Keys.Post.ITEM(post_id=_id),
             cache=cache,
             save_cache=save_cache,
             lock=lock,
@@ -327,7 +327,7 @@ user = await client.get_user(user_id, lock=True)
 서비스에서 데이터를 바꿨다면 로그를 남깁니다. 메시지는 한국어로, `{동작} - {대상}` 형식으로 씁니다.
 
 ```python
-self.logs.service_quest.info(f"퀘스트 삭제 - ID {self.id}")
+self.logs.service_post.info(f"게시글 삭제 - ID {self.id}")
 self.logs.service_point.info(f"포인트 지급 - {self.name}({self.id}) +{amount} (기록 ID {history.id})")
 ```
 
@@ -348,17 +348,17 @@ DB 세션은 `client.session`(서비스 안에서는 `self.session`)으로 엽�
 
 ```python
 async with client.session as session:
-    result = await session.execute(select(Quests).where(col(Quests.id) == quest_id))
-    quest = result.scalar_one_or_none()
+    result = await session.execute(select(Posts).where(col(Posts.id) == post_id))
+    post = result.scalar_one_or_none()
 ```
 
 - 블록이 정상적으로 끝나면 **자동으로 커밋**되고, 예외가 나면 **롤백**됩니다. 직접 `commit()`을 부르지 않아도 됩니다.
 - 이미 열린 세션 안에서 다시 `session`을 열면 **같은 세션을 재사용**합니다. 그래서 바깥 블록 안에서 호출한 서비스 메서드들은 하나의 트랜잭션으로 묶입니다.
 
 ```python
-async with self.session as session:          # 트랜잭션 시작
-    await user.point_grant(amount=self.reward, ...)   # 같은 세션 사용
-    session.add(QuestCompletion(quest_id=self.id, user_id=user.id))
+async with client.session as session:        # 트랜잭션 시작
+    await user.point_grant(amount=reward, ...)    # 같은 세션 사용
+    session.add(Stamps(user_id=user.id, stamp_type=stamp_type))
 # 여기서 함께 커밋 (하나라도 실패하면 모두 롤백)
 ```
 
@@ -366,9 +366,9 @@ async with self.session as session:          # 트랜잭션 시작
 
 ```python
 async with self.session as session:
-    quest = await session.merge(self._payload)
-    quest.title = title
-self._payload = quest
+    post = await session.merge(self._payload)
+    post.title = title
+self._payload = post
 ```
 
 ### 쿼리
@@ -492,12 +492,12 @@ uv run python tools/create_test_users.py
 
 ```python filename="app/core/redis_keys.py"
 class Keys:
-    class Quest:
-        ITEM = RedisKey("quest:item:{quest_id}", ttl=HOUR, description="퀘스트(quest_id) 데이터")
+    class Post:
+        ITEM = RedisKey("post:item:{post_id}", ttl=DAY, description="게시글(post_id) 데이터")
 ```
 
 ```python
-key = Keys.Quest.ITEM(quest_id=quest.id)   # 파라미터가 빠지거나 틀리면 TypeError
+key = Keys.Post.ITEM(post_id=post.id)      # 파라미터가 빠지거나 틀리면 TypeError
 await client.redis.set(key, value)         # TTL은 Key에 정의된 값이 사용됨
 ```
 
@@ -507,11 +507,11 @@ await client.redis.set(key, value)         # TTL은 Key에 정의된 값이 사�
 
 ### 목록 캐시와 버전 Key
 
-자주 바뀌는 목록(랭킹, 포인트 기록, 게시글, 퀘스트)은 `{ver}` 파라미터를 가진 Key로 캐시합니다. 무효화할 때는 패턴 삭제 대신 버전만 올리고, 이전 캐시는 TTL로 만료되게 둡니다.
+자주 바뀌는 목록(랭킹, 포인트 기록, 게시글, 노래방 경매)은 `{ver}` 파라미터를 가진 Key로 캐시합니다. 무효화할 때는 패턴 삭제 대신 버전만 올리고, 이전 캐시는 TTL로 만료되게 둡니다.
 
 ```python
-ver = await client.redis.get_version(Keys.Quest.VERSION())
-key = Keys.Quest.PAGE(ver=ver, limit=limit, offset=offset)
+ver = await client.redis.get_version(Keys.Post.VERSION())
+key = Keys.Post.PAGE(ver=ver, page=page, size=size)
 ```
 
 `VERSION` Key의 TTL은 목록 캐시의 TTL보다 길거나 같아야 합니다.
