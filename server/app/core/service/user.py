@@ -17,6 +17,7 @@ from app.schemas import (
     KaraokePartis,
     Karaokes,
 )
+from app.schemas.core import SchemaCore
 
 from sqlmodel import col, func, select
 
@@ -623,7 +624,8 @@ class User(ServiceCore[Users], _Type):
                 title=title,
                 description=description,
                 reward=reward,
-                end_date=end_date,
+                # DB DATETIME에는 시간대가 저장되지 않으므로 KST로 맞춰 저장합니다.
+                end_date=SchemaCore.sync_timezone(end_date),
                 max_repeat=max_repeat,
                 created_by_teacher_id=self.id,
             )
