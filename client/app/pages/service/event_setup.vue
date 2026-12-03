@@ -2,6 +2,7 @@
 import type { EventResponse } from "@miraepass/api-client";
 import EventListItem from "~/components/event/listItem.vue";
 import EventConfirmModal from "~/components/event/confirmModal.vue";
+import EventParticipantsModal from "~/components/event/participantsModal.vue";
 
 definePageMeta({
     permissions: [UserPermission.MANAGE_EVENT],
@@ -57,6 +58,15 @@ const create = async () => {
     toast.add({ title: "이벤트 생성", description: `'${req.data.data.name}' 이벤트를 만들었어요.`, color: "success" });
     await refresh();
 };
+
+// 참여 명단 보기
+const participantsTarget = ref<EventResponse | null>(null);
+const isParticipantsOpen = computed({
+    get: () => participantsTarget.value !== null,
+    set: (value) => {
+        if (!value) participantsTarget.value = null;
+    },
+});
 
 // 초기화 · 삭제 확인
 const confirmTarget = ref<{ kind: "reset" | "remove"; event: EventResponse } | null>(null);
@@ -134,7 +144,7 @@ const runConfirm = async () => {
     </div>
 
     <p class="mb-3 px-1 text-ui-p2 light:text-black/50 dark:text-white/50">
-        운영할 이벤트를 고르면 학생을 검색해 참여 여부를 확인하고 기록할 수 있어요.
+        이벤트를 탭하면 학생을 검색해 참여 여부를 확인하고 기록할 수 있어요. 오른쪽 버튼으로 참여 명단을 보거나 방명록을 초기화 · 삭제해요.
     </p>
 
     <div class="flex flex-1 flex-col rounded-2xl px-0.5 py-2 light:bg-default dark:bg-muted">
@@ -144,6 +154,7 @@ const runConfirm = async () => {
                     :event="event"
                     :selected="selectedEvent?.id === event.id"
                     @select="select(event)"
+                    @participants="participantsTarget = event"
                     @reset="confirmTarget = { kind: 'reset', event }"
                     @remove="confirmTarget = { kind: 'remove', event }"
                 />
@@ -223,6 +234,12 @@ const runConfirm = async () => {
             </form>
         </template>
     </UModal>
+
+    <EventParticipantsModal
+        v-if="participantsTarget"
+        v-model:open="isParticipantsOpen"
+        :event="participantsTarget"
+    />
 
     <EventConfirmModal
         v-model:open="isConfirmOpen"

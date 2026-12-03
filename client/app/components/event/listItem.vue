@@ -5,11 +5,11 @@ defineProps<{
     event: EventResponse;
     selected?: boolean;
 }>();
-defineEmits<{ select: []; reset: []; remove: [] }>();
+defineEmits<{ select: []; participants: []; reset: []; remove: [] }>();
 </script>
 
 <template>
-    <div class="flex items-center gap-2 px-3 py-1.5">
+    <div class="flex items-center gap-1 px-2 py-1.5">
         <button
             type="button"
             class="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-all active:scale-95 active:opacity-50 active:bg-accented focus-visible:outline-2 focus-visible:outline-primary"
@@ -29,6 +29,15 @@ defineEmits<{ select: []; reset: []; remove: [] }>();
                 </span>
             </span>
         </button>
+        <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-ph-users-three"
+            aria-label="참여 명단 보기"
+            class="rounded-xl p-2 light:text-black/50 dark:text-white/50"
+            size="lg"
+            @click="$emit('participants')"
+        />
         <UButton
             color="neutral"
             variant="ghost"
