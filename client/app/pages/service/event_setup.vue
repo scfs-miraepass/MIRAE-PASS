@@ -31,7 +31,8 @@ const loading = computed(() => status.value === "idle" || status.value === "pend
 const select = (event: EventResponse) => {
     selectedEvent.value = event;
     toast.add({ title: "이벤트 선택", description: `'${event.name}' 방명록을 운영해요.`, color: "success" });
-    navigateTo("/system/userSelect?a=event-guestbook", { replace: true });
+    // replace 대신 push로 이동해 기기 뒤로가기로도 이벤트 목록으로 돌아올 수 있게 한다.
+    navigateTo("/system/userSelect?a=event-guestbook");
 };
 
 // 새 이벤트 만들기

@@ -15,6 +15,8 @@ const actionList = computed<{
         multiple?: boolean;
         // 검색 대신 다른 방식으로 대상을 고르는 화면으로 가는 보조 버튼 (예: 학급 단위 스티커 지급)
         secondary?: { label: string; icon: string; to: string };
+        // 뒤로가기 버튼이 갈 곳. 없으면 홈 (예: 이벤트 방명록은 이벤트 목록으로)
+        backUrl?: string;
     }
 }>(() => {
     return {
@@ -57,7 +59,8 @@ const actionList = computed<{
             title: "이벤트 방명록",
             selectUrl: "/service/event",
             searchTarget: ["student"],
-            permissions: [ UserPermission.MANAGE_EVENT ]
+            permissions: [ UserPermission.MANAGE_EVENT ],
+            backUrl: "/service/event_setup"
         }
     }
 })
@@ -167,7 +170,7 @@ const onSubmitSelected = () => {
 
 <template>
     <div class="flex items-center mb-4">
-        <NuxtLink to="/" v-slot="{ navigate }" custom>
+        <NuxtLink :to="action.backUrl ?? '/'" v-slot="{ navigate }" custom>
             <UButton
                 @click="navigate()"
                 color="neutral"
