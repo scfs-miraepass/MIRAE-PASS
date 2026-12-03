@@ -624,7 +624,7 @@ class User(ServiceCore[Users], _Type):
                 title=title,
                 description=description,
                 reward=reward,
-                # DB DATETIME에는 시간대가 저장되지 않으므로 KST로 맞춰 저장합니다.
+                # 생성한 객체를 그대로 응답하므로 KST로 맞춥니다.
                 end_date=SchemaCore.sync_timezone(end_date),
                 max_repeat=max_repeat,
                 created_by_teacher_id=self.id,

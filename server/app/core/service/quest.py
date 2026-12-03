@@ -46,7 +46,7 @@ class Quest(ServiceCore[Quests], _Type):
 
     async def edit(self, **kwargs: Unpack[QuestEditParams]):
         if kwargs.get("end_date") is not None:
-            # DB DATETIME에는 시간대가 저장되지 않으므로 KST로 맞춰 저장합니다.
+            # 수정한 객체를 그대로 응답하므로 KST로 맞춥니다.
             kwargs["end_date"] = SchemaCore.sync_timezone(kwargs["end_date"])
 
         async with self.session as session:
@@ -70,8 +70,7 @@ class Quest(ServiceCore[Quests], _Type):
             ServiceError.ExpiredError: 퀘스트가 만료되었을 경우 발생합니다.
             ServiceError.LimitExceeded: 퀘스트 중복 참가 횟수를 모두 소진했을 경우 발생합니다.
         """
-        # DB에서 읽은 end_date는 시간대가 없을 수 있어 KST를 붙여 비교합니다.
-        if SchemaCore.sync_timezone(self.end_date) < SchemaCore.now():
+        if self.end_date < SchemaCore.now():
             raise ExpiredError("Quest duration ended.")
 
         async with self.session as session:

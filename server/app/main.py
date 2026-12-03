@@ -54,10 +54,7 @@ async def process_karaoke_auctions():
         karaoke = KaraokeService(row)
 
         if row.status == KaraokeStatus.PENDING:
-            # start_time/end_time은 시간대 정보가 없는 DATETIME 컬럼이라 KST 기준의
-            # wall clock으로 저장됩니다. 백엔드 프로세스의 로컬 시계(datetime.now())와 그대로
-            # 비교하면 실행 환경의 시간대만큼 어긋나므로, KST를 붙여 aware끼리 비교합니다.
-            if SchemaCore.sync_timezone(row.start_time) > SchemaCore.now():
+            if row.start_time > SchemaCore.now():
                 continue
 
             await karaoke.set_status(KaraokeStatus.IN_PROGRESS)
@@ -65,7 +62,7 @@ async def process_karaoke_auctions():
             change_progress += 1
 
         elif row.status == KaraokeStatus.IN_PROGRESS:
-            if SchemaCore.sync_timezone(row.end_time) > SchemaCore.now():
+            if row.end_time > SchemaCore.now():
                 remaining_time = SchemaCore.remaining_seconds(row.end_time)
                 try:
                     await karaoke.publish("sync", remaining_time)

@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -101,13 +100,8 @@ class Post(ServiceCore[Posts], _Type):
 
     @staticmethod
     def _is_closed(poll: PostPolls) -> bool:
-        """마감 시각이 지났는지 확인합니다. DB 값은 시간대가 없을 수 있어 sync_timezone으로 맞춰 비교합니다."""
-        return poll.closes_at is not None and SchemaCore.sync_timezone(poll.closes_at) <= SchemaCore.now()
-
-    @staticmethod
-    def _to_db_time(value: datetime | None) -> datetime | None:
-        """요청으로 받은 마감 시각을 DB 서버 시간대로 맞춥니다. (DB DATETIME에는 시간대가 저장되지 않음)"""
-        return SchemaCore.sync_timezone(value) if value is not None else None
+        """마감 시각이 지났는지 확인합니다."""
+        return poll.closes_at is not None and poll.closes_at <= SchemaCore.now()
 
     @classmethod
     async def add_poll(cls, session: AsyncSession, post_id: int, poll: PollOperation):
@@ -124,7 +118,7 @@ class Post(ServiceCore[Posts], _Type):
                 post_id=post_id,
                 question=poll.question,
                 allow_multiple=poll.allow_multiple,
-                closes_at=cls._to_db_time(poll.closes_at),
+                closes_at=poll.closes_at,
             )
         )
         await session.flush()
@@ -260,7 +254,7 @@ class Post(ServiceCore[Posts], _Type):
                 )
 
             current.question = poll.question
-            current.closes_at = self._to_db_time(poll.closes_at)
+            current.closes_at = poll.closes_at
             if current.allow_multiple and not poll.allow_multiple:
                 # 복수 선택을 끄면 이미 여러 개를 고른 응답이 규칙과 맞지 않게 되므로 막습니다.
                 multi_voters = (

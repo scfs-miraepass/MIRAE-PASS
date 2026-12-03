@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, HTTPException, Response
-from pydantic import BaseModel, Field, field_serializer
+from pydantic import BaseModel, Field
 from datetime import date as dt_date, datetime
 from sqlmodel import select, col, func
 
@@ -58,10 +58,6 @@ class KaraokeBidBase(BaseModel):
     party_id: int | None
     amount: int
     created_at: datetime
-
-    @field_serializer("created_at")
-    def serialize_created_at(self, dt: datetime, _info):
-        return SchemaCore.sync_timezone(dt).isoformat()
 
 
 class KaraokeFinalBidResponse(KaraokeBidBase):
@@ -237,7 +233,7 @@ async def create_karaoke(body: KaraokeCreate, auth_data: LoginDep):
         karaoke = Karaokes(
             date=body.date,
             time=body.time,
-            # DB DATETIME에는 시간대가 저장되지 않으므로 KST로 맞춰 저장합니다. (관리자 화면은 UTC로 보냄)
+            # 생성한 객체를 그대로 응답하므로 KST로 맞춥니다. (관리자 화면은 UTC로 보냄)
             start_time=SchemaCore.sync_timezone(body.start_time),
             end_time=SchemaCore.sync_timezone(body.end_time),
             min_point=body.min_point,

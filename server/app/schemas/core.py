@@ -29,7 +29,7 @@ class SchemaCore:
         """
         서비스 시간대(KST)를 기준으로 한 현재 시각(timezone-aware)을 반환합니다.
 
-        DB에 저장된 naive datetime(`sync_timezone`으로 시간대를 붙인 값)과 비교할 때는
+        DB에서 읽은 날짜(`KSTDateTime` 컬럼, KST timezone-aware)와 비교할 때는
         반드시 이 함수를 사용해야 합니다. 백엔드 프로세스의 로컬 시간대는 실행 환경마다
         다를 수 있어, `datetime.now()`와 직접 비교하면 시차만큼 어긋납니다.
         """
@@ -40,9 +40,8 @@ class SchemaCore:
         """
         datetime을 서비스 시간대(KST)의 timezone-aware 값으로 맞춥니다.
 
-        DB에서 읽은 값을 비교 · 응답할 때와, 요청으로 받은 값을 DB에 저장하기 전에 사용합니다.
-        DB의 `DATETIME`에는 시간대가 저장되지 않아 시각만 남으므로, 저장 전에 KST로 바꾸지 않으면
-        다른 시간대로 보낸 값이 그 시차만큼 어긋나게 저장됩니다.
+        DB 저장 · 조회 시의 변환은 `KSTDateTime` 컬럼 타입이 이 함수로 처리하므로 따로 호출하지 않습니다.
+        요청으로 받은 값을 DB를 거치지 않고 그대로 응답하는 경우 등, DB 밖에서 KST로 맞춰야 할 때만 사용합니다.
         """
         if _.tzinfo is None:
             # DB에서 읽은 값이나 시간대 없이 받은 값은 KST 시각으로 간주합니다.
