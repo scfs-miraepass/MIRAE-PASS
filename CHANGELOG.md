@@ -1,3 +1,10 @@
+## [1.19.1-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.2...v1.19.1-dev.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** DB · 응답 · 로그 시간대를 KST로 통일 ([#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)) ([#56](https://github.com/scfs-miraepass/MIRAE-PASS/issues/56)) ([5ade4f7](https://github.com/scfs-miraepass/MIRAE-PASS/commit/5ade4f744b01632c27560283d2a597ad39ec2acf))
+
 ## [1.19.1-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.1...v1.19.1-dev.2) (2026-12-03)
 
 
