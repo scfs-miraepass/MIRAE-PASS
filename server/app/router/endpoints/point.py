@@ -410,7 +410,7 @@ async def _get_ranking(
 
     conditions: Any = [Users.type == user_type]
     if user_type == UserType.teacher:
-        conditions.append(col(Users.permissions).op("&")(UserPermission.MANAGE_POINT.value) == 0)
+        conditions.append(col(Users.permissions).op("&")(UserPermission._MANAGE_POINT.value) == 0)
 
     async with client.session as session:
         cached_count = await client.redis.get(count_cache_key)
