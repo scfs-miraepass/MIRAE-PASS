@@ -52,6 +52,12 @@ const actionList = computed<{
             selectUrl: "/system/pointProcessing?a=manage",
             searchTarget: ["student", "teacher"],
             permissions: [ UserPermission.MANAGE_POINT ]
+        },
+        "event-guestbook": {
+            title: "이벤트 방명록",
+            selectUrl: "/service/event",
+            searchTarget: ["student"],
+            permissions: [ UserPermission.MANAGE_EVENT ]
         }
     }
 })
