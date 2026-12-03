@@ -1,3 +1,10 @@
+## [1.19.1-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.3...v1.19.1-dev.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** 모든 날짜 컬럼을 KST 시간대가 붙은 값으로 저장·조회 ([#57](https://github.com/scfs-miraepass/MIRAE-PASS/issues/57)) ([234a395](https://github.com/scfs-miraepass/MIRAE-PASS/commit/234a3951a1c7fda54b948ec19a4e6e28981a53fe)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
 ## [1.19.1-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.2...v1.19.1-dev.3) (2026-12-03)
 
 
