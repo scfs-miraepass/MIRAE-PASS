@@ -1,3 +1,10 @@
+## [1.19.1-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.1...v1.19.1-dev.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** 교사 랭킹이 정상적으로 불러와지지 않는 문제 해결 ([439365c](https://github.com/scfs-miraepass/MIRAE-PASS/commit/439365c877d568033d6fe5d3e47736efd0ab8270))
+
 ## [1.19.1-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.0...v1.19.1-dev.1) (2026-12-02)
 
 
