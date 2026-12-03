@@ -4,7 +4,7 @@ from app.schemas import MealInfo, Posts, Quests
 
 from .core import BaseCore
 from .redis_keys import Keys
-from .service import History, Karaoke, Meal, Post, Quest, Sticker, User
+from .service import Event, History, Karaoke, Meal, Post, Quest, Sticker, User
 
 
 class ServiceClient(BaseCore):
@@ -37,6 +37,19 @@ class ServiceClient(BaseCore):
             User | None
         """
         return await User.get_by_id(user_id=_id, cache=cache, save_cache=save_cache, lock=lock)
+
+    @staticmethod
+    async def get_event(_id: int, /) -> Event | None:
+        """
+        ID를 이용해 이벤트를 가져옵니다. 이벤트는 캐시하지 않으므로 항상 DB에서 읽습니다.
+
+        Args:
+            _id: 이벤트 ID
+
+        Returns:
+            Event | None
+        """
+        return await Event.get_by_id(_id)
 
     @staticmethod
     async def get_meals(day: date | None = None, /) -> list[MealInfo]:
