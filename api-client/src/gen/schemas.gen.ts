@@ -192,6 +192,41 @@ export const EventCreateSchema = {
     title: 'EventCreate'
 } as const;
 
+export const EventParticipantSchema = {
+    properties: {
+        user: {
+            anyOf: [
+                {
+                    $ref: '#/components/schemas/UserSummary'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            description: '참여한 학생 (삭제된 유저면 null)'
+        },
+        user_id: {
+            type: 'integer',
+            title: 'User Id',
+            description: '참여한 학생의 고유 ID'
+        },
+        participated_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Participated At',
+            description: '참여 기록 시각'
+        }
+    },
+    type: 'object',
+    required: [
+        'user',
+        'user_id',
+        'participated_at'
+    ],
+    title: 'EventParticipant',
+    description: '방명록에 기록된 참여자 한 명'
+} as const;
+
 export const EventParticipationCreateSchema = {
     properties: {
         user_id: {
@@ -2030,6 +2065,29 @@ export const ResponseModel_int_Schema = {
         'data'
     ],
     title: 'ResponseModel[int]'
+} as const;
+
+export const ResponseModel_list_EventParticipant__Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            items: {
+                $ref: '#/components/schemas/EventParticipant'
+            },
+            type: 'array',
+            title: 'Data',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[list[EventParticipant]]'
 } as const;
 
 export const ResponseModel_list_EventResponse__Schema = {

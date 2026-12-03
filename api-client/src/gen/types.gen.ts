@@ -137,6 +137,30 @@ export type EventCreate = {
 };
 
 /**
+ * EventParticipant
+ *
+ * 방명록에 기록된 참여자 한 명
+ */
+export type EventParticipant = {
+    /**
+     * 참여한 학생 (삭제된 유저면 null)
+     */
+    user: UserSummary | null;
+    /**
+     * User Id
+     *
+     * 참여한 학생의 고유 ID
+     */
+    user_id: number;
+    /**
+     * Participated At
+     *
+     * 참여 기록 시각
+     */
+    participated_at: Date;
+};
+
+/**
  * EventParticipationCreate
  */
 export type EventParticipationCreate = {
@@ -1485,6 +1509,22 @@ export type ResponseModelInt = {
      * 응답 데이터
      */
     data: number;
+};
+
+/**
+ * ResponseModel[list[EventParticipant]]
+ */
+export type ResponseModelListEventParticipant = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * Data
+     *
+     * 응답 데이터
+     */
+    data: Array<EventParticipant>;
 };
 
 /**
@@ -5542,23 +5582,19 @@ export type ResetEventResponses = {
 
 export type ResetEventResponse = ResetEventResponses[keyof ResetEventResponses];
 
-export type GetEventParticipationData = {
+export type ListEventParticipantsData = {
     body?: never;
     path: {
         /**
          * Event Id
          */
         event_id: number;
-        /**
-         * User Id
-         */
-        user_id: number;
     };
     query?: never;
-    url: '/event/{event_id}/participants/{user_id}';
+    url: '/event/{event_id}/participants';
 };
 
-export type GetEventParticipationErrors = {
+export type ListEventParticipantsErrors = {
     /**
      * 세션이 만료되었거나 유효하지 않음
      */
@@ -5568,7 +5604,7 @@ export type GetEventParticipationErrors = {
      */
     403: ErrorResponse;
     /**
-     * 이벤트 또는 유저를 찾을 수 없음
+     * 이벤트를 찾을 수 없음
      */
     404: ErrorResponse;
     /**
@@ -5577,16 +5613,16 @@ export type GetEventParticipationErrors = {
     422: HttpValidationError;
 };
 
-export type GetEventParticipationError = GetEventParticipationErrors[keyof GetEventParticipationErrors];
+export type ListEventParticipantsError = ListEventParticipantsErrors[keyof ListEventParticipantsErrors];
 
-export type GetEventParticipationResponses = {
+export type ListEventParticipantsResponses = {
     /**
-     * 참여 여부 조회 성공
+     * 참여자 목록 조회 성공
      */
-    200: ResponseModelEventParticipationStatus;
+    200: ResponseModelListEventParticipant;
 };
 
-export type GetEventParticipationResponse = GetEventParticipationResponses[keyof GetEventParticipationResponses];
+export type ListEventParticipantsResponse = ListEventParticipantsResponses[keyof ListEventParticipantsResponses];
 
 export type RecordEventParticipationData = {
     body: EventParticipationCreate;
@@ -5633,3 +5669,49 @@ export type RecordEventParticipationResponses = {
 };
 
 export type RecordEventParticipationResponse = RecordEventParticipationResponses[keyof RecordEventParticipationResponses];
+
+export type GetEventParticipationData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+        /**
+         * User Id
+         */
+        user_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/participants/{user_id}';
+};
+
+export type GetEventParticipationErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트 또는 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetEventParticipationError = GetEventParticipationErrors[keyof GetEventParticipationErrors];
+
+export type GetEventParticipationResponses = {
+    /**
+     * 참여 여부 조회 성공
+     */
+    200: ResponseModelEventParticipationStatus;
+};
+
+export type GetEventParticipationResponse = GetEventParticipationResponses[keyof GetEventParticipationResponses];

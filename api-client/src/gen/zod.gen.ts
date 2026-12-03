@@ -946,6 +946,25 @@ export const zUserSummary = z.object({
 });
 
 /**
+ * EventParticipant
+ *
+ * 방명록에 기록된 참여자 한 명
+ */
+export const zEventParticipant = z.object({
+    user: zUserSummary.nullable(),
+    user_id: z.int(),
+    participated_at: z.iso.datetime({ offset: true })
+});
+
+/**
+ * ResponseModel[list[EventParticipant]]
+ */
+export const zResponseModelListEventParticipant = z.object({
+    success: z.boolean(),
+    data: z.array(zEventParticipant)
+});
+
+/**
  * StickerHistoryItem
  *
  * 스티커 기록 조회 응답. 대상 · 처리 유저 정보를 함께 담는다.
@@ -1647,15 +1666,14 @@ export const zResetEventPath = z.object({
  */
 export const zResetEventResponse = zResponseModelInt;
 
-export const zGetEventParticipationPath = z.object({
-    event_id: z.int(),
-    user_id: z.int()
+export const zListEventParticipantsPath = z.object({
+    event_id: z.int()
 });
 
 /**
- * 참여 여부 조회 성공
+ * 참여자 목록 조회 성공
  */
-export const zGetEventParticipationResponse = zResponseModelEventParticipationStatus;
+export const zListEventParticipantsResponse = zResponseModelListEventParticipant;
 
 export const zRecordEventParticipationBody = zEventParticipationCreate;
 
@@ -1667,3 +1685,13 @@ export const zRecordEventParticipationPath = z.object({
  * 참여 기록 성공
  */
 export const zRecordEventParticipationResponse = zResponseModelEventParticipationStatus;
+
+export const zGetEventParticipationPath = z.object({
+    event_id: z.int(),
+    user_id: z.int()
+});
+
+/**
+ * 참여 여부 조회 성공
+ */
+export const zGetEventParticipationResponse = zResponseModelEventParticipationStatus;
