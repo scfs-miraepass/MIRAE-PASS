@@ -16,6 +16,7 @@ from app.schemas import (
     KaraokePartis,
     Karaokes,
 )
+from app.schemas.core import SchemaCore
 
 from sqlmodel import col, func, select
 

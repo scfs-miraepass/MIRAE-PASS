@@ -28,12 +28,6 @@ class Karaoke(SQLModel):
 
     min_point: int = Field(default=0, description="최소 입찰가")
 
-    @field_serializer("start_time", "end_time")
-    def serialize_datetime(self, dt, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
-
     @field_serializer("status")
     def serialize_status(self, _status, _info):
         # status 컬럼은 String(20)이라 DB에서 KaraokeStatus가 아닌 순수 str로 로드됩니다.
@@ -79,12 +73,6 @@ class KaraokeBids(SQLModel, table=True):
         ),
         description="입찰된 시간",
     )
-
-    @field_serializer("created_at")
-    def serialize_created_at(self, dt, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 class KaraokePartis(SQLModel, table=True):

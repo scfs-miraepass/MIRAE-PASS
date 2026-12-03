@@ -1,7 +1,6 @@
 from datetime import datetime
-from typing import Any
 
-from pydantic import ConfigDict, field_serializer
+from pydantic import ConfigDict
 from sqlalchemy import Column, Index, String, func
 from sqlmodel import Field, SQLModel
 
@@ -38,12 +37,6 @@ class StickerHistoryBase(SQLModel):
         sa_column=Column(KSTDateTime(timezone=True), server_default=func.now(), index=True),
         description="처리 일시",
     )
-
-    @field_serializer("created_at")
-    def serialize_created_at(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 class StickerHistory(StickerHistoryBase, table=True):
@@ -86,9 +79,3 @@ class StickerReset(SQLModel, table=True):
         ondelete="SET NULL",
         description="초기화를 실행한 유저의 고유 ID",
     )
-
-    @field_serializer("reset_at")
-    def serialize_reset_at(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt

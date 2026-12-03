@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated
 
-from pydantic import BaseModel, StringConstraints, field_serializer, field_validator
+from pydantic import BaseModel, StringConstraints, field_validator
 from sqlalchemy import Column, Index, func
 from sqlmodel import JSON, Field, ForeignKey, Integer, Relationship, SQLModel
 
@@ -39,12 +39,6 @@ class Post(SQLModel):
         ),
         description="게시글이 수정된 마지막 시간",
     )
-
-    @field_serializer("created_at", "updated_at")
-    def serialize_dt(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 class Posts(Post, table=True):
@@ -151,12 +145,6 @@ class PollResponse(SQLModel):
     options: list[PollOptionResponse] = Field(description="선택지 목록 (표시 순서)")
     my_option_ids: list[int] = Field(description="요청한 유저가 선택한 선택지 ID 목록")
     voter_count: int | None = Field(default=None, description="응답자 수 (작성자·관리 권한자에게만 제공)")
-
-    @field_serializer("closes_at")
-    def serialize_dt(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 POLL_OPTION_MIN = 2

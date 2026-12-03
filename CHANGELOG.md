@@ -1,3 +1,24 @@
+## [1.19.1-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.3...v1.19.1-dev.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** 모든 날짜 컬럼을 KST 시간대가 붙은 값으로 저장·조회 ([#57](https://github.com/scfs-miraepass/MIRAE-PASS/issues/57)) ([234a395](https://github.com/scfs-miraepass/MIRAE-PASS/commit/234a3951a1c7fda54b948ec19a4e6e28981a53fe)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
+## [1.19.1-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.2...v1.19.1-dev.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** DB · 응답 · 로그 시간대를 KST로 통일 ([#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)) ([#56](https://github.com/scfs-miraepass/MIRAE-PASS/issues/56)) ([5ade4f7](https://github.com/scfs-miraepass/MIRAE-PASS/commit/5ade4f744b01632c27560283d2a597ad39ec2acf))
+
+## [1.19.1-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.1...v1.19.1-dev.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** 교사 랭킹이 정상적으로 불러와지지 않는 문제 해결 ([439365c](https://github.com/scfs-miraepass/MIRAE-PASS/commit/439365c877d568033d6fe5d3e47736efd0ab8270))
+
 ## [1.19.1-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.0...v1.19.1-dev.1) (2026-12-02)
 
 
