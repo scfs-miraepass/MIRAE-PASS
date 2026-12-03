@@ -10,7 +10,6 @@ export default {
     auth: "로그인 · 인증",
     point: "포인트",
     search: "유저 검색",
-    quest: "퀘스트",
     posts: "게시글",
     stamp: "스탬프",
     sticker: "스티커",

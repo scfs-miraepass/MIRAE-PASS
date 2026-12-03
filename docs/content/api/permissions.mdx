@@ -38,8 +38,6 @@ import { Callout } from 'nextra/components'
 | `DEDUCT_POINT` | 2⁰ + 검색 | 다른 유저의 포인트를 **차감**합니다.|
 | `GRANT_POINT` | 2¹ + 검색 | 다른 유저에게 포인트를 **지급**합니다. |
 | `MANAGE_POINT` | 2² + 검색 | 포인트 관리자 전용 기능을 사용할 수 있습니다.<br />이 권한을 가진 교사는 **랭킹에 표시되지 않습니다.**|
-| `CREATE_QUEST` | 2³ | 퀘스트를 만듭니다. |
-| `MANAGE_QUEST` | 2⁴ | 다른 사람이 만든 퀘스트도 수정·삭제합니다. |
 | `GIVE_STAMP` | 2⁵ + 검색 | 다른 유저에게 스탬프를 발급합니다. |
 | `VIEW_RANK` | 2⁶ | 포인트 랭킹을 봅니다. |
 | `VIEW_POINT` | 2⁷ | 자신의 포인트를 봅니다. |
@@ -47,11 +45,9 @@ import { Callout } from 'nextra/components'
 | `MANAGE_POST` | 2⁹ | 다른 사람이 쓴 게시글과 설문도 수정·삭제하고, 설문 결과를 봅니다. |
 | `CREATE_POST` | 2¹⁰ | 게시글을 작성합니다. |
 | `VIEW_USER_POINT` | 2¹¹ + 검색 | **다른 유저**의 포인트를 봅니다. |
-| `JOIN_QUEST` | 2¹² | 퀘스트에 참여해 완료합니다. |
 | `MANAGE_USER` | 2¹³ + 검색 | 유저 생성·수정·삭제, 비밀번호 초기화, 포인트 일괄 처리를 합니다. |
 | `VIEW_POST` | 2¹⁴ | 게시글을 보고, 설문에 응답합니다. |
 | `VIEW_STAMP` | 2¹⁵ | 자신의 스탬프를 봅니다. |
-| `VIEW_QUEST` | 2¹⁶ | 퀘스트를 봅니다. |
 | `SEARCH_USER` | 2¹⁷ | 유저를 이름이나 학번으로 검색합니다. |
 | `JOIN_KARAOKE` | 2¹⁸ + 검색 | 노래방 경매에 참여합니다. (파티 생성, 초대, 입찰) |
 | `MANAGE_KARAOKE` | 2¹⁹ | 노래방 경매를 만들고 삭제합니다. |
@@ -77,6 +73,9 @@ import { Callout } from 'nextra/components'
 <Callout type="error">
 `NO_LIMIT_POINT`의 경우 현재의 `MANAGE_POINT` 권한이며. v1.19.0 버전에서 삭제처리 되었습니다.
 </Callout>
+<Callout type="error">
+퀘스트 권한(`CREATE_QUEST` 2³, `MANAGE_QUEST` 2⁴, `JOIN_QUEST` 2¹², `VIEW_QUEST` 2¹⁶)은 퀘스트 기능과 함께 v1.20.0 버전에서 삭제되었습니다. 이미 저장된 권한 값과 섞이지 않도록 이 비트 번호는 다른 권한에 다시 쓰지 않습니다.
+</Callout>
 
 ## 미리 묶어 둔 권한
 
@@ -86,7 +85,7 @@ import { Callout } from 'nextra/components'
 | --- | --- |
 | `STUDENT` | 랭킹 보기, 포인트 보기, 포인트 기록 보기, 게시글 보기, 노래방 보기·참여, 스티커 보기, 급식 보기 |
 | `TEACHER` | 포인트 지급, 랭킹 보기, 포인트 보기, 포인트 기록 보기, 다른 유저 포인트 보기, 게시글 보기, 스탬프 보기, 노래방 보기·참여, 스티커 보기, 학급에 스티커 전달, 급식 보기 |
-| `ADMIN` | 유저 관리, 게시글 관리·작성, 퀘스트 관리, 노래방 관리·보기, 스티커 관리·보기 |
+| `ADMIN` | 유저 관리, 게시글 관리·작성, 노래방 관리·보기, 스티커 관리·보기 |
 
 권한은 관리자가 [사용자 정보 수정](/api/admin#사용자-정보-수정) API로 바꿀 수 있습니다.
 
