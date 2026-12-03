@@ -125,6 +125,100 @@ export type ErrorResponse = {
 };
 
 /**
+ * EventCreate
+ */
+export type EventCreate = {
+    /**
+     * Name
+     *
+     * 이벤트 이름 (1~50자)
+     */
+    name: string;
+};
+
+/**
+ * EventParticipationCreate
+ */
+export type EventParticipationCreate = {
+    /**
+     * User Id
+     *
+     * 참여를 기록할 학생의 고유 ID
+     */
+    user_id: number;
+};
+
+/**
+ * EventParticipationStatus
+ *
+ * 특정 학생의 이벤트 참여 여부
+ */
+export type EventParticipationStatus = {
+    /**
+     * Event Id
+     *
+     * 이벤트의 고유 ID
+     */
+    event_id: number;
+    /**
+     * User Id
+     *
+     * 학생의 고유 ID
+     */
+    user_id: number;
+    /**
+     * Participated
+     *
+     * 방명록에 기록되어 있으면 true
+     */
+    participated: boolean;
+    /**
+     * Participated At
+     *
+     * 참여 기록 시각 (기록이 없으면 null)
+     */
+    participated_at: Date | null;
+};
+
+/**
+ * EventResponse
+ *
+ * 이벤트 조회 응답. 방명록에 기록된 참여자 수를 함께 담는다.
+ */
+export type EventResponse = {
+    /**
+     * Id
+     *
+     * 고유 ID
+     */
+    id: number;
+    /**
+     * Name
+     *
+     * 이벤트 이름
+     */
+    name: string;
+    /**
+     * Author Id
+     *
+     * 이벤트를 만든 유저의 고유 ID (삭제된 유저면 null)
+     */
+    author_id: number | null;
+    /**
+     * Created At
+     *
+     * 생성 시각
+     */
+    created_at: Date;
+    /**
+     * Participant Count
+     *
+     * 방명록에 기록된 참여자 수
+     */
+    participant_count: number;
+};
+
+/**
  * GetLimitResponse
  */
 export type GetLimitResponse = {
@@ -1096,6 +1190,34 @@ export type RankingResponse = {
 };
 
 /**
+ * ResponseModel[EventParticipationStatus]
+ */
+export type ResponseModelEventParticipationStatus = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: EventParticipationStatus;
+};
+
+/**
+ * ResponseModel[EventResponse]
+ */
+export type ResponseModelEventResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: EventResponse;
+};
+
+/**
  * ResponseModel[GetLimitResponse]
  */
 export type ResponseModelGetLimitResponse = {
@@ -1363,6 +1485,22 @@ export type ResponseModelInt = {
      * 응답 데이터
      */
     data: number;
+};
+
+/**
+ * ResponseModel[list[EventResponse]]
+ */
+export type ResponseModelListEventResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * Data
+     *
+     * 응답 데이터
+     */
+    data: Array<EventResponse>;
 };
 
 /**
@@ -2259,21 +2397,29 @@ export const UserPermission = {
      */
     VIEW_MEAL: 33554432,
     /**
+     * _MANAGE_EVENT
+     */
+    _MANAGE_EVENT: 134217728,
+    /**
+     * MANAGE_EVENT
+     */
+    MANAGE_EVENT: 134348800,
+    /**
      * STUDENT
      */
     STUDENT: 39207360,
     /**
      * TEACHER
      */
-    TEACHER: 56019394,
+    TEACHER: 190237122,
     /**
      * ADMIN
      */
-    ADMIN: 14296592,
+    ADMIN: 148514320,
     /**
      * ALL
      */
-    ALL: 67108863
+    ALL: 201326591
 } as const;
 
 /**
@@ -5245,3 +5391,245 @@ export type GetMealsMealGetResponses = {
 };
 
 export type GetMealsMealGetResponse = GetMealsMealGetResponses[keyof GetMealsMealGetResponses];
+
+export type ListEventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/event';
+};
+
+export type ListEventsErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+};
+
+export type ListEventsError = ListEventsErrors[keyof ListEventsErrors];
+
+export type ListEventsResponses = {
+    /**
+     * 이벤트 목록 조회 성공
+     */
+    200: ResponseModelListEventResponse;
+};
+
+export type ListEventsResponse = ListEventsResponses[keyof ListEventsResponses];
+
+export type CreateEventData = {
+    body: EventCreate;
+    path?: never;
+    query?: never;
+    url: '/event';
+};
+
+export type CreateEventErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 같은 이름의 이벤트가 이미 있음
+     */
+    409: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateEventError = CreateEventErrors[keyof CreateEventErrors];
+
+export type CreateEventResponses = {
+    /**
+     * 이벤트 생성 성공
+     */
+    201: ResponseModelEventResponse;
+};
+
+export type CreateEventResponse = CreateEventResponses[keyof CreateEventResponses];
+
+export type DeleteEventData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}';
+};
+
+export type DeleteEventErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteEventError = DeleteEventErrors[keyof DeleteEventErrors];
+
+export type DeleteEventResponses = {
+    /**
+     * 이벤트 삭제 성공
+     */
+    204: void;
+};
+
+export type DeleteEventResponse = DeleteEventResponses[keyof DeleteEventResponses];
+
+export type ResetEventData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/reset';
+};
+
+export type ResetEventErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResetEventError = ResetEventErrors[keyof ResetEventErrors];
+
+export type ResetEventResponses = {
+    /**
+     * 방명록 초기화 성공 (지운 참여 기록 수)
+     */
+    200: ResponseModelInt;
+};
+
+export type ResetEventResponse = ResetEventResponses[keyof ResetEventResponses];
+
+export type GetEventParticipationData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+        /**
+         * User Id
+         */
+        user_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/participants/{user_id}';
+};
+
+export type GetEventParticipationErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트 또는 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetEventParticipationError = GetEventParticipationErrors[keyof GetEventParticipationErrors];
+
+export type GetEventParticipationResponses = {
+    /**
+     * 참여 여부 조회 성공
+     */
+    200: ResponseModelEventParticipationStatus;
+};
+
+export type GetEventParticipationResponse = GetEventParticipationResponses[keyof GetEventParticipationResponses];
+
+export type RecordEventParticipationData = {
+    body: EventParticipationCreate;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/participants';
+};
+
+export type RecordEventParticipationErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트 또는 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * 이미 방명록에 기록된 학생
+     */
+    409: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RecordEventParticipationError = RecordEventParticipationErrors[keyof RecordEventParticipationErrors];
+
+export type RecordEventParticipationResponses = {
+    /**
+     * 참여 기록 성공
+     */
+    201: ResponseModelEventParticipationStatus;
+};
+
+export type RecordEventParticipationResponse = RecordEventParticipationResponses[keyof RecordEventParticipationResponses];
