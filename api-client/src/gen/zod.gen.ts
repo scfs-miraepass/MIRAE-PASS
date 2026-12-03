@@ -44,6 +44,45 @@ export const zErrorResponse = z.object({
 });
 
 /**
+ * EventCreate
+ */
+export const zEventCreate = z.object({
+    name: z.string().min(1).max(50)
+});
+
+/**
+ * EventParticipationCreate
+ */
+export const zEventParticipationCreate = z.object({
+    user_id: z.int()
+});
+
+/**
+ * EventParticipationStatus
+ *
+ * 특정 학생의 이벤트 참여 여부
+ */
+export const zEventParticipationStatus = z.object({
+    event_id: z.int(),
+    user_id: z.int(),
+    participated: z.boolean(),
+    participated_at: z.iso.datetime({ offset: true }).nullable()
+});
+
+/**
+ * EventResponse
+ *
+ * 이벤트 조회 응답. 방명록에 기록된 참여자 수를 함께 담는다.
+ */
+export const zEventResponse = z.object({
+    id: z.int(),
+    name: z.string(),
+    author_id: z.int().nullable(),
+    created_at: z.iso.datetime({ offset: true }),
+    participant_count: z.int().default(0)
+});
+
+/**
  * GetLimitResponse
  */
 export const zGetLimitResponse = z.object({
@@ -364,6 +403,22 @@ export const zRankingResponse = z.object({
 });
 
 /**
+ * ResponseModel[EventParticipationStatus]
+ */
+export const zResponseModelEventParticipationStatus = z.object({
+    success: z.boolean(),
+    data: zEventParticipationStatus
+});
+
+/**
+ * ResponseModel[EventResponse]
+ */
+export const zResponseModelEventResponse = z.object({
+    success: z.boolean(),
+    data: zEventResponse
+});
+
+/**
  * ResponseModel[GetLimitResponse]
  */
 export const zResponseModelGetLimitResponse = z.object({
@@ -457,6 +512,14 @@ export const zResponseModelBool = z.object({
 export const zResponseModelInt = z.object({
     success: z.boolean(),
     data: z.int()
+});
+
+/**
+ * ResponseModel[list[EventResponse]]
+ */
+export const zResponseModelListEventResponse = z.object({
+    success: z.boolean(),
+    data: z.array(zEventResponse)
 });
 
 /**
@@ -768,10 +831,12 @@ export const zUserPermission = z.union([
     z.literal(8519680),
     z.literal(16777216),
     z.literal(33554432),
+    z.literal(134217728),
+    z.literal(134348800),
     z.literal(39207360),
-    z.literal(56019394),
-    z.literal(14296592),
-    z.literal(67108863)
+    z.literal(190237122),
+    z.literal(148514320),
+    z.literal(201326591)
 ]);
 
 /**
@@ -878,6 +943,25 @@ export const zUserSummary = z.object({
     name: z.string(),
     grade: z.int().nullable(),
     number: z.int().nullable()
+});
+
+/**
+ * EventParticipant
+ *
+ * 방명록에 기록된 참여자 한 명
+ */
+export const zEventParticipant = z.object({
+    user: zUserSummary.nullable(),
+    user_id: z.int(),
+    participated_at: z.iso.datetime({ offset: true })
+});
+
+/**
+ * ResponseModel[list[EventParticipant]]
+ */
+export const zResponseModelListEventParticipant = z.object({
+    success: z.boolean(),
+    data: z.array(zEventParticipant)
 });
 
 /**
@@ -1551,3 +1635,63 @@ export const zGetMealsMealGetQuery = z.object({
  * 급식 조회 성공
  */
 export const zGetMealsMealGetResponse = zResponseModelListMealInfo;
+
+/**
+ * 이벤트 목록 조회 성공
+ */
+export const zListEventsResponse = zResponseModelListEventResponse;
+
+export const zCreateEventBody = zEventCreate;
+
+/**
+ * 이벤트 생성 성공
+ */
+export const zCreateEventResponse = zResponseModelEventResponse;
+
+export const zDeleteEventPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 이벤트 삭제 성공
+ */
+export const zDeleteEventResponse = z.void();
+
+export const zResetEventPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 방명록 초기화 성공 (지운 참여 기록 수)
+ */
+export const zResetEventResponse = zResponseModelInt;
+
+export const zListEventParticipantsPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 참여자 목록 조회 성공
+ */
+export const zListEventParticipantsResponse = zResponseModelListEventParticipant;
+
+export const zRecordEventParticipationBody = zEventParticipationCreate;
+
+export const zRecordEventParticipationPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 참여 기록 성공
+ */
+export const zRecordEventParticipationResponse = zResponseModelEventParticipationStatus;
+
+export const zGetEventParticipationPath = z.object({
+    event_id: z.int(),
+    user_id: z.int()
+});
+
+/**
+ * 참여 여부 조회 성공
+ */
+export const zGetEventParticipationResponse = zResponseModelEventParticipationStatus;

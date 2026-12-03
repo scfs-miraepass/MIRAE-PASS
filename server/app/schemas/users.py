@@ -139,6 +139,15 @@ class UserPermission(IntFlag):
     VIEW_MEAL = 2**25
     """학교 급식(조식 · 중식 · 석식) 식단을 확인할 수 있는 권한 (기본: 학생, 교사)"""
 
+    # 2**26은 열려 있는 알림 기능 PR(#47, _SEND_NOTIFICATION)에서 사용합니다.
+    _MANAGE_EVENT = 2**27
+    MANAGE_EVENT = _MANAGE_EVENT | SEARCH_USER
+    """
+    이벤트 방명록 관리 권한 (기본: 교사, 관리자)
+    - 이벤트 생성 · 삭제 · 방명록 초기화
+    - 학생의 이벤트 참여 여부 확인 · 참여 기록
+    """
+
     STUDENT = (
         VIEW_RANK | VIEW_POINT | VIEW_POINT_HISTORY | VIEW_POST | VIEW_KARAOKE | JOIN_KARAOKE | VIEW_STICKER | VIEW_MEAL
     )
@@ -155,6 +164,7 @@ class UserPermission(IntFlag):
         | VIEW_STICKER
         | GIVE_CLASS_STICKER
         | VIEW_MEAL
+        | MANAGE_EVENT
     )
     ADMIN = (
         MANAGE_USER
@@ -165,6 +175,7 @@ class UserPermission(IntFlag):
         | VIEW_KARAOKE
         | MANAGE_STICKER
         | VIEW_STICKER
+        | MANAGE_EVENT
     )
     ALL = reduce(
         or_,
