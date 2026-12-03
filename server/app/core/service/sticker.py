@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
-from zoneinfo import ZoneInfo
 
 from sqlmodel import col, func, select
 
@@ -23,7 +22,7 @@ else:
 STICKER_MAX = 3
 """한 명이 한 주 동안 받을 수 있는 최대 스티커 수 (보유 수가 아니라 이번 주에 지급받은 수 기준)"""
 
-STICKER_TIMEZONE = ZoneInfo("Asia/Seoul")
+STICKER_TIMEZONE = SchemaCore.timezone
 """집계 기간(매월 1일 00:00)과 주간 한도(월요일 00:00)의 기준 시각을 계산할 시간대. DB 시간대와 관계없이 학교 기준(KST)입니다."""
 
 STICKER_TARGET_TYPES = (UserType.student, UserType.teacher)

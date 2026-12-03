@@ -389,11 +389,17 @@ query = select(PointHistory).where(col(PointHistory.user_id) == user_id).order_b
 
 ### 날짜와 시간
 
-DB의 `DATETIME`에는 시간대 정보가 없고, DB 서버 시간대 기준으로 저장됩니다. 서버 프로세스와 DB의 시간대가 다를 수 있으므로 다음을 지킵니다.
+DB 저장 · 비교, 응답, 로그, 스케줄러의 시간대는 DB 서버나 실행 환경과 관계없이 모두 **한국 시간(KST, `Asia/Seoul`)** 입니다.
+기준 시간대는 `app/core/timezone.py`의 `TIMEZONE` 하나이며, 코드에서는 `SchemaCore.timezone`으로 사용합니다. `ZoneInfo("Asia/Seoul")`을 파일마다 새로 만들지 않습니다.
+
+DB의 `DATETIME`에는 시간대 정보가 없어 시각만 저장되므로, 모든 값은 KST 시각으로 저장합니다. DB 접속 세션의 시간대도 `+09:00`으로 지정되어 있어 `NOW()` 등 DB가 만드는 시각도 KST입니다.
+서버 프로세스의 로컬 시간대는 실행 환경(로컬, 컨테이너)마다 다르므로 다음을 지킵니다.
 
 - 생성 시각 기본값은 `datetime.now(SchemaCore.timezone)`으로 만듭니다.
+- 요청으로 받은 시각은 DB에 넣기 전에 `SchemaCore.sync_timezone(값)`으로 KST로 바꿉니다. 클라이언트는 UTC(`toISOString()`) 등 다른 시간대로 보낼 수 있습니다.
 - DB 값과 현재 시각을 비교할 때는 `datetime.now()` 대신 `SchemaCore.now()`와 `SchemaCore.sync_timezone(값)`을 사용합니다.
 - 응답으로 내보내는 날짜 필드는 `field_serializer`에서 `SchemaCore.sync_timezone(dt).isoformat()`으로 변환합니다.
+- 로그는 `app/core/loggers.py`의 포맷터와 핸들러가 KST로 기록하고 KST 자정에 파일을 바꿉니다. 새 핸들러를 만들 때도 `KSTFormatter`를 사용합니다.
 
 ```python
 @field_serializer("created_at", "end_date")

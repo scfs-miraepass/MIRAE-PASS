@@ -202,7 +202,8 @@ async def update_quest(quest_id: int, operation: QuestUpdate, auth_data: LoginDe
             detail=f"The maximum point reward for a quest is {QUEST_MAX_POINT_LIMIT}.",
         )
 
-    await quest.edit(**operation.model_dump(mode="json"))
+    # end_date를 문자열이 아닌 datetime으로 넘겨야 서비스에서 KST로 맞춰 저장할 수 있습니다.
+    await quest.edit(**operation.model_dump())
     return ResponseModel(success=True, data=quest)
 
 

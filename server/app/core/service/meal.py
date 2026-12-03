@@ -2,11 +2,11 @@ from datetime import date, datetime
 from html import unescape
 from re import compile
 from typing import Any
-from zoneinfo import ZoneInfo
 
 import httpx
 
 from app.schemas import MealDish, MealInfo, MealType
+from app.schemas.core import SchemaCore
 
 from ..config import settings
 from ..core import BaseCore
@@ -24,7 +24,7 @@ class Meal(BaseCore):
     DB 모델이 없으므로 `ServiceCore`가 아닌 `BaseCore`를 상속합니다.
     """
 
-    MEAL_TIMEZONE = ZoneInfo("Asia/Seoul")
+    MEAL_TIMEZONE = SchemaCore.timezone
     NEIS_MEAL_API = "https://open.neis.go.kr/hub/mealServiceDietInfo"
     NEIS_TIMEOUT_SECONDS = 5
     NEIS_MEAL_TYPES = {"1": MealType.breakfast, "2": MealType.lunch, "3": MealType.dinner}

@@ -1,11 +1,65 @@
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from logging.handlers import TimedRotatingFileHandler
 from sys import stdout
 from typing import ClassVar
 
 from .config import settings
+from .timezone import TIMEZONE
+
+
+class KSTFormatter(logging.Formatter):
+    """
+    로그 시각을 실행 환경의 로컬 시간대가 아닌 서비스 시간대(KST)로 기록하는 포맷터
+    """
+
+    def formatTime(self, record: logging.LogRecord, datefmt: str | None = None) -> str:
+        dt = datetime.fromtimestamp(record.created, TIMEZONE)
+        return dt.strftime(datefmt or "%Y-%m-%d %H:%M:%S")
+
+
+class KSTTimedRotatingFileHandler(TimedRotatingFileHandler):
+    """
+    서비스 시간대(KST)의 자정마다 로그 파일을 교체하는 핸들러.
+
+    기본 `TimedRotatingFileHandler`는 실행 환경의 로컬 시간대(또는 UTC)를 기준으로 자정과 백업 파일 이름을 정하므로,
+    컨테이너(UTC)에서는 KST 오전 9시에 파일이 바뀌고 이름의 날짜도 하루씩 어긋납니다.
+    """
+
+    def __init__(self, filename: str, *, backup_count: int, encoding: str, delay: bool):
+        super().__init__(
+            filename,
+            when="midnight",
+            interval=1,
+            backupCount=backup_count,
+            encoding=encoding,
+            delay=delay,
+        )
+
+    def computeRollover(self, currentTime: int) -> int:
+        """`currentTime` 다음에 오는 KST 자정의 timestamp를 반환합니다."""
+        today = datetime.fromtimestamp(currentTime, TIMEZONE).date()
+        return int(datetime.combine(today + timedelta(days=1), time.min, tzinfo=TIMEZONE).timestamp())
+
+    def doRollover(self):
+        """현재 로그 파일에 교체 직전 구간이 시작된 날짜(KST)를 붙여 보관하고, 새 파일로 바꿉니다."""
+        period_start = datetime.fromtimestamp(self.rolloverAt - self.interval, TIMEZONE)
+        dfn = self.rotation_filename(f"{self.baseFilename}.{period_start.strftime(self.suffix)}")
+
+        # 같은 이름의 백업이 이미 있으면 다른 프로세스가 교체한 것이므로 파일은 그대로 둡니다.
+        if not os.path.exists(dfn):
+            if self.stream:
+                self.stream.close()
+                self.stream = None
+            self.rotate(self.baseFilename, dfn)
+            if self.backupCount > 0:
+                for s in self.getFilesToDelete():
+                    os.remove(s)
+            if not self.delay:
+                self.stream = self._open()
+
+        self.rolloverAt = self.computeRollover(int(datetime.now(TIMEZONE).timestamp()))
 
 
 class CustomFormatter(logging.Formatter):
@@ -43,7 +97,7 @@ class CustomFormatter(logging.Formatter):
             f"%(asctime)s | {level_color}%(levelname)-8s{self.reset} | {self.cyan}%(name)-30s{self.reset} | %(message)s"
         )
 
-        formatter = logging.Formatter(log_fmt, datefmt=self.date_fmt)
+        formatter = KSTFormatter(log_fmt, datefmt=self.date_fmt)
         return formatter.format(record)
 
 
@@ -112,7 +166,9 @@ class LoggerCore:
         if not os.path.exists(path):
             try:
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(f"====== Log Initialized at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} ======\n")
+                    f.write(
+                        f"====== Log Initialized at {datetime.now(TIMEZONE).strftime('%Y-%m-%d %H:%M:%S')} ======\n"
+                    )
             except PermissionError:
                 # 다른 프로세스가 이미 파일을 생성/사용 중인 경우 무시
                 pass
@@ -127,17 +183,15 @@ class LoggerCore:
 
         cls._initialize_log_file(log_path)
 
-        file_formatter = logging.Formatter(
+        file_formatter = KSTFormatter(
             "%(asctime)s | %(levelname)-8s | %(name)-40s | %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S",
         )
 
         # delay=True를 사용하여 파일이 실제로 기록될 때까지 열지 않음 (Windows 파일 잠금 문제 완화)
-        file_handler = TimedRotatingFileHandler(
+        file_handler = KSTTimedRotatingFileHandler(
             log_path,
-            when="midnight",
-            interval=1,
-            backupCount=30,
+            backup_count=30,
             encoding="utf-8",
             delay=True,
         )
