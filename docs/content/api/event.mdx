@@ -15,6 +15,7 @@ import { Callout } from 'nextra/components'
 | `POST` | `/event` | [이벤트 생성](#이벤트-생성) | `MANAGE_EVENT` |
 | `DELETE` | `/event/{event_id}` | [이벤트 삭제](#이벤트-삭제) | `MANAGE_EVENT` |
 | `POST` | `/event/{event_id}/reset` | [방명록 초기화](#방명록-초기화) | `MANAGE_EVENT` |
+| `GET` | `/event/{event_id}/participants` | [참여자 목록](#참여자-목록) | `MANAGE_EVENT` |
 | `GET` | `/event/{event_id}/participants/{user_id}` | [참여 여부 확인](#참여-여부-확인) | `MANAGE_EVENT` |
 | `POST` | `/event/{event_id}/participants` | [참여 기록](#참여-기록) | `MANAGE_EVENT` |
 
@@ -118,6 +119,43 @@ await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
 | `403` | `MANAGE_EVENT` 권한이 없습니다. |
 | `404` | 이벤트가 없습니다. |
 
+## 참여자 목록
+
+`GET /event/{event_id}/participants` · SDK `listEventParticipants`
+
+이벤트 방명록에 기록된 학생을 **최근 기록 순**으로 가져옵니다. 담당자가 "누가 참여했는지" 명단을 볼 때 사용합니다.
+
+**응답** `200`
+
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "user": { "id": 1101, "type": "student", "name": "홍길동", "grade": 1, "number": 1 },
+            "user_id": 1101,
+            "participated_at": "2026-12-04T10:12:00+09:00"
+        }
+    ]
+}
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| `user` | 참여한 학생의 요약 정보입니다. 유저가 삭제되었으면 `null`입니다. |
+| `user_id` | 참여한 학생의 ID입니다. |
+| `participated_at` | 참여를 기록한 시각입니다. |
+
+| 오류 | 이유 |
+| --- | --- |
+| `403` | `MANAGE_EVENT` 권한이 없습니다. |
+| `404` | 이벤트가 없습니다. |
+
+```ts
+const req = await $API.listEventParticipants({ path: { event_id: 3 } })
+console.log(req.data?.data.map((p) => p.user?.name))
+```
+
 ## 참여 여부 확인
 
 `GET /event/{event_id}/participants/{user_id}` · SDK `getEventParticipation`
@@ -164,4 +202,5 @@ if (req.error && req.response?.status === 409) {
 <Callout type="info">
     참여 기록은 `(이벤트, 학생)` 쌍을 기본 키로 저장하므로 같은 학생을 두 번 기록할 수 없습니다.
     참여를 취소하려면 [방명록 초기화](#방명록-초기화)로 이벤트 전체 기록을 지워야 합니다. 개별 기록 삭제 API는 없습니다.
+    참여자 목록에는 페이지네이션이 없습니다. 이벤트 하나의 참여자는 학교 규모(수백 명) 안이라 한 번에 돌려줍니다.
 </Callout>

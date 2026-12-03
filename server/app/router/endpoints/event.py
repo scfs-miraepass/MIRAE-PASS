@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 from app.core import LoginDep, ServiceClient
 from app.core.error import Conflict
 from app.core.service.event import Event
-from app.schemas import EventParticipationStatus, EventResponse, UserPermission
+from app.schemas import EventParticipant, EventParticipationStatus, EventResponse, UserPermission
 from app.schemas.event import EVENT_NAME_MAX_LENGTH
 from app.schemas.response import ResponseModel, api_responses
 
@@ -139,6 +139,30 @@ async def reset_event(event_id: int, auth_data: LoginDep):
 
     event = await _get_event_or_404(event_id)
     return ResponseModel(success=True, data=await event.reset())
+
+
+@router.get(
+    "/{event_id}/participants",
+    operation_id="list_event_participants",
+    response_model=ResponseModel[list[EventParticipant]],
+    responses=api_responses(
+        {
+            200: "참여자 목록 조회 성공",
+            401: "세션이 만료되었거나 유효하지 않음",
+            403: "권한이 없음",
+            404: "이벤트를 찾을 수 없음",
+        }
+    ),
+    status_code=status.HTTP_200_OK,
+    summary="참여자 목록",
+    description="이벤트 방명록에 기록된 학생을 최근 기록 순으로 가져옵니다.",
+)
+async def list_event_participants(event_id: int, auth_data: LoginDep):
+    user, _ = auth_data
+    _check_permission(user)
+
+    event = await _get_event_or_404(event_id)
+    return ResponseModel(success=True, data=await event.list_participants())
 
 
 @router.get(

@@ -4,10 +4,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, delete, func, select
 
 from app.schemas import (
+    EventParticipant,
     EventParticipations,
     EventParticipationStatus,
     EventResponse,
     Events,
+    Users,
+    UserSummary,
 )
 
 from ..core import DatabaseCore, ServiceCore
@@ -132,6 +135,31 @@ class Event(ServiceCore[Events], _Type):
         """
         async with self.session as session:
             return await session.get(EventParticipations, (self.id, user_id))
+
+    async def list_participants(self) -> list[EventParticipant]:
+        """
+        방명록에 기록된 참여자를 최근 기록 순으로 가져옵니다.
+
+        Returns:
+            list[EventParticipant]
+        """
+        async with self.session as session:
+            query = (
+                select(EventParticipations, Users)
+                .outerjoin(Users, col(Users.id) == col(EventParticipations.user_id))
+                .where(col(EventParticipations.event_id) == self.id)
+                .order_by(col(EventParticipations.created_at).desc(), col(EventParticipations.user_id).desc())
+            )
+            rows = (await session.execute(query)).all()
+
+        return [
+            EventParticipant(
+                user=UserSummary.model_validate(user) if user is not None else None,
+                user_id=row.user_id,
+                participated_at=row.created_at,
+            )
+            for row, user in rows
+        ]
 
     async def get_participation_status(self, user_id: int) -> EventParticipationStatus:
         """

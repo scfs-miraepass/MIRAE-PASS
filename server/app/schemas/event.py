@@ -5,6 +5,7 @@ from sqlalchemy import Column, String, func
 from sqlmodel import Field, SQLModel
 
 from .core import KSTDateTime, SchemaCore
+from .users import UserSummary
 
 EVENT_NAME_MAX_LENGTH = 50
 """이벤트 이름의 최대 길이"""
@@ -83,6 +84,16 @@ class EventResponse(EventBase):
 
     id: int = Field(..., description="고유 ID")  # type: ignore[assignment]
     participant_count: int = Field(0, description="방명록에 기록된 참여자 수")
+
+
+class EventParticipant(SQLModel):
+    """방명록에 기록된 참여자 한 명"""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+    user: UserSummary | None = Field(None, description="참여한 학생 (삭제된 유저면 null)")
+    user_id: int = Field(..., description="참여한 학생의 고유 ID")
+    participated_at: datetime = Field(..., description="참여 기록 시각")
 
 
 class EventParticipationStatus(SQLModel):

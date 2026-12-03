@@ -1,4 +1,4 @@
-from .event import EventParticipations, EventParticipationStatus, EventResponse, Events
+from .event import EventParticipant, EventParticipations, EventParticipationStatus, EventResponse, Events
 from .meal import MealDish, MealInfo, MealType
 from .point import PointHistory, PointHistoryType
 from .post import (
@@ -20,6 +20,7 @@ from .users import User, UserPermission, Users, UserSearch, UserSummary, UserTyp
 from .karaokes import Karaokes, KaraokeBids, KaraokeMembers, KaraokePartis, KaraokeStatus
 
 __all__ = [
+    "EventParticipant",
     "EventParticipationStatus",
     "EventParticipations",
     "EventResponse",
