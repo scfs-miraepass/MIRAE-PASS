@@ -1,9 +1,8 @@
 from datetime import datetime
 from math import ceil
-from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
-from pydantic import BaseModel, ConfigDict, Field, field_serializer
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import ColumnElement, Subquery, and_
 from sqlalchemy.orm import aliased
 from sqlmodel import col, func, select
@@ -13,7 +12,6 @@ from app.core.error import Conflict, LimitExceeded, NotFound
 from app.core.redis_keys import Keys
 from app.core.service.sticker import STICKER_MAX, STICKER_TARGET_TYPES, Sticker, StickerClassGrant, StickerCount
 from app.schemas import StickerHistory, StickerHistoryItem, UserPermission, Users, UserSearch, UserSummary, UserType
-from app.schemas.core import SchemaCore
 from app.schemas.response import ResponseModel, api_responses
 
 router = APIRouter(prefix="/sticker", tags=["sticker"])
@@ -52,12 +50,6 @@ class StickerBalance(BaseModel):
     week_start: datetime = Field(
         ..., description="이번 주 한도 계산 시작 시각 (월요일 00:00 KST, 수동 초기화가 있었다면 그 시각)"
     )
-
-    @field_serializer("period_start", "week_start")
-    def serialize_dt(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 class StickerBulkFailure(BaseModel):
@@ -131,22 +123,10 @@ class StickerClassGrantResult(BaseModel):
     )
     period_start: datetime = Field(..., description="현재 집계 기간 시작 시각")
 
-    @field_serializer("period_start")
-    def serialize_period_start(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
-
 
 class StickerHistoryPage(BaseModel):
     period_start: datetime = Field(..., description="현재 집계 기간 시작 시각")
     items: list[StickerHistoryItem] = Field(..., description="스티커 기록 목록")
-
-    @field_serializer("period_start")
-    def serialize_period_start(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 async def _get_student_count() -> int:

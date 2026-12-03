@@ -329,7 +329,7 @@ async def get_history_list(
         cached_history = await client.redis.get(history_cache_key)
 
         if cached_history is not None:
-            historys = [PointHistory(**item) for item in cached_history]
+            historys = [PointHistory.model_validate(item) for item in cached_history]
             response.headers["X-CACHED"] = "true"
         else:
             response.headers["X-CACHED"] = "false"

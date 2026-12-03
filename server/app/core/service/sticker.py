@@ -112,8 +112,7 @@ class Sticker(ServiceCore[StickerHistory], _Type):
             latest_reset = (await session.execute(select(func.max(StickerReset.reset_at)))).scalar()
 
         if latest_reset is not None:
-            # DB에서 읽은 값은 시간대 정보가 없으므로 DB 서버 시간대를 붙여 비교합니다.
-            start = max(start, SchemaCore.sync_timezone(latest_reset))
+            start = max(start, latest_reset)
         return start
 
     @staticmethod
@@ -245,7 +244,7 @@ class Sticker(ServiceCore[StickerHistory], _Type):
             # 이전 집계 기간의 기록은 현재 보유 수에 영향을 주지 않으므로 확인하지 않습니다.
             # 음수 기록(회수 · 학급 전달 · 학급 지급)을 지우면 보유 수가 늘어나므로 지급 기록만 확인합니다.
             # (서비스 계정의 학급 지급 기록만 있는 경우 보유 수가 음수라 모든 취소가 막히는 것을 막습니다)
-            if user is not None and self.amount > 0 and SchemaCore.sync_timezone(self.created_at) >= period_start:
+            if user is not None and self.amount > 0 and self.created_at >= period_start:
                 held = await user.get_sticker_count(period_start)
                 if held - self.amount < 0:
                     raise Conflict(f"이 기록을 취소하면 보유 수가 0 미만이 됩니다. (현재 {held}개)")

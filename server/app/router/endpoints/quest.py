@@ -122,7 +122,7 @@ async def list_quests(
         cached_quests = await client.redis.get(quests_cache_key)
 
         if cached_quests is not None:
-            quests = [Quests(**item) for item in cached_quests]
+            quests = [Quests.model_validate(item) for item in cached_quests]
             response.headers["X-CACHED"] = "true"
         else:
             response.headers["X-CACHED"] = "false"

@@ -1,11 +1,10 @@
 from datetime import datetime
-from typing import Any
 
-from pydantic import ConfigDict, field_serializer
-from sqlalchemy import Column, DateTime, Index, String, func
+from pydantic import ConfigDict
+from sqlalchemy import Column, Index, String, func
 from sqlmodel import Field, SQLModel
 
-from .core import SchemaCore
+from .core import KSTDateTime, SchemaCore
 from .users import UserSummary
 
 
@@ -35,15 +34,9 @@ class StickerHistoryBase(SQLModel):
     )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now(), index=True),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now(), index=True),
         description="처리 일시",
     )
-
-    @field_serializer("created_at")
-    def serialize_created_at(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 class StickerHistory(StickerHistoryBase, table=True):
@@ -77,7 +70,7 @@ class StickerReset(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True, description="고유 ID")
     reset_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
-        sa_column=Column(DateTime(timezone=True), server_default=func.now(), index=True),
+        sa_column=Column(KSTDateTime(timezone=True), server_default=func.now(), index=True),
         description="초기화 일시",
     )
     reset_by_id: int | None = Field(
@@ -86,9 +79,3 @@ class StickerReset(SQLModel, table=True):
         ondelete="SET NULL",
         description="초기화를 실행한 유저의 고유 ID",
     )
-
-    @field_serializer("reset_at")
-    def serialize_reset_at(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
