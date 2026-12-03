@@ -16,5 +16,6 @@ export default {
     sticker: "스티커",
     karaoke: "노래방 경매",
     meal: "급식",
+    event: "이벤트 방명록",
     admin: "관리자",
 };
