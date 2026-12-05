@@ -1012,7 +1012,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 학급에 스티커 지급 (서비스 계정)
      *
-     * 서비스 계정이 학급에 스티커를 1~3개 직접 지급합니다. 학생 개인의 보유 수는 바뀌지 않고 학급 순위 합계에만 더해지며, 주간 한도는 적용되지 않습니다.
+     * 서비스 계정이 학급에 스티커를 원하는 수만큼(1개 이상) 직접 지급합니다. 학생 개인의 보유 수는 바뀌지 않고 학급 순위 합계에만 더해지며, 주간 한도와 요청당 개수 제한이 없습니다.
      */
     public grantStickerToClass<ThrowOnError extends boolean = false>(options: Options<GrantStickerToClassData, ThrowOnError>): RequestResult<GrantStickerToClassResponses, GrantStickerToClassErrors, ThrowOnError> {
         return (options.client ?? this.client).post<GrantStickerToClassResponses, GrantStickerToClassErrors, ThrowOnError>({

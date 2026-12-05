@@ -1771,6 +1771,36 @@ export type StickerBulkResult = {
 };
 
 /**
+ * StickerClassGrantOperation
+ */
+export type StickerClassGrantOperation = {
+    /**
+     * Grade
+     *
+     * 대상 학년
+     */
+    grade: number;
+    /**
+     * Number
+     *
+     * 대상 반
+     */
+    number: number;
+    /**
+     * Amount
+     *
+     * 지급할 스티커 수 (1 이상, 상한 없음)
+     */
+    amount?: number;
+    /**
+     * Memo
+     *
+     * 메모
+     */
+    memo?: string | null;
+};
+
+/**
  * StickerClassGrantResult
  */
 export type StickerClassGrantResult = {
@@ -4258,7 +4288,7 @@ export type GiveStickerToClassResponses = {
 export type GiveStickerToClassResponse = GiveStickerToClassResponses[keyof GiveStickerToClassResponses];
 
 export type GrantStickerToClassData = {
-    body: StickerClassOperation;
+    body: StickerClassGrantOperation;
     path?: never;
     query?: never;
     url: '/sticker/class/grant';
