@@ -509,7 +509,7 @@ class User(ServiceCore[Users], _Type):
         Args:
             grade: 대상 학년
             number: 대상 반
-            amount: 지급할 스티커 수
+            amount: 지급할 스티커 수 (상한 없음, 라우터에서 1 이상만 검증)
             memo: 메모
 
         Raises:

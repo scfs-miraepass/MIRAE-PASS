@@ -33,6 +33,13 @@ class StickerClassOperation(BaseModel):
     memo: str | None = Field(None, max_length=100, description="메모")
 
 
+class StickerClassGrantOperation(BaseModel):
+    grade: int = Field(..., ge=1, le=3, description="대상 학년")
+    number: int = Field(..., ge=1, description="대상 반")
+    amount: int = Field(1, ge=1, description="지급할 스티커 수 (1 이상, 상한 없음)")
+    memo: str | None = Field(None, max_length=100, description="메모")
+
+
 class StickerBulkOperation(BaseModel):
     user_ids: list[int] = Field(
         ..., min_length=1, max_length=MAX_BULK_TARGETS, description=f"대상 유저 ID 목록 (1~{MAX_BULK_TARGETS}명)"
@@ -341,11 +348,11 @@ async def give_sticker_to_class(data: StickerClassOperation, auth_data: LoginDep
     status_code=status.HTTP_200_OK,
     summary="학급에 스티커 지급 (서비스 계정)",
     description=(
-        f"서비스 계정이 학급에 스티커를 1~{STICKER_MAX}개 직접 지급합니다. "
-        "학생 개인의 보유 수는 바뀌지 않고 학급 순위 합계에만 더해지며, 주간 한도는 적용되지 않습니다."
+        "서비스 계정이 학급에 스티커를 원하는 수만큼(1개 이상) 직접 지급합니다. "
+        "학생 개인의 보유 수는 바뀌지 않고 학급 순위 합계에만 더해지며, 주간 한도와 요청당 개수 제한이 없습니다."
     ),
 )
-async def grant_sticker_to_class(data: StickerClassOperation, auth_data: LoginDep):
+async def grant_sticker_to_class(data: StickerClassGrantOperation, auth_data: LoginDep):
     user, _ = auth_data
     if not (user.has_permission(UserPermission.GIVE_STICKER) or user.has_permission(UserPermission.MANAGE_STICKER)):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="권한이 없습니다.")
