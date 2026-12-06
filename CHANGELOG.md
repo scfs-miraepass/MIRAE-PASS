@@ -1,3 +1,10 @@
+# [1.20.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.4...v1.20.0-dev.1) (2026-12-06)
+
+
+### Features
+
+* 사용하지 않는 퀘스트 기능 제거 ([#58](https://github.com/scfs-miraepass/MIRAE-PASS/issues/58)) ([0deaab6](https://github.com/scfs-miraepass/MIRAE-PASS/commit/0deaab6931b725e225c035cd90515564db51c467)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
 ## [1.19.1-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.3...v1.19.1-dev.4) (2026-12-03)
 
 
