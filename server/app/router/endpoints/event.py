@@ -84,7 +84,7 @@ async def create_event(operation: EventCreate, auth_data: LoginDep):
     _check_permission(user)
 
     try:
-        event = await Event.create(name=operation.name.strip(), author=user)
+        event = await Event.create(name=operation.name, author=user)
     except Conflict as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
