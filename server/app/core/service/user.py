@@ -7,7 +7,6 @@ from app.schemas import (
     PollOperation,
     PostContent,
     Posts,
-    Quests,
     StickerHistory,
     StickerReset,
     UserPermission,
@@ -17,26 +16,23 @@ from app.schemas import (
     KaraokePartis,
     Karaokes,
 )
-from app.schemas.core import SchemaCore
 
 from sqlmodel import col, func, select
 
 from ..cache_events import (
     on_point_changed,
     on_post_changed,
-    on_quest_changed,
     on_sticker_changed,
     on_user_cache_changed,
     on_user_profile_changed,
 )
 from ..core import ServiceCore
-from ..error import Conflict, Forbidden, LimitExceeded
+from ..error import Conflict, LimitExceeded
 from ..redis_keys import Keys
 from ..security import get_password_hash
 from ..sessions import revoke_user_sessions
 from .history import History
 from .post import Post
-from .quest import Quest
 from .sticker import STICKER_MAX, STICKER_TARGET_TYPES, Sticker, StickerBulkItem, StickerClassGrant, StickerCount
 
 if TYPE_CHECKING:
@@ -589,55 +585,6 @@ class User(ServiceCore[Users], _Type):
             f"게시글 생성 - ID {obj.id} ({obj.title[:10] + '...' if len(obj.title) > 10 else obj.title}) By. {self.name}({self.id})"
         )
         return Post(payload=obj)
-
-    async def create_quest(
-        self,
-        *,
-        title: str,
-        description: str,
-        reward: int,
-        end_date: datetime,
-        max_repeat: int = 1,
-    ) -> Quest:
-        """
-        **[교사 전용]**
-        퀘스트를 생성합니다.
-
-        Args:
-            title: 퀘스트의 제목
-            description: 퀘스트의 내용
-            reward: 퀘스트 완료시 지급할 포인트
-            end_date: 퀘스트 모집 마감일자
-            max_repeat: 퀘스트 중복 참가 횟수
-
-        Raises:
-           ServiceError.Forbidden: 사용자가 교사 또는 관리자가 아닐경우 발생합니다.
-
-        Returns:
-            Quest
-        """
-        if not self.is_admin and self.type != UserType.teacher:
-            raise Forbidden("Quest create is for teachers only")
-
-        async with self.session as session:
-            obj = Quests(
-                title=title,
-                description=description,
-                reward=reward,
-                # 생성한 객체를 그대로 응답하므로 KST로 맞춥니다.
-                end_date=SchemaCore.sync_timezone(end_date),
-                max_repeat=max_repeat,
-                created_by_teacher_id=self.id,
-            )
-
-            session.add(obj)
-            await session.flush()
-        await on_quest_changed()
-
-        self.logs.service_quest.info(
-            f"퀘스트 생성 - {self.id}({self.name}) 생성. ID {obj.id}({title[:10] if len(title) > 10 else title})"
-        )
-        return Quest(payload=obj)
 
     def has_permission(self, perm: UserPermission | int) -> bool:
         """

@@ -1,10 +1,10 @@
 from datetime import date
 
-from app.schemas import MealInfo, Posts, Quests
+from app.schemas import MealInfo, Posts
 
 from .core import BaseCore
 from .redis_keys import Keys
-from .service import History, Karaoke, Meal, Post, Quest, Sticker, User
+from .service import History, Karaoke, Meal, Post, Sticker, User
 
 
 class ServiceClient(BaseCore):
@@ -80,37 +80,6 @@ class ServiceClient(BaseCore):
             wrapper_cls=Post,
             model_cls=Posts,
             key=Keys.Post.ITEM(post_id=_id),
-            cache=cache,
-            save_cache=save_cache,
-            lock=lock,
-        )
-
-    async def get_quest(
-        self,
-        /,
-        _id: int,
-        *,
-        cache: bool = False,
-        save_cache: bool = True,
-        lock: bool = False,
-    ) -> Quest | None:
-        """
-        ID를 이용해 퀘스트를 가져옵니다.
-
-        Args:
-            _id: 퀘스트 ID
-            cache: 캐시 사용 여부 (lock이 True 일경우 무시됨)
-            save_cache: 가져온 후 캐시를 저장 여부
-            lock: 조회후 Row-level Lock를 설정 여부
-
-        Returns:
-            Quest | None
-        """
-        return await self._get_item(
-            _id=_id,
-            wrapper_cls=Quest,
-            model_cls=Quests,
-            key=Keys.Quest.ITEM(quest_id=_id),
             cache=cache,
             save_cache=save_cache,
             lock=lock,
