@@ -62,7 +62,7 @@ const permissionList = [
     { label: '스티커 관리', value: UserPermission._MANAGE_STICKER, description: '스티커 지급·회수, 기록 조회·취소, 수동 초기화 등 전반적으로 관리할 수 있는 권한' },
     { label: '학급에 스티커 전달', value: UserPermission.GIVE_CLASS_STICKER, description: '받은 스티커를 원하는 학급에 전달할 수 있는 권한 (교사용)' },
     { label: '급식 보기', value: UserPermission.VIEW_MEAL, description: '학교 급식(아침·점심·저녁) 식단을 열람할 수 있는 권한' },
-    { label: '이벤트 방명록 관리', value: UserPermission._MANAGE_EVENT, description: '이벤트 방명록을 만들고 지우며, 학생의 참여 여부를 확인하고 기록할 수 있는 권한 (유저 검색 권한이 함께 필요합니다)' },
+    { label: '이벤트 방명록 관리', value: UserPermission._MANAGE_EVENT, description: '이벤트 방명록을 만들고 지우며, 학생의 참여 여부를 확인하고 기록할 수 있는 권한' },
 ]
 
 const presetPermissions = [
