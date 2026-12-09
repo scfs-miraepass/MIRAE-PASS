@@ -49,7 +49,7 @@ const create = async () => {
     if (req.error) {
         toast.add({
             title: "이벤트를 만들지 못했어요.",
-            description: eventErrorMessage(req.error, "이름은 1~50자로 입력해 주세요."),
+            description: apiErrorMessage(req.error, "이름은 1~50자로 입력해 주세요."),
             color: "error",
         });
         return;
@@ -110,7 +110,7 @@ const runConfirm = async () => {
     if (req.error) {
         toast.add({
             title: target.kind === "reset" ? "초기화하지 못했어요." : "삭제하지 못했어요.",
-            description: eventErrorMessage(req.error),
+            description: apiErrorMessage(req.error),
             color: "error",
         });
         return;

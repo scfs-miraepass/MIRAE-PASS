@@ -54,7 +54,7 @@ const record = async () => {
         if (req.response?.status === 409) {
             toast.add({ title: "기록 실패", description: "이미 방명록에 기록된 학생이에요.", color: "error" });
         } else {
-            toast.add({ title: "기록 실패", description: eventErrorMessage(req.error), color: "error" });
+            toast.add({ title: "기록 실패", description: apiErrorMessage(req.error), color: "error" });
         }
         // 다른 담당자가 먼저 기록했을 수 있으니 화면의 참여 여부를 다시 맞춘다.
         await refresh();
