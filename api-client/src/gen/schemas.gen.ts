@@ -182,7 +182,7 @@ export const EventCreateSchema = {
             maxLength: 50,
             minLength: 1,
             title: 'Name',
-            description: '이벤트 이름 (1~50자)'
+            description: '이벤트 이름 (앞뒤 공백 제외 1~50자)'
         }
     },
     type: 'object',

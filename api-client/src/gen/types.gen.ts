@@ -131,7 +131,7 @@ export type EventCreate = {
     /**
      * Name
      *
-     * 이벤트 이름 (1~50자)
+     * 이벤트 이름 (앞뒤 공백 제외 1~50자)
      */
     name: string;
 };
