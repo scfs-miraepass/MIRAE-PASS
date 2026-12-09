@@ -141,6 +141,25 @@ LOG_RETENTION_DAYS: dict[str, int] = {
 ERROR_LOG_FILE = "error"
 """모든 로거의 WARNING 이상을 함께 모으는 파일"""
 
+HEALTH_CHECK_PATH = "/health"
+"""상태 확인 엔드포인트 경로. 정상(200) 응답은 access 로그에 남기지 않습니다."""
+
+
+class HealthCheckAccessFilter(logging.Filter):
+    """
+    `uvicorn.access` 로그에서 정상(200)인 상태 확인 요청을 제외하는 필터.
+
+    Docker healthcheck 등이 주기적으로 호출해 access 로그가 쌓이는 것을 막고, 실패(503)한 요청은 그대로 남깁니다.
+    uvicorn은 access 로그의 `args`를 `(client_addr, method, path, http_version, status_code)` 순서로 넘깁니다.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if not isinstance(args, tuple) or len(args) != 5:
+            return True
+        path, status_code = args[2], args[4]
+        return not (isinstance(path, str) and path.split("?", 1)[0] == HEALTH_CHECK_PATH and status_code == 200)
+
 
 class LoggerCore:
     instance = None
@@ -177,7 +196,8 @@ class LoggerCore:
 
         for logger_name in ["uvicorn", "uvicorn.error", "fastapi"]:
             self.get_logger(logger_name, filename="server", debug=settings.debug)
-        self.get_logger("uvicorn.access", filename="access", debug=settings.debug)
+        access_logger = self.get_logger("uvicorn.access", filename="access", debug=settings.debug)
+        access_logger.addFilter(HealthCheckAccessFilter())
 
         # sqlalchemy.engine은 INFO부터 실행한 SQL을 모두 남기므로, DATABASE_DEBUG가 꺼져 있으면 WARNING부터만 기록합니다.
         self.get_logger(

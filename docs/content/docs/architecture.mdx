@@ -219,6 +219,15 @@ flowchart LR
 
 `server`는 `database`와 `redis`의 상태 검사(healthcheck)가 통과된 뒤에 시작됩니다.
 
+### server 상태 확인
+
+`GET /health`는 로그인 없이 호출할 수 있는 상태 확인 엔드포인트입니다. API 문서와 SDK에는 포함되지 않습니다.
+
+- MySQL(`SELECT 1`)과 Redis(`PING`)에 연결해 모두 정상이면 `200`, 하나라도 실패하면 `503`을 반환합니다. 각각 3초 안에 응답이 없으면 실패로 봅니다.
+- 응답 본문은 `{"status": "ok", "checks": {"database": "ok", "redis": "ok"}}` 형식이며, 실패한 항목은 `"error"`로 표시됩니다.
+- `docker-compose.yml`의 `server` 상태 검사가 30초마다 이 엔드포인트를 호출합니다. 시작 후 60초 동안은 실패해도 세지 않고, 3번 연속 실패하면 `unhealthy`가 됩니다.
+- 정상(`200`) 응답은 `access.log`에 남기지 않고, 실패(`503`)한 요청만 기록합니다.
+
 ## 배포 구조
 
 ```mermaid
