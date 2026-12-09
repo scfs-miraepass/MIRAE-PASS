@@ -17,7 +17,7 @@ from app.schemas import (
     Karaokes,
 )
 
-from sqlmodel import col, func, select
+from sqlmodel import col, exists, func, select
 
 from ..cache_events import (
     on_point_changed,
@@ -705,14 +705,15 @@ class User(ServiceCore[Users], _Type):
             return party
 
         async with self.session as session:
-            query = (
-                select(KaraokePartis)
-                .join(KaraokeMembers, isouter=True)
-                .where(
-                    KaraokePartis.auction_id == karaoke.id,
-                    KaraokePartis.dispersed == False,
-                    (KaraokePartis.leader_id == self.id) | (KaraokeMembers.user_id == self.id),
-                )
+            # 멤버 테이블과 조인하면 파티원 수만큼 행이 나오므로, 멤버 조건은 EXISTS로 확인해 파티를 한 번만 가져옵니다.
+            is_member = exists().where(
+                col(KaraokeMembers.party_id) == col(KaraokePartis.id),
+                col(KaraokeMembers.user_id) == self.id,
+            )
+            query = select(KaraokePartis).where(
+                KaraokePartis.auction_id == karaoke.id,
+                KaraokePartis.dispersed == False,
+                (KaraokePartis.leader_id == self.id) | is_member,
             )
             exc = await session.execute(query)
             payload: KaraokePartis | None = exc.scalar_one_or_none()
