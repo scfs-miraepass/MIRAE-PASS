@@ -159,7 +159,7 @@ async def grant_points(operation: PointOperation, auth_data: LoginDep, manage: b
 
     if not user.has_permission(UserPermission.GRANT_POINT):
         client.logs.service_point.warning(
-            f"Unauthorized grant attempt. UserID: {user.id}, Role: {user.type}, Admin: {user.is_admin}"
+            f"Unauthorized grant attempt. UserID: {user.id}, Role: {user.type}, Permissions: {user.permissions}"
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
