@@ -1,6 +1,6 @@
 {
     "name": "scfs-miraepass-front",
-    "version": "1.19.0",
+    "version": "1.20.0-dev.5",
     "type": "module",
     "private": true,
     "scripts": {
@@ -34,6 +34,10 @@
         "@types/node": "^26.6.11",
         "@types/ws": "^8.18.2",
         "typescript": "^6.0.0",
-        "vue-tsc": "^3.3.14"
+        "vue-tsc": "^3.3.14",
+        "workbox-core": "7.4.1",
+        "workbox-precaching": "7.4.1",
+        "workbox-routing": "7.4.1",
+        "workbox-strategies": "7.4.1"
     }
 }

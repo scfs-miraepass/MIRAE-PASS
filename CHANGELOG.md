@@ -1,3 +1,66 @@
+# [1.20.0-dev.5](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.4...v1.20.0-dev.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** is_admin 제거 이후 동작하지 않는 CLI 명령어 수정 ([#69](https://github.com/scfs-miraepass/MIRAE-PASS/issues/69)) ([c9db8c5](https://github.com/scfs-miraepass/MIRAE-PASS/commit/c9db8c56c7fad46bc70691ba528481bffe18125f)), closes [#65](https://github.com/scfs-miraepass/MIRAE-PASS/issues/65)
+
+# [1.20.0-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.3...v1.20.0-dev.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** 노래방 파티원이 2명 이상일 때 내 파티 조회 · 입찰 500 오류 해결 ([#68](https://github.com/scfs-miraepass/MIRAE-PASS/issues/68)) ([c671fe5](https://github.com/scfs-miraepass/MIRAE-PASS/commit/c671fe5862a2572bc23ffae6527daa12be645ee7)), closes [#59](https://github.com/scfs-miraepass/MIRAE-PASS/issues/59)
+
+# [1.20.0-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.2...v1.20.0-dev.3) (2026-12-09)
+
+
+### Features
+
+* **server:** 상태 확인 엔드포인트(/health) 및 Docker healthcheck 추가 ([#70](https://github.com/scfs-miraepass/MIRAE-PASS/issues/70)) ([2393c5b](https://github.com/scfs-miraepass/MIRAE-PASS/commit/2393c5b39df6ed91426a392bae8615c014fd0e56)), closes [#60](https://github.com/scfs-miraepass/MIRAE-PASS/issues/60)
+
+# [1.20.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.1...v1.20.0-dev.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** 로그 파일 구조 정리와 보관 기간 · 압축 적용 ([#61](https://github.com/scfs-miraepass/MIRAE-PASS/issues/61)) ([9639e89](https://github.com/scfs-miraepass/MIRAE-PASS/commit/9639e897f352580f4cc5b92e8815c953e127a7cd)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13) [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13) [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
+# [1.20.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.4...v1.20.0-dev.1) (2026-12-06)
+
+
+### Features
+
+* 사용하지 않는 퀘스트 기능 제거 ([#58](https://github.com/scfs-miraepass/MIRAE-PASS/issues/58)) ([0deaab6](https://github.com/scfs-miraepass/MIRAE-PASS/commit/0deaab6931b725e225c035cd90515564db51c467)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
+## [1.19.1-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.3...v1.19.1-dev.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** 모든 날짜 컬럼을 KST 시간대가 붙은 값으로 저장·조회 ([#57](https://github.com/scfs-miraepass/MIRAE-PASS/issues/57)) ([234a395](https://github.com/scfs-miraepass/MIRAE-PASS/commit/234a3951a1c7fda54b948ec19a4e6e28981a53fe)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
+## [1.19.1-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.2...v1.19.1-dev.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** DB · 응답 · 로그 시간대를 KST로 통일 ([#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)) ([#56](https://github.com/scfs-miraepass/MIRAE-PASS/issues/56)) ([5ade4f7](https://github.com/scfs-miraepass/MIRAE-PASS/commit/5ade4f744b01632c27560283d2a597ad39ec2acf))
+
+## [1.19.1-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.1...v1.19.1-dev.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** 교사 랭킹이 정상적으로 불러와지지 않는 문제 해결 ([439365c](https://github.com/scfs-miraepass/MIRAE-PASS/commit/439365c877d568033d6fe5d3e47736efd0ab8270))
+
+## [1.19.1-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.0...v1.19.1-dev.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **client:** 서비스 워커를 직접 구현하여 기존 Build 파일을 이용하는 현상 수정 ([#46](https://github.com/scfs-miraepass/MIRAE-PASS/issues/46)) ([268c19a](https://github.com/scfs-miraepass/MIRAE-PASS/commit/268c19ae201d36dafd5541980aa700bfec637aed))
+
 # [1.19.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.18.0...v1.19.0) (2026-11-30)
 
 

@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from math import ceil
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
@@ -19,8 +18,8 @@ client = ServiceClient()
 TEACHER_POINT_LIMIT = 1000
 STUDENT_POINT_LIMIT = 1000
 MAX_PAGE_LIMIT = 100
-WEEKLY_RANKING_TIMEZONE = ZoneInfo("Asia/Seoul")
-POINT_LIMIT_TIMEZONE = ZoneInfo("Asia/Seoul")
+WEEKLY_RANKING_TIMEZONE = SchemaCore.timezone
+POINT_LIMIT_TIMEZONE = SchemaCore.timezone
 
 
 class RankingPeriod(StrEnum):
@@ -160,7 +159,7 @@ async def grant_points(operation: PointOperation, auth_data: LoginDep, manage: b
 
     if not user.has_permission(UserPermission.GRANT_POINT):
         client.logs.service_point.warning(
-            f"Unauthorized grant attempt. UserID: {user.id}, Role: {user.type}, Admin: {user.is_admin}"
+            f"Unauthorized grant attempt. UserID: {user.id}, Role: {user.type}, Permissions: {user.permissions}"
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -330,7 +329,7 @@ async def get_history_list(
         cached_history = await client.redis.get(history_cache_key)
 
         if cached_history is not None:
-            historys = [PointHistory(**item) for item in cached_history]
+            historys = [PointHistory.model_validate(item) for item in cached_history]
             response.headers["X-CACHED"] = "true"
         else:
             response.headers["X-CACHED"] = "false"
@@ -410,7 +409,7 @@ async def _get_ranking(
 
     conditions: Any = [Users.type == user_type]
     if user_type == UserType.teacher:
-        conditions.append(col(Users.permissions).op("&")(UserPermission.MANAGE_POINT.value) == 0)
+        conditions.append(col(Users.permissions).op("&")(UserPermission._MANAGE_POINT.value) == 0)
 
     async with client.session as session:
         cached_count = await client.redis.get(count_cache_key)

@@ -90,6 +90,7 @@ cli add-user --name 매점 --user-type service
 ### list-users
 
 사용자 목록을 ID, 유형, 이름, 포인트, 관리자 여부와 함께 보여줍니다.
+관리자 여부는 `MANAGE_USER` 권한(관리자 페이지 접근 권한) 보유 여부를 의미합니다.
 
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
@@ -161,7 +162,7 @@ cli reset-password --user-id 1305
 | `food` | 음식 구매 |
 | `etc` | 기타 |
 | `grant` | 학생 포인트 지급에 대한 교사 포인트 지급 |
-| `quest` | 퀘스트 보상 |
+| `quest` | 퀘스트 보상 (이전 기록에만 있음) |
 | `stamp` | 스탬프 발급 |
 | `stamp_bonus` | 스탬프 보너스 |
 | `karaoke_bid` | 노래방 예약 입찰 |
