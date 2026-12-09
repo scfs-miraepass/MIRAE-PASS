@@ -5638,6 +5638,10 @@ export type RecordEventParticipationData = {
 
 export type RecordEventParticipationErrors = {
     /**
+     * 대상 유저가 학생이 아님
+     */
+    400: ErrorResponse;
+    /**
      * 세션이 만료되었거나 유효하지 않음
      */
     401: ErrorResponse;
@@ -5687,6 +5691,10 @@ export type GetEventParticipationData = {
 };
 
 export type GetEventParticipationErrors = {
+    /**
+     * 대상 유저가 학생이 아님
+     */
+    400: ErrorResponse;
     /**
      * 세션이 만료되었거나 유효하지 않음
      */
