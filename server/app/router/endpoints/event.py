@@ -1,37 +1,35 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.core import LoginDep, ServiceClient
 from app.core.error import Conflict
 from app.core.service.event import Event
 from app.schemas import EventParticipant, EventParticipationStatus, EventResponse, UserPermission
-from app.schemas.event import EVENT_NAME_MAX_LENGTH
+from app.schemas.event import EVENT_NAME_MAX_LENGTH, EventNameText
 from app.schemas.response import ResponseModel, api_responses
 
-router = APIRouter(prefix="/event", tags=["event"])
 client = ServiceClient()
 
 
-class EventCreate(BaseModel):
-    name: str = Field(
-        ...,
-        min_length=1,
-        max_length=EVENT_NAME_MAX_LENGTH,
-        description=f"이벤트 이름 (1~{EVENT_NAME_MAX_LENGTH}자)",
-    )
-
-
-class EventParticipationCreate(BaseModel):
-    user_id: int = Field(..., description="참여를 기록할 학생의 고유 ID")
-
-
-def _check_permission(user) -> None:
-    """이벤트 방명록 관리 권한이 없으면 403을 던집니다."""
+async def require_manage_event(auth_data: LoginDep) -> None:
+    """이벤트 방명록 관리 권한이 없으면 403을 던집니다. 이 라우터의 모든 엔드포인트에 적용됩니다."""
+    user, _ = auth_data
     if not user.has_permission(UserPermission.MANAGE_EVENT):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="이벤트 방명록을 관리할 권한이 없습니다.",
         )
+
+
+router = APIRouter(prefix="/event", tags=["event"], dependencies=[Depends(require_manage_event)])
+
+
+class EventCreate(BaseModel):
+    name: EventNameText = Field(..., description=f"이벤트 이름 (앞뒤 공백 제외 1~{EVENT_NAME_MAX_LENGTH}자)")
+
+
+class EventParticipationCreate(BaseModel):
+    user_id: int = Field(..., description="참여를 기록할 학생의 고유 ID")
 
 
 async def _get_event_or_404(event_id: int) -> Event:
@@ -56,10 +54,7 @@ async def _get_event_or_404(event_id: int) -> Event:
     summary="이벤트 목록",
     description="모든 이벤트를 참여자 수와 함께 최신순으로 가져옵니다.",
 )
-async def list_events(auth_data: LoginDep):
-    user, _ = auth_data
-    _check_permission(user)
-
+async def list_events():
     return ResponseModel(success=True, data=await Event.list_all())
 
 
@@ -81,10 +76,9 @@ async def list_events(auth_data: LoginDep):
 )
 async def create_event(operation: EventCreate, auth_data: LoginDep):
     user, _ = auth_data
-    _check_permission(user)
 
     try:
-        event = await Event.create(name=operation.name, author=user)
+        event = await user.create_event(name=operation.name)
     except Conflict as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
@@ -109,10 +103,7 @@ async def create_event(operation: EventCreate, auth_data: LoginDep):
     summary="이벤트 삭제",
     description="이벤트를 삭제합니다. 방명록(참여 기록)도 함께 지워지며 되돌릴 수 없습니다.",
 )
-async def delete_event(event_id: int, auth_data: LoginDep):
-    user, _ = auth_data
-    _check_permission(user)
-
+async def delete_event(event_id: int):
     event = await _get_event_or_404(event_id)
     await event.delete()
 
@@ -133,10 +124,7 @@ async def delete_event(event_id: int, auth_data: LoginDep):
     summary="방명록 초기화",
     description="이벤트의 참여 기록을 모두 지웁니다. 이벤트는 남으며, 지운 기록은 되돌릴 수 없습니다.",
 )
-async def reset_event(event_id: int, auth_data: LoginDep):
-    user, _ = auth_data
-    _check_permission(user)
-
+async def reset_event(event_id: int):
     event = await _get_event_or_404(event_id)
     return ResponseModel(success=True, data=await event.reset())
 
@@ -157,10 +145,7 @@ async def reset_event(event_id: int, auth_data: LoginDep):
     summary="참여자 목록",
     description="이벤트 방명록에 기록된 학생을 최근 기록 순으로 가져옵니다.",
 )
-async def list_event_participants(event_id: int, auth_data: LoginDep):
-    user, _ = auth_data
-    _check_permission(user)
-
+async def list_event_participants(event_id: int):
     event = await _get_event_or_404(event_id)
     return ResponseModel(success=True, data=await event.list_participants())
 
@@ -181,16 +166,13 @@ async def list_event_participants(event_id: int, auth_data: LoginDep):
     summary="참여 여부 확인",
     description="학생이 이벤트 방명록에 기록되어 있는지 확인합니다.",
 )
-async def get_event_participation(event_id: int, user_id: int, auth_data: LoginDep):
-    user, _ = auth_data
-    _check_permission(user)
-
+async def get_event_participation(event_id: int, user_id: int):
     event = await _get_event_or_404(event_id)
     target = await client.get_user(user_id, cache=True)
     if not target:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="유저를 찾을 수 없습니다.")
 
-    return ResponseModel(success=True, data=await event.get_participation_status(target.id))
+    return ResponseModel(success=True, data=await event.get_participation_status(target))
 
 
 @router.post(
@@ -212,7 +194,6 @@ async def get_event_participation(event_id: int, user_id: int, auth_data: LoginD
 )
 async def record_event_participation(event_id: int, operation: EventParticipationCreate, auth_data: LoginDep):
     user, _ = auth_data
-    _check_permission(user)
 
     event = await _get_event_or_404(event_id)
     target = await client.get_user(operation.user_id, cache=True)
@@ -220,7 +201,7 @@ async def record_event_participation(event_id: int, operation: EventParticipatio
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="유저를 찾을 수 없습니다.")
 
     try:
-        result = await event.record_participation(target, actor=user)
+        result = await user.record_event_participation(event, target)
     except Conflict as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 

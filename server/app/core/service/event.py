@@ -32,6 +32,15 @@ class Event(ServiceCore[Events], _Type):
     (조회 빈도가 낮고 참여 여부는 항상 최신 값이어야 하므로 매번 DB에서 읽는다.)
     """
 
+    def _to_status(self, user: User, row: EventParticipations | None) -> EventParticipationStatus:
+        """참여 기록 행을 응답 모델로 바꿉니다. 기록이 없으면 미참여로 표시합니다."""
+        return EventParticipationStatus(
+            event_id=self.id,
+            user_id=user.id,
+            participated=row is not None,
+            participated_at=row.created_at if row is not None else None,
+        )
+
     @classmethod
     async def get_by_id(cls, event_id: int) -> Event | None:
         """
@@ -69,35 +78,6 @@ class Event(ServiceCore[Events], _Type):
 
         return [EventResponse.model_validate(event, update={"participant_count": count}) for event, count in rows]
 
-    @classmethod
-    async def create(cls, *, name: str, author: User) -> Event:
-        """
-        이벤트를 만듭니다.
-
-        Args:
-            name: 이벤트 이름
-            author: 이벤트를 만드는 담당자
-
-        Raises:
-            ServiceError.Conflict: 같은 이름의 이벤트가 이미 있을 경우 발생합니다.
-
-        Returns:
-            Event
-        """
-        async with DatabaseCore.session() as session:
-            # 담당자가 목록에서 이벤트를 이름으로 고르므로 같은 이름이 둘 있으면 구분할 수 없다.
-            exists = (await session.execute(select(Events.id).where(col(Events.name) == name))).first()
-            if exists is not None:
-                raise Conflict("같은 이름의 이벤트가 이미 있습니다.")
-
-            obj = Events(name=name, author_id=author.id)
-            session.add(obj)
-            await session.flush()
-
-        event = cls(payload=obj)
-        event.logs.service_event.info(f"이벤트 생성 - ID {obj.id}({name}) By. {author.id}({author.name})")
-        return event
-
     async def delete(self):
         """
         이벤트를 삭제합니다. 방명록(참여 기록)은 외래 키 CASCADE로 함께 지워집니다.
@@ -123,18 +103,18 @@ class Event(ServiceCore[Events], _Type):
         self.logs.service_event.info(f"방명록 초기화 - 이벤트 {self.id}({self.name}) {count}건 삭제")
         return count
 
-    async def get_participation(self, user_id: int) -> EventParticipations | None:
+    async def get_participation(self, user: User) -> EventParticipations | None:
         """
         학생의 참여 기록을 가져옵니다.
 
         Args:
-            user_id: 학생 ID
+            user: 학생
 
         Returns:
             EventParticipations | None: 기록이 없으면 None
         """
         async with self.session as session:
-            return await session.get(EventParticipations, (self.id, user_id))
+            return await session.get(EventParticipations, (self.id, user.id))
 
     async def list_participants(self) -> list[EventParticipant]:
         """
@@ -161,17 +141,17 @@ class Event(ServiceCore[Events], _Type):
             for row, user in rows
         ]
 
-    async def get_participation_status(self, user_id: int) -> EventParticipationStatus:
+    async def get_participation_status(self, user: User) -> EventParticipationStatus:
         """
         학생의 참여 여부를 응답 모델로 가져옵니다.
 
         Args:
-            user_id: 학생 ID
+            user: 학생
 
         Returns:
             EventParticipationStatus
         """
-        return self._to_status(user_id, await self.get_participation(user_id))
+        return self._to_status(user, await self.get_participation(user))
 
     async def record_participation(self, user: User, actor: User) -> EventParticipationStatus:
         """
@@ -188,7 +168,7 @@ class Event(ServiceCore[Events], _Type):
             EventParticipationStatus
         """
         async with self.session as session:
-            if await self.get_participation(user.id) is not None:
+            if await self.get_participation(user) is not None:
                 raise Conflict("이미 방명록에 기록된 학생입니다.")
 
             row = EventParticipations(event_id=self.id, user_id=user.id, actor_id=actor.id)
@@ -203,12 +183,4 @@ class Event(ServiceCore[Events], _Type):
         self.logs.service_event.info(
             f"방명록 기록 - 이벤트 {self.id}({self.name}) 학생 {user.id}({user.name}) By. {actor.id}({actor.name})"
         )
-        return self._to_status(user.id, row)
-
-    def _to_status(self, user_id: int, row: EventParticipations | None) -> EventParticipationStatus:
-        return EventParticipationStatus(
-            event_id=self.id,
-            user_id=user_id,
-            participated=row is not None,
-            participated_at=row.created_at if row is not None else None,
-        )
+        return self._to_status(user, row)

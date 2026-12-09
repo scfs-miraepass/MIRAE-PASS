@@ -2,6 +2,8 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from app.schemas import (
+    EventParticipationStatus,
+    Events,
     PointHistory,
     PointHistoryType,
     PollOperation,
@@ -34,6 +36,7 @@ from ..error import Conflict, Forbidden, LimitExceeded
 from ..redis_keys import Keys
 from ..security import get_password_hash
 from ..sessions import revoke_user_sessions
+from .event import Event
 from .history import History
 from .post import Post
 from .quest import Quest
@@ -638,6 +641,48 @@ class User(ServiceCore[Users], _Type):
             f"퀘스트 생성 - {self.id}({self.name}) 생성. ID {obj.id}({title[:10] if len(title) > 10 else title})"
         )
         return Quest(payload=obj)
+
+    async def create_event(self, *, name: str) -> Event:
+        """
+        이벤트(방명록)를 만듭니다. 만든 이벤트는 권한이 있는 담당자 전원에게 공유됩니다.
+
+        Args:
+            name: 이벤트 이름
+
+        Raises:
+            ServiceError.Conflict: 같은 이름의 이벤트가 이미 있을 경우 발생합니다.
+
+        Returns:
+            Event
+        """
+        async with self.session as session:
+            # 담당자가 목록에서 이벤트를 이름으로 고르므로 같은 이름이 둘 있으면 구분할 수 없다.
+            exists = (await session.execute(select(Events.id).where(col(Events.name) == name))).first()
+            if exists is not None:
+                raise Conflict("같은 이름의 이벤트가 이미 있습니다.")
+
+            obj = Events(name=name, author_id=self.id)
+            session.add(obj)
+            await session.flush()
+
+        self.logs.service_event.info(f"이벤트 생성 - ID {obj.id}({name}) By. {self.name}({self.id})")
+        return Event(payload=obj)
+
+    async def record_event_participation(self, event: Event, student: User) -> EventParticipationStatus:
+        """
+        학생의 이벤트 참여를 방명록에 기록합니다. 한 학생은 이벤트마다 한 번만 기록할 수 있습니다.
+
+        Args:
+            event: 이벤트
+            student: 참여한 학생
+
+        Raises:
+            ServiceError.Conflict: 이미 방명록에 기록된 학생일 경우 발생합니다.
+
+        Returns:
+            EventParticipationStatus
+        """
+        return await event.record_participation(student, actor=self)
 
     def has_permission(self, perm: UserPermission | int) -> bool:
         """
