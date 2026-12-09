@@ -1,7 +1,7 @@
-"""v1.20.0 (이벤트 방명록 테이블 추가 및 관리 권한 부여)
+"""v1.21.0 (이벤트 방명록 테이블 추가 및 관리 권한 부여)
 
 Revision ID: cec1cd27e1ce
-Revises: 8176ed6f3a07
+Revises: f88e04304723
 Create Date: 2026-12-04 00:08:14.178710
 
 """
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = "cec1cd27e1ce"
-down_revision: str | Sequence[str] | None = "8176ed6f3a07"
+down_revision: str | Sequence[str] | None = "f88e04304723"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

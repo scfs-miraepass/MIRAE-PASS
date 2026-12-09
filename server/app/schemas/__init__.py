@@ -13,7 +13,6 @@ from .post import (
     PostPollVotes,
     Posts,
 )
-from .quest import QuestCompletion, Quests
 from .stamp import Stamps, StampType
 from .sticker import StickerHistory, StickerHistoryItem, StickerReset
 from .users import User, UserPermission, Users, UserSearch, UserSummary, UserType
@@ -40,8 +39,6 @@ __all__ = [
     "PostPolls",
     "PostPollVotes",
     "Posts",
-    "QuestCompletion",
-    "Quests",
     "StampType",
     "Stamps",
     "StickerHistory",

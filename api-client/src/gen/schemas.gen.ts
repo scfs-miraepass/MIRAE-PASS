@@ -1422,182 +1422,6 @@ export const PostsSchema = {
     title: 'Posts'
 } as const;
 
-export const QuestOperationSchema = {
-    properties: {
-        title: {
-            type: 'string',
-            title: 'Title',
-            description: '퀘스트 제목'
-        },
-        description: {
-            type: 'string',
-            title: 'Description',
-            description: '퀘스트 내용'
-        },
-        reward: {
-            type: 'integer',
-            exclusiveMinimum: 0,
-            title: 'Reward',
-            description: '퀘스트 보상(포인트)'
-        },
-        end_date: {
-            type: 'string',
-            format: 'date-time',
-            title: 'End Date',
-            description: '퀘스트 종료 날짜'
-        },
-        max_repeat: {
-            type: 'integer',
-            minimum: 1,
-            title: 'Max Repeat',
-            description: '퀘스트 반복 가능 횟수'
-        }
-    },
-    type: 'object',
-    required: [
-        'title',
-        'description',
-        'reward',
-        'end_date',
-        'max_repeat'
-    ],
-    title: 'QuestOperation'
-} as const;
-
-export const QuestUpdateSchema = {
-    properties: {
-        title: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Title',
-            description: '퀘스트 제목'
-        },
-        description: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Description',
-            description: '퀘스트 내용'
-        },
-        reward: {
-            anyOf: [
-                {
-                    type: 'integer',
-                    exclusiveMinimum: 0
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Reward',
-            description: '퀘스트 보상(포인트)'
-        },
-        end_date: {
-            anyOf: [
-                {
-                    type: 'string',
-                    format: 'date-time'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'End Date',
-            description: '퀘스트 종료 날짜'
-        },
-        max_repeat: {
-            anyOf: [
-                {
-                    type: 'integer',
-                    minimum: 1
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Max Repeat',
-            description: '퀘스트 반복 가능 횟수'
-        }
-    },
-    type: 'object',
-    title: 'QuestUpdate'
-} as const;
-
-export const QuestsSchema = {
-    properties: {
-        id: {
-            anyOf: [
-                {
-                    type: 'integer'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Id',
-            description: '퀘스트 고유 ID'
-        },
-        title: {
-            type: 'string',
-            title: 'Title',
-            description: '퀘스트 제목'
-        },
-        description: {
-            type: 'string',
-            title: 'Description',
-            description: '퀘스트 내용'
-        },
-        reward: {
-            type: 'integer',
-            title: 'Reward',
-            description: '퀘스트 보상 포인트'
-        },
-        end_date: {
-            type: 'string',
-            format: 'date-time',
-            title: 'End Date',
-            description: '퀘스트 종료 날짜'
-        },
-        max_repeat: {
-            type: 'integer',
-            title: 'Max Repeat',
-            description: '학생 당 최대 반복 완료 횟수',
-            default: 1
-        },
-        created_at: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Created At',
-            description: '퀘스트를 작성한 시간'
-        },
-        author_id: {
-            type: 'integer',
-            title: 'Author Id',
-            description: '퀘스트 생성 유저의 고유 ID'
-        }
-    },
-    type: 'object',
-    required: [
-        'title',
-        'description',
-        'reward',
-        'end_date',
-        'author_id'
-    ],
-    title: 'Quests'
-} as const;
-
 export const RankingPeriodSchema = {
     type: 'string',
     enum: [
@@ -1913,25 +1737,6 @@ export const ResponseModel_Posts_Schema = {
     title: 'ResponseModel[Posts]'
 } as const;
 
-export const ResponseModel_Quests_Schema = {
-    properties: {
-        success: {
-            type: 'boolean',
-            title: 'Success'
-        },
-        data: {
-            $ref: '#/components/schemas/Quests',
-            description: '응답 데이터'
-        }
-    },
-    type: 'object',
-    required: [
-        'success',
-        'data'
-    ],
-    title: 'ResponseModel[Quests]'
-} as const;
-
 export const ResponseModel_StickerBalance_Schema = {
     properties: {
         success: {
@@ -2226,29 +2031,6 @@ export const ResponseModel_list_PostResponse__Schema = {
         'data'
     ],
     title: 'ResponseModel[list[PostResponse]]'
-} as const;
-
-export const ResponseModel_list_Quests__Schema = {
-    properties: {
-        success: {
-            type: 'boolean',
-            title: 'Success'
-        },
-        data: {
-            items: {
-                $ref: '#/components/schemas/Quests'
-            },
-            type: 'array',
-            title: 'Data',
-            description: '응답 데이터'
-        }
-    },
-    type: 'object',
-    required: [
-        'success',
-        'data'
-    ],
-    title: 'ResponseModel[list[Quests]]'
 } as const;
 
 export const ResponseModel_list_RankingResponse__Schema = {
@@ -3141,8 +2923,6 @@ export const UserPermissionSchema = {
         131074,
         4,
         131076,
-        8,
-        16,
         32,
         131104,
         64,
@@ -3152,12 +2932,10 @@ export const UserPermissionSchema = {
         1024,
         2048,
         133120,
-        4096,
         8192,
         139264,
         16384,
         32768,
-        65536,
         262144,
         393216,
         524288,
@@ -3173,8 +2951,8 @@ export const UserPermissionSchema = {
         134348800,
         39207360,
         190237122,
-        148514320,
-        201326591
+        148514304,
+        201256935
     ],
     title: 'UserPermission',
     description: '유저 권한 IntFlag.\n작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.\n예) 포인트 관리 -> MANAGE_POINT',
@@ -3187,8 +2965,6 @@ export const UserPermissionSchema = {
         'GRANT_POINT',
         '_MANAGE_POINT',
         'MANAGE_POINT',
-        'CREATE_QUEST',
-        'MANAGE_QUEST',
         '_GIVE_STAMP',
         'GIVE_STAMP',
         'VIEW_RANK',
@@ -3198,12 +2974,10 @@ export const UserPermissionSchema = {
         'CREATE_POST',
         '_VIEW_USER_POINT',
         'VIEW_USER_POINT',
-        'JOIN_QUEST',
         '_MANAGE_USER',
         'MANAGE_USER',
         'VIEW_POST',
         'VIEW_STAMP',
-        'VIEW_QUEST',
         '_JOIN_KARAOKE',
         'JOIN_KARAOKE',
         'MANAGE_KARAOKE',
@@ -3231,8 +3005,6 @@ export const UserPermissionSchema = {
         'GRANT_POINT',
         '_MANAGE_POINT',
         'MANAGE_POINT',
-        'CREATE_QUEST',
-        'MANAGE_QUEST',
         '_GIVE_STAMP',
         'GIVE_STAMP',
         'VIEW_RANK',
@@ -3242,12 +3014,10 @@ export const UserPermissionSchema = {
         'CREATE_POST',
         '_VIEW_USER_POINT',
         'VIEW_USER_POINT',
-        'JOIN_QUEST',
         '_MANAGE_USER',
         'MANAGE_USER',
         'VIEW_POST',
         'VIEW_STAMP',
-        'VIEW_QUEST',
         '_JOIN_KARAOKE',
         'JOIN_KARAOKE',
         'MANAGE_KARAOKE',
