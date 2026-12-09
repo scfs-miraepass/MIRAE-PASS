@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import ConfigDict
+from pydantic import ConfigDict, StringConstraints
 from sqlalchemy import Column, String, func
 from sqlmodel import Field, SQLModel
 
@@ -9,6 +10,9 @@ from .users import UserSummary
 
 EVENT_NAME_MAX_LENGTH = 50
 """이벤트 이름의 최대 길이"""
+
+EventNameText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=EVENT_NAME_MAX_LENGTH)]
+"""이벤트 이름 입력 타입. 앞뒤 공백을 지운 뒤 길이를 검사한다."""
 
 
 class EventBase(SQLModel):
