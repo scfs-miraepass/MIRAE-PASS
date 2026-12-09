@@ -1,3 +1,10 @@
+# [1.20.0-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.2...v1.20.0-dev.3) (2026-12-09)
+
+
+### Features
+
+* **server:** 상태 확인 엔드포인트(/health) 및 Docker healthcheck 추가 ([#70](https://github.com/scfs-miraepass/MIRAE-PASS/issues/70)) ([2393c5b](https://github.com/scfs-miraepass/MIRAE-PASS/commit/2393c5b39df6ed91426a392bae8615c014fd0e56)), closes [#60](https://github.com/scfs-miraepass/MIRAE-PASS/issues/60)
+
 # [1.20.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.1...v1.20.0-dev.2) (2026-12-09)
 
 
