@@ -1,3 +1,10 @@
+# [1.20.0-dev.5](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.4...v1.20.0-dev.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** is_admin 제거 이후 동작하지 않는 CLI 명령어 수정 ([#69](https://github.com/scfs-miraepass/MIRAE-PASS/issues/69)) ([c9db8c5](https://github.com/scfs-miraepass/MIRAE-PASS/commit/c9db8c56c7fad46bc70691ba528481bffe18125f)), closes [#65](https://github.com/scfs-miraepass/MIRAE-PASS/issues/65)
+
 # [1.20.0-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.3...v1.20.0-dev.4) (2026-12-09)
 
 
