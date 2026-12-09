@@ -157,6 +157,7 @@ async def list_event_participants(event_id: int):
     responses=api_responses(
         {
             200: "참여 여부 조회 성공",
+            400: "대상 유저가 학생이 아님",
             401: "세션이 만료되었거나 유효하지 않음",
             403: "권한이 없음",
             404: "이벤트 또는 유저를 찾을 수 없음",
@@ -172,7 +173,12 @@ async def get_event_participation(event_id: int, user_id: int):
     if not target:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="유저를 찾을 수 없습니다.")
 
-    return ResponseModel(success=True, data=await event.get_participation_status(target))
+    try:
+        result = await event.get_participation_status(target)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    return ResponseModel(success=True, data=result)
 
 
 @router.post(
@@ -182,6 +188,7 @@ async def get_event_participation(event_id: int, user_id: int):
     responses=api_responses(
         {
             201: "참여 기록 성공",
+            400: "대상 유저가 학생이 아님",
             401: "세션이 만료되었거나 유효하지 않음",
             403: "권한이 없음",
             404: "이벤트 또는 유저를 찾을 수 없음",
@@ -202,6 +209,8 @@ async def record_event_participation(event_id: int, operation: EventParticipatio
 
     try:
         result = await user.record_event_participation(event, target)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Conflict as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 

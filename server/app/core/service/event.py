@@ -10,6 +10,7 @@ from app.schemas import (
     EventResponse,
     Events,
     Users,
+    UserType,
     UserSummary,
 )
 
@@ -148,9 +149,14 @@ class Event(ServiceCore[Events], _Type):
         Args:
             user: 학생
 
+        Raises:
+            ValueError: 대상 유저가 학생이 아닌 경우 발생합니다.
+
         Returns:
             EventParticipationStatus
         """
+        if user.type != UserType.student:
+            raise ValueError("학생만 방명록에 기록할 수 있습니다.")
         return self._to_status(user, await self.get_participation(user))
 
     async def record_participation(self, user: User, actor: User) -> EventParticipationStatus:

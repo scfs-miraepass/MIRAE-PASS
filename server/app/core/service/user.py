@@ -677,11 +677,14 @@ class User(ServiceCore[Users], _Type):
             student: 참여한 학생
 
         Raises:
+            ValueError: 대상 유저가 학생이 아닌 경우 발생합니다.
             ServiceError.Conflict: 이미 방명록에 기록된 학생일 경우 발생합니다.
 
         Returns:
             EventParticipationStatus
         """
+        if student.type != UserType.student:
+            raise ValueError("학생만 방명록에 기록할 수 있습니다.")
         return await event.record_participation(student, actor=self)
 
     def has_permission(self, perm: UserPermission | int) -> bool:
