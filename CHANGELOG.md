@@ -1,3 +1,10 @@
+# [1.20.0-dev.4](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.3...v1.20.0-dev.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** 노래방 파티원이 2명 이상일 때 내 파티 조회 · 입찰 500 오류 해결 ([#68](https://github.com/scfs-miraepass/MIRAE-PASS/issues/68)) ([c671fe5](https://github.com/scfs-miraepass/MIRAE-PASS/commit/c671fe5862a2572bc23ffae6527daa12be645ee7)), closes [#59](https://github.com/scfs-miraepass/MIRAE-PASS/issues/59)
+
 # [1.20.0-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.2...v1.20.0-dev.3) (2026-12-09)
 
 
