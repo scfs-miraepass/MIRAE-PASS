@@ -33,11 +33,9 @@ class StickerClassOperation(BaseModel):
     memo: str | None = Field(None, max_length=100, description="메모")
 
 
-class StickerClassGrantOperation(BaseModel):
-    grade: int = Field(..., ge=1, le=3, description="대상 학년")
-    number: int = Field(..., ge=1, description="대상 반")
+class StickerClassGrantOperation(StickerClassOperation):
+    # 학급 직접 지급은 요청당 개수 상한이 없어 amount 검증만 다르다.
     amount: int = Field(1, ge=1, description="지급할 스티커 수 (1 이상, 상한 없음)")
-    memo: str | None = Field(None, max_length=100, description="메모")
 
 
 class StickerBulkOperation(BaseModel):
