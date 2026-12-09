@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -5,12 +6,14 @@ from tomllib import load
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from sqlmodel import select, col
 
 from .core import ServiceClient, settings
+from .core.loggers import HEALTH_CHECK_PATH
 from .core.service.karaoke import Karaoke as KaraokeService
 from .router import router
 from .schemas import Karaokes, KaraokeStatus, UserPermission
@@ -150,6 +153,43 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 @app.get("/")
 async def read_root(_: UserPermission | None = None):
     return {"message": "Hello, World!"}
+
+
+HEALTH_CHECK_TIMEOUT = 3
+"""상태 확인에서 DB · Redis 응답을 기다리는 최대 시간(초)"""
+
+
+@app.get(HEALTH_CHECK_PATH, include_in_schema=False)
+async def health_check():
+    """
+    서버 상태 확인용 엔드포인트입니다. 로그인 없이 호출할 수 있습니다.
+
+    DB(`SELECT 1`)와 Redis(`PING`)에 연결해 모두 정상이면 200, 하나라도 실패하면 503을 반환합니다.
+    """
+    checks: dict[str, str] = {}
+
+    try:
+        async with asyncio.timeout(HEALTH_CHECK_TIMEOUT):
+            async with client.session as session:
+                await session.execute(text("SELECT 1"))
+        checks["database"] = "ok"
+    except Exception as e:
+        client.logs.global_.warning(f"상태 확인 실패 - 데이터베이스: {e!r}")
+        checks["database"] = "error"
+
+    try:
+        async with asyncio.timeout(HEALTH_CHECK_TIMEOUT):
+            await client.redis.ping()
+        checks["redis"] = "ok"
+    except Exception as e:
+        client.logs.global_.warning(f"상태 확인 실패 - Redis: {e!r}")
+        checks["redis"] = "error"
+
+    healthy = all(value == "ok" for value in checks.values())
+    return JSONResponse(
+        status_code=status.HTTP_200_OK if healthy else status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"status": "ok" if healthy else "error", "checks": checks},
+    )
 
 
 app.include_router(router)

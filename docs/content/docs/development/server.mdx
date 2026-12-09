@@ -344,7 +344,7 @@ self.logs.service_point.info(f"포인트 지급 - {self.name}({self.id}) +{amoun
 | --- | --- | --- |
 | `service.log` | `service.*` (`self.logs.service_point` 등) | 90일 |
 | `error.log` | 모든 로거의 `warning` 이상 (원래 파일에도 함께 기록) | 90일 |
-| `access.log` | `uvicorn.access` (API 요청) | 14일 |
+| `access.log` | `uvicorn.access` (API 요청, 200인 `/health` 요청 제외) | 14일 |
 | `server.log` | 그 밖의 로거 (`global`, `database`, `redis`, `uvicorn`, `sqlalchemy` 등) | 14일 |
 
 - 레벨은 로거에서 거릅니다. 기본은 `info` 이상이고, `DEBUG`(SQL은 `DATABASE_DEBUG`)를 켜야 `debug`까지 파일과 콘솔에 기록됩니다.

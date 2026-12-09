@@ -35,6 +35,13 @@ services:
         max-file: "3"
     networks:
       - miraepass-net
+    # 이미지에 curl이 없으므로 Python 표준 라이브러리로 /health를 호출합니다. 200이 아니면 실패로 판단합니다.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     depends_on:
       database:
         condition: service_healthy
