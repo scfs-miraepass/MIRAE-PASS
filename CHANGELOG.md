@@ -1,3 +1,10 @@
+# [1.20.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0-dev.1...v1.20.0-dev.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** 로그 파일 구조 정리와 보관 기간 · 압축 적용 ([#61](https://github.com/scfs-miraepass/MIRAE-PASS/issues/61)) ([9639e89](https://github.com/scfs-miraepass/MIRAE-PASS/commit/9639e897f352580f4cc5b92e8815c953e127a7cd)), closes [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13) [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13) [#13](https://github.com/scfs-miraepass/MIRAE-PASS/issues/13)
+
 # [1.20.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.1-dev.4...v1.20.0-dev.1) (2026-12-06)
 
 
