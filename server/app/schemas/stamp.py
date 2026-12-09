@@ -1,8 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from pydantic import field_serializer
 from sqlalchemy import Column, String, func
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -49,9 +48,3 @@ class Stamps(SQLModel, table=True):
         index=True,
         description="스탬프를 받은 유저의 고유 ID",
     )
-
-    @field_serializer("created_at")
-    def serialize_created_at(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt

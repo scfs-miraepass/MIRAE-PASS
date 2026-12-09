@@ -203,9 +203,7 @@ class Karaoke(ServiceCore[Karaokes], _Type):
         await on_karaoke_bid(self.id, self.date)
 
         # 최고가 TTL은 종료 시간까지로 하며, 최소 60초
-        # end_time은 DB 시간대 기준의 naive 값이므로 시간대를 맞춘 뒤 계산해야 합니다.
-        # (맞추지 않으면 남은 시간이 항상 음수가 되어 TTL이 늘 최소값 60초로 떨어집니다)
-        remaining = (SchemaCore.sync_timezone(self.end_time) - SchemaCore.now()).total_seconds()
+        remaining = (self.end_time - SchemaCore.now()).total_seconds()
         ttl = max(60, int(remaining) + 60)
 
         await self.redis.set(Keys.Karaoke.HIGHEST(karaoke_id=self.id), obj.model_dump(), ttl=ttl)  # 최고 입찰 갱신

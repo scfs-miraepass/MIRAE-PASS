@@ -430,12 +430,14 @@ end_time: datetime = Field(sa_type=KSTDateTime, description="종료 시각")
 서버 프로세스의 로컬 시간대는 실행 환경(로컬, 컨테이너)마다 다르므로 다음도 지킵니다.
 
 - 생성 시각 기본값은 `datetime.now(SchemaCore.timezone)`으로 만듭니다.
-- 현재 시각은 `datetime.now()` 대신 `SchemaCore.now()`를 사용합니다. 시간대가 없을 수 있는 값(캐시에서 읽은 값 등)과 비교할 때는 `SchemaCore.sync_timezone(값)`으로 맞춥니다.
+- 현재 시각은 `datetime.now()` 대신 `SchemaCore.now()`를 사용합니다. DB에서 읽은 날짜는 이미 KST 시간대가 붙어 있어 그대로 비교합니다.
+- 날짜 필드에 시간대를 맞추는 `field_serializer`를 붙이지 않습니다. 시간대가 붙은 datetime은 Pydantic이 `+09:00` 형식으로 직렬화합니다.
+- `SchemaCore.sync_timezone(값)`은 요청으로 받은 값을 DB를 거치지 않고 그대로 응답하는 경우처럼, DB 밖에서 KST로 맞춰야 할 때만 사용합니다.
 - 로그는 `app/core/loggers.py`의 포맷터와 핸들러가 KST로 기록하고 KST 자정에 파일을 바꿉니다. 새 핸들러를 만들 때도 `KSTFormatter`를 사용합니다.
 
 <Callout type="info">
-    캐시(Redis)에서 다시 만든 테이블 모델(`PointHistory(**item)` 등)은 검증을 거치지 않아 날짜 필드가 문자열로 남고, 그대로 응답하면 Pydantic이 직렬화 경고를 냅니다.
-    그래서 기존 모델의 날짜 필드에는 datetime은 `isoformat()`으로, 문자열은 그대로 내보내는 `field_serializer`가 붙어 있습니다. 캐시에 저장하는 모델에 날짜 필드를 추가할 때는 같은 방식으로 붙여 주세요.
+    캐시(Redis)에서 테이블 모델을 다시 만들 때는 `PointHistory(**item)` 대신 `PointHistory.model_validate(item)`을 사용합니다.
+    테이블 모델의 생성자는 검증을 거치지 않아 날짜 필드가 문자열로 남고, 그대로 응답하면 Pydantic이 직렬화 경고를 냅니다.
 </Callout>
 
 ### 마이그레이션

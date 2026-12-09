@@ -55,9 +55,3 @@ class PointHistory(SQLModel, table=True):
         if isinstance(type_value, PointHistoryType):
             return type_value.value
         return type_value
-
-    @field_serializer("created_at")
-    def serialize_created_at(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
