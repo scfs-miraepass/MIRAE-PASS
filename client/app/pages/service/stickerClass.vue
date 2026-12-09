@@ -30,8 +30,8 @@ const givenAmount = ref<number>(0);
 const givenTotal = ref<number>(0);
 
 const classSelected = computed(() => grade.value != null && number.value != null);
-// 서버는 1 이상만 받으므로 빈 입력이나 0, 소수는 제출할 수 없게 합니다.
-const amountValid = computed(() => Number.isInteger(amount.value) && amount.value >= 1);
+// 소수는 UInputNumber(step 1)가 걸러 주므로, 빈 입력(NaN)과 0 이하만 막습니다.
+const amountValid = computed(() => amount.value >= 1);
 const canSubmit = computed(() => classSelected.value && amountValid.value && !isLoading.value);
 // 완료 화면에 실제로 띄울 하트 수
 const heartCount = computed(() => Math.min(givenAmount.value, MAX_HEARTS));
