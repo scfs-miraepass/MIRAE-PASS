@@ -46,6 +46,11 @@ def get_visual_width(s: str) -> int:
     return width
 
 
+def is_admin(user: Users) -> bool:
+    """관리자 페이지 접근 권한(MANAGE_USER) 보유 여부를 반환합니다."""
+    return UserPermission.MANAGE_USER in UserPermission(user.permissions)
+
+
 async def run_with_client(coroutine):
     """서비스 클라이언트를 초기화하고 코루틴을 실행합니다."""
     await client.initialize()
@@ -182,7 +187,7 @@ def list_users(
             print(f"{'ID':<10} | {'유형':<10} | {'이름':<15} | {'포인트':<10} | {'관리자'}")
             print("-" * 65)
             for u in users:
-                admin_str = "O" if u.is_admin else "X"
+                admin_str = "O" if is_admin(u) else "X"
 
                 # Manually pad the name to handle wide characters
                 visual_name_width = get_visual_width(u.name)
@@ -215,7 +220,7 @@ def user_info(user_id: int = typer.Option(..., help="조회할 사용자 ID")):
                 print(f"학년/반: {user.grade}학년 {user.number}반")
             print(f"현재 포인트: {user.point}")
             print(f"총 포인트 (누적): {user.total_point}")
-            print(f"관리자 여부: {user.is_admin}")
+            print(f"관리자 여부: {is_admin(user)}")
 
     asyncio.run(run_with_client(_user_info()))
 
@@ -310,7 +315,7 @@ def point_history(
             print(f"{'ID':<8} | {'사용자 ID':<10} | {'변동량':<10} | {'유형':<10} | {'사유':<20} | {'날짜'}")
             print("-" * 90)
             for h in histories:
-                h_type = h.type.value if h.type else "N/A"
+                h_type = h.type or "N/A"
                 date_str = h.created_at.strftime("%Y-%m-%d %H:%M:%S") if h.created_at else "N/A"
                 print(
                     f"{h.id:<8} | {h.user_id:<10} | {h.changed_amount:<10} | {h_type:<10} | {h.reason:<20} | {date_str}"

@@ -86,13 +86,13 @@ defineEmits<{ click: [] }>();
 API는 URL을 직접 적지 않고 전역 `$API`(SDK 인스턴스)로 호출합니다. SDK의 자세한 사용법은 [SDK 사용하기](/api/sdk)를 참고하세요.
 
 ```ts
-const req = await $API.getQuestQuestQuestIdGet({ path: { quest_id: 1 } });
+const req = await $API.getPostPostsPostIdGet({ path: { post_id: 1 } });
 
 if (req.error) {
     // 실패: req.error.message 에 서버의 에러 메시지
     return;
 }
-const quest = req.data.data; // 성공: ResponseModel의 data
+const post = req.data.data; // 성공: ResponseModel의 data
 ```
 
 - 결과는 `{ data, error, response }` 형태입니다. **항상 `req.error`를 먼저 확인**합니다.

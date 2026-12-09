@@ -18,7 +18,7 @@ class PointHistoryType(StrEnum):
     food = "food"  # 음식 구매
     etc = "etc"  # 기타
     grant = "grant"  # 학생 포인트 지급에 대한 교사 포인트 지급
-    quest = "quest"  # 퀘스트 보상
+    quest = "quest"  # 퀘스트 보상 (퀘스트 기능은 제거됨. 이전 포인트 기록 표시를 위해 값만 유지)
     stamp = "stamp"  # 스탬프 발급
     stamp_bonus = "stamp_bonus"  # 스탬프 보너스
     karaoke_bid = "karaoke_bid"  # 노래방 예약 입찰

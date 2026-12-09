@@ -217,12 +217,6 @@ class Keys:
         VERSION = RedisKey("post:ver", ttl=DAY, description="게시글 목록 페이지 캐시 버전")
         PAGE = RedisKey("post:page:{ver}:{page}:{size}", ttl=DAY, description="게시글 목록 페이지")
 
-    class Quest:
-        ITEM = RedisKey("quest:item:{quest_id}", ttl=5 * MINUTE, description="퀘스트(quest_id) 대이터")
-        COUNT = RedisKey("quest:count", ttl=5 * MINUTE, description="퀘스트 총 개수")
-        VERSION = RedisKey("quest:ver", ttl=HOUR, description="퀘스트 목록 페이지 캐시 버전")
-        PAGE = RedisKey("quest:page:{ver}:{limit}:{offset}", ttl=5 * MINUTE, description="퀘스트 목록 페이지")
-
     class Meal:
         DAY = RedisKey("meal:day:{date}", ttl=HOUR, description="날짜(date, YYYYMMDD)별 급식 데이터 (NEIS)")
 

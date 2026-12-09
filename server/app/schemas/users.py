@@ -13,7 +13,6 @@ from app.core import LoggerCore
 
 from .point import PointHistory, PointHistoryType
 from .post import Posts
-from .quest import QuestCompletion, Quests
 from .stamp import Stamps
 
 
@@ -51,14 +50,7 @@ class UserPermission(IntFlag):
     **해당 권한을 가진 사용자는 포인트 랭킹에 표기되지 않습니다**
     """
 
-    CREATE_QUEST = 2**3
-    """퀘스트 신청 권한"""
-
-    MANAGE_QUEST = 2**4
-    """
-    퀘스트 관리 권한
-    - 다른 유저의 퀘스트 삭제
-    """
+    # 2**3, 2**4 (CREATE_QUEST, MANAGE_QUEST): 퀘스트 기능 제거로 사용 중지. 이미 저장된 권한 값과 섞이지 않도록 재사용하지 않습니다.
 
     _GIVE_STAMP = 2**5
     GIVE_STAMP = _GIVE_STAMP | SEARCH_USER
@@ -86,8 +78,7 @@ class UserPermission(IntFlag):
     VIEW_USER_POINT = _VIEW_USER_POINT | SEARCH_USER
     """다른 사용자의 보유중인 포인트를 확인 할 수 있는 권한"""
 
-    JOIN_QUEST = 2**12
-    """퀘스트에 참가해 수락하고 완료할 수 있는 권한"""
+    # 2**12 (JOIN_QUEST): 퀘스트 기능 제거로 사용 중지. 재사용하지 않습니다.
 
     _MANAGE_USER = 2**13
     MANAGE_USER = _MANAGE_USER | SEARCH_USER
@@ -104,8 +95,7 @@ class UserPermission(IntFlag):
     VIEW_STAMP = 2**15
     """스템프를 볼 수 있는 권한"""
 
-    VIEW_QUEST = 2**16
-    """퀘스트를 볼 수 있는 권한"""
+    # 2**16 (VIEW_QUEST): 퀘스트 기능 제거로 사용 중지. 재사용하지 않습니다.
 
     _JOIN_KARAOKE = 2**18
     JOIN_KARAOKE = _JOIN_KARAOKE | SEARCH_USER
@@ -156,19 +146,12 @@ class UserPermission(IntFlag):
         | GIVE_CLASS_STICKER
         | VIEW_MEAL
     )
-    ADMIN = (
-        MANAGE_USER
-        | MANAGE_POST
-        | MANAGE_QUEST
-        | CREATE_POST
-        | MANAGE_KARAOKE
-        | VIEW_KARAOKE
-        | MANAGE_STICKER
-        | VIEW_STICKER
-    )
+    ADMIN = MANAGE_USER | MANAGE_POST | CREATE_POST | MANAGE_KARAOKE | VIEW_KARAOKE | MANAGE_STICKER | VIEW_STICKER
+    # 클래스 본문의 locals()에는 `__firstlineno__`(클래스 정의 줄 번호, int) 같은 dunder 값도 들어 있어,
+    # 그대로 합치면 줄 번호의 비트가 권한으로 섞이므로 제외합니다.
     ALL = reduce(
         or_,
-        (value for value in locals().values() if isinstance(value, int)),
+        (value for name, value in locals().items() if isinstance(value, int) and not name.startswith("__")),
         0,
     )
 
@@ -255,8 +238,6 @@ class Users(User, table=True):
 
     search: list[UserSearch] = Relationship(back_populates="user", passive_deletes=True)
     history: list[PointHistory] = Relationship(back_populates="user", passive_deletes=True)
-    created_quest: list[Quests] = Relationship(back_populates="author", passive_deletes=True)
-    completion_quest: list[QuestCompletion] = Relationship(back_populates="user", passive_deletes=True)
     stamps: list[Stamps] = Relationship(back_populates="user", passive_deletes=True)
 
     posts: list[Posts] = Relationship(back_populates="author")
