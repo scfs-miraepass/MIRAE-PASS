@@ -14,8 +14,8 @@ definePageMeta({
     permissions: [ UserPermission.GIVE_STICKER ],
 });
 
-// 한 번에 지급할 수 있는 최대 수. 서버 STICKER_MAX와 같은 값이며, 다른 지급 화면처럼 기본값 3을 사용합니다.
-const MAX_AMOUNT = 3;
+// 완료 화면에 띄우는 하트 수의 상한. 지급 수에는 상한이 없으므로 모바일 폭(390px)에 한 줄로 들어가는 만큼만 표시합니다.
+const MAX_HEARTS = 3;
 
 const toast = useToast();
 
@@ -30,7 +30,11 @@ const givenAmount = ref<number>(0);
 const givenTotal = ref<number>(0);
 
 const classSelected = computed(() => grade.value != null && number.value != null);
-const canSubmit = computed(() => classSelected.value && !isLoading.value);
+// 소수는 UInputNumber(step 1)가 걸러 주므로, 빈 입력(NaN)과 0 이하만 막습니다.
+const amountValid = computed(() => amount.value >= 1);
+const canSubmit = computed(() => classSelected.value && amountValid.value && !isLoading.value);
+// 완료 화면에 실제로 띄울 하트 수
+const heartCount = computed(() => Math.min(givenAmount.value, MAX_HEARTS));
 
 // 완료 화면 배경 파티클 위치 (한 번만 계산)
 const particles = Array.from({ length: 10 }, (_, i) => ({
@@ -109,18 +113,16 @@ const giveAnother = () => {
 
                 <!-- 개수 -->
                 <p class="text-ui-p1 font-semibold mt-5 mb-2">개수</p>
-                <div class="flex items-center gap-3">
-                    <UButton
-                        v-for="n in MAX_AMOUNT"
-                        :key="n"
-                        :variant="amount === n ? 'solid' : 'outline'"
-                        :disabled="isLoading"
-                        class="rounded-2xl w-16 h-12 justify-center text-ui-p1"
-                        @click="amount = n; triggerVibration(10)"
-                    >
-                        {{ n }}개
-                    </UButton>
-                </div>
+                <UInputNumber
+                    v-model="amount"
+                    :min="1"
+                    :step="1"
+                    size="xl"
+                    class="w-full"
+                    :ui="{ base: 'rounded-xl text-center' }"
+                    :disabled="isLoading"
+                    @update:model-value="triggerVibration(10)"
+                />
 
                 <!-- 메모 -->
                 <UInput
@@ -148,7 +150,7 @@ const giveAnother = () => {
                     :loading="isLoading"
                 >
                     <p class="text-p0">
-                        {{ !isLoading ? (classSelected ? `${grade}학년 ${number}반에 ${amount}개 주기` : "학급을 선택하세요") : "처리중.." }}
+                        {{ !isLoading ? (!classSelected ? "학급을 선택하세요" : !amountValid ? "개수를 입력하세요" : `${grade}학년 ${number}반에 ${amount}개 주기`) : "처리중.." }}
                     </p>
                 </UButton>
             </div>
@@ -176,9 +178,9 @@ const giveAnother = () => {
                 </Motion>
 
                 <div class="h-full flex flex-col justify-center items-center">
-                    <div class="flex items-center gap-4">
+                    <div class="flex flex-wrap items-center justify-center gap-4 px-4">
                         <Motion
-                            v-for="i in givenAmount"
+                            v-for="i in heartCount"
                             :key="i"
                             as="span"
                             class="tossface text-7xl"
@@ -196,13 +198,13 @@ const giveAnother = () => {
                     </div>
                     <p
                         class="text-p0 font-bold mt-10 animate-fade-up-blur opacity-0"
-                        :style="{ animationDelay: `${0.15 * givenAmount + 0.2}s` }"
+                        :style="{ animationDelay: `${0.15 * heartCount + 0.2}s` }"
                     >
                         {{ grade }}학년 {{ number }}반에 스티커 {{ givenAmount }}개!
                     </p>
                     <p
                         class="text-ui-p1 mt-2 light:text-black/50 dark:text-white/50 animate-fade-up-blur opacity-0"
-                        :style="{ animationDelay: `${0.15 * givenAmount + 0.4}s` }"
+                        :style="{ animationDelay: `${0.15 * heartCount + 0.4}s` }"
                     >
                         이번 기간 이 학급에 준 스티커 <UIcon name="i-ph-heart" class="inline-block align-[-2px]" /> {{ givenTotal }}개
                     </p>

@@ -578,6 +578,16 @@ export const zResponseModelStickerBulkResult = z.object({
 });
 
 /**
+ * StickerClassGrantOperation
+ */
+export const zStickerClassGrantOperation = z.object({
+    grade: z.int().gte(1).lte(3),
+    number: z.int().gte(1),
+    amount: z.int().gte(1).optional().default(1),
+    memo: z.string().max(100).nullish()
+});
+
+/**
  * StickerClassGrantResult
  */
 export const zStickerClassGrantResult = z.object({
@@ -1227,7 +1237,7 @@ export const zGiveStickerToClassBody = zStickerClassOperation;
  */
 export const zGiveStickerToClassResponse = zResponseModelStickerBalance;
 
-export const zGrantStickerToClassBody = zStickerClassOperation;
+export const zGrantStickerToClassBody = zStickerClassGrantOperation;
 
 /**
  * 학급 지급 성공

@@ -2194,6 +2194,50 @@ export const StickerBulkResultSchema = {
     title: 'StickerBulkResult'
 } as const;
 
+export const StickerClassGrantOperationSchema = {
+    properties: {
+        grade: {
+            type: 'integer',
+            maximum: 3,
+            minimum: 1,
+            title: 'Grade',
+            description: '대상 학년'
+        },
+        number: {
+            type: 'integer',
+            minimum: 1,
+            title: 'Number',
+            description: '대상 반'
+        },
+        amount: {
+            type: 'integer',
+            minimum: 1,
+            title: 'Amount',
+            description: '지급할 스티커 수 (1 이상, 상한 없음)',
+            default: 1
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '메모'
+        }
+    },
+    type: 'object',
+    required: [
+        'grade',
+        'number'
+    ],
+    title: 'StickerClassGrantOperation'
+} as const;
+
 export const StickerClassGrantResultSchema = {
     properties: {
         grade: {
