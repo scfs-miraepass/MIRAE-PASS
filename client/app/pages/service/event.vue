@@ -37,6 +37,10 @@ const { data: participation, status, error, refresh } = useAsyncData(
 const loading = computed(() => status.value === "idle" || status.value === "pending");
 const participated = computed(() => participation.value?.participated === true);
 
+// 기록에 남길 메모 (선택, 서버 EventParticipationCreate와 같은 최대 길이)
+const EVENT_MEMO_MAX_LENGTH = 100;
+const memo = ref("");
+
 const isRecording = ref(false);
 const goBack = () => navigateTo("/system/userSelect?a=event-guestbook", { replace: true });
 
@@ -46,7 +50,7 @@ const record = async () => {
 
     const req = await $API.recordEventParticipation({
         path: { event_id: selectedEvent.value!.id },
-        body: { user_id: userData.value.id! },
+        body: { user_id: userData.value.id!, memo: memo.value.trim() || null },
     });
     isRecording.value = false;
 
@@ -103,6 +107,13 @@ const record = async () => {
                         <p v-if="participation?.participated_at" class="text-ui-p2 mt-1 light:text-black/50 dark:text-white/50">
                             {{ eventTimeLabel(participation.participated_at) }} 참여
                         </p>
+                        <p
+                            v-if="participation?.memo"
+                            class="mt-3 flex max-w-full items-start gap-1 rounded-xl px-3 py-2 text-ui-p2 light:bg-black/5 dark:bg-white/10"
+                        >
+                            <UIcon name="i-ph-note-pencil" class="mt-0.5 shrink-0" aria-hidden="true" />
+                            <span class="break-all">{{ participation.memo }}</span>
+                        </p>
                     </template>
                     <template v-else>
                         <span class="flex size-25 items-center justify-center rounded-full light:bg-black/5 dark:bg-white/10 light:text-black/40 dark:text-white/40" aria-hidden="true">
@@ -114,6 +125,19 @@ const record = async () => {
                 </div>
             </div>
 
+            <!-- 메모 입력 (아직 기록하지 않은 경우에만) -->
+            <UInput
+                v-if="!loading && !error && !participated"
+                v-model="memo"
+                type="text"
+                placeholder="메모 (선택)"
+                :maxlength="EVENT_MEMO_MAX_LENGTH"
+                icon="i-ph-note-pencil"
+                size="xl"
+                class="mb-3 w-full"
+                :ui="{ base: 'rounded-xl' }"
+                :disabled="isRecording"
+            />
             <p class="text-ui-p2 mb-5 flex items-center justify-center light:text-black/50 dark:text-white/50">
                 <UIcon name="i-ph-warning" class="mr-1" aria-hidden="true" />
                 한 학생은 이벤트마다 한 번만 기록할 수 있어요.

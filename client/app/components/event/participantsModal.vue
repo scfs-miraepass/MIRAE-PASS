@@ -79,6 +79,10 @@ const classLabel = (p: EventParticipant) =>
                                 <span class="block text-p3 light:text-black/50 dark:text-white/50">
                                     {{ eventTimeLabel(p.participated_at) }}
                                 </span>
+                                <span v-if="p.memo" class="mt-0.5 flex items-start gap-1 text-p3 light:text-black/70 dark:text-white/70">
+                                    <UIcon name="i-ph-note-pencil" class="mt-0.5 shrink-0" aria-hidden="true" />
+                                    <span class="break-all">{{ p.memo }}</span>
+                                </span>
                             </span>
                         </li>
                     </ul>
