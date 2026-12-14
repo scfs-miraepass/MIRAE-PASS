@@ -1,3 +1,17 @@
+# [1.21.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.0-dev.1...v1.21.0-dev.2) (2026-12-14)
+
+
+### Features
+
+* 이벤트 방명록(학생 1회 참여 확인·기록) 기능 추가 ([#63](https://github.com/scfs-miraepass/MIRAE-PASS/issues/63)) ([9ff8aea](https://github.com/scfs-miraepass/MIRAE-PASS/commit/9ff8aeaf83468115f95c8d813cea6de77758372b))
+
+# [1.21.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0...v1.21.0-dev.1) (2026-12-10)
+
+
+### Features
+
+* 학급 스티커 지급 요청당 개수 제한 해제 ([#66](https://github.com/scfs-miraepass/MIRAE-PASS/issues/66)) ([1ca6e82](https://github.com/scfs-miraepass/MIRAE-PASS/commit/1ca6e8204dda4effdf1a38579c6aba5e336c3d59))
+
 # [1.20.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.19.0...v1.20.0) (2026-12-09)
 
 

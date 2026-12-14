@@ -175,6 +175,164 @@ export const ErrorResponseSchema = {
     title: 'ErrorResponse'
 } as const;
 
+export const EventCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 50,
+            minLength: 1,
+            title: 'Name',
+            description: '이벤트 이름 (앞뒤 공백 제외 1~50자)'
+        }
+    },
+    type: 'object',
+    required: [
+        'name'
+    ],
+    title: 'EventCreate'
+} as const;
+
+export const EventParticipantSchema = {
+    properties: {
+        user: {
+            anyOf: [
+                {
+                    $ref: '#/components/schemas/UserSummary'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            description: '참여한 학생 (삭제된 유저면 null)'
+        },
+        user_id: {
+            type: 'integer',
+            title: 'User Id',
+            description: '참여한 학생의 고유 ID'
+        },
+        participated_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Participated At',
+            description: '참여 기록 시각'
+        }
+    },
+    type: 'object',
+    required: [
+        'user',
+        'user_id',
+        'participated_at'
+    ],
+    title: 'EventParticipant',
+    description: '방명록에 기록된 참여자 한 명'
+} as const;
+
+export const EventParticipationCreateSchema = {
+    properties: {
+        user_id: {
+            type: 'integer',
+            title: 'User Id',
+            description: '참여를 기록할 학생의 고유 ID'
+        }
+    },
+    type: 'object',
+    required: [
+        'user_id'
+    ],
+    title: 'EventParticipationCreate'
+} as const;
+
+export const EventParticipationStatusSchema = {
+    properties: {
+        event_id: {
+            type: 'integer',
+            title: 'Event Id',
+            description: '이벤트의 고유 ID'
+        },
+        user_id: {
+            type: 'integer',
+            title: 'User Id',
+            description: '학생의 고유 ID'
+        },
+        participated: {
+            type: 'boolean',
+            title: 'Participated',
+            description: '방명록에 기록되어 있으면 true'
+        },
+        participated_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Participated At',
+            description: '참여 기록 시각 (기록이 없으면 null)'
+        }
+    },
+    type: 'object',
+    required: [
+        'event_id',
+        'user_id',
+        'participated',
+        'participated_at'
+    ],
+    title: 'EventParticipationStatus',
+    description: '특정 학생의 이벤트 참여 여부'
+} as const;
+
+export const EventResponseSchema = {
+    properties: {
+        id: {
+            type: 'integer',
+            title: 'Id',
+            description: '고유 ID'
+        },
+        name: {
+            type: 'string',
+            title: 'Name',
+            description: '이벤트 이름'
+        },
+        author_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Author Id',
+            description: '이벤트를 만든 유저의 고유 ID (삭제된 유저면 null)'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At',
+            description: '생성 시각'
+        },
+        participant_count: {
+            type: 'integer',
+            title: 'Participant Count',
+            description: '방명록에 기록된 참여자 수',
+            default: 0
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'name',
+        'author_id',
+        'created_at',
+        'participant_count'
+    ],
+    title: 'EventResponse',
+    description: '이벤트 조회 응답. 방명록에 기록된 참여자 수를 함께 담는다.'
+} as const;
+
 export const GetLimitResponseSchema = {
     properties: {
         limit: {
@@ -1332,6 +1490,44 @@ export const RankingResponseSchema = {
     title: 'RankingResponse'
 } as const;
 
+export const ResponseModel_EventParticipationStatus_Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            $ref: '#/components/schemas/EventParticipationStatus',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[EventParticipationStatus]'
+} as const;
+
+export const ResponseModel_EventResponse_Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            $ref: '#/components/schemas/EventResponse',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[EventResponse]'
+} as const;
+
 export const ResponseModel_GetLimitResponse_Schema = {
     properties: {
         success: {
@@ -1674,6 +1870,52 @@ export const ResponseModel_int_Schema = {
         'data'
     ],
     title: 'ResponseModel[int]'
+} as const;
+
+export const ResponseModel_list_EventParticipant__Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            items: {
+                $ref: '#/components/schemas/EventParticipant'
+            },
+            type: 'array',
+            title: 'Data',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[list[EventParticipant]]'
+} as const;
+
+export const ResponseModel_list_EventResponse__Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            items: {
+                $ref: '#/components/schemas/EventResponse'
+            },
+            type: 'array',
+            title: 'Data',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[list[EventResponse]]'
 } as const;
 
 export const ResponseModel_list_KaraokeMembers__Schema = {
@@ -2194,6 +2436,50 @@ export const StickerBulkResultSchema = {
     title: 'StickerBulkResult'
 } as const;
 
+export const StickerClassGrantOperationSchema = {
+    properties: {
+        grade: {
+            type: 'integer',
+            maximum: 3,
+            minimum: 1,
+            title: 'Grade',
+            description: '대상 학년'
+        },
+        number: {
+            type: 'integer',
+            minimum: 1,
+            title: 'Number',
+            description: '대상 반'
+        },
+        amount: {
+            type: 'integer',
+            minimum: 1,
+            title: 'Amount',
+            description: '지급할 스티커 수 (1 이상, 상한 없음)',
+            default: 1
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '메모'
+        }
+    },
+    type: 'object',
+    required: [
+        'grade',
+        'number'
+    ],
+    title: 'StickerClassGrantOperation'
+} as const;
+
 export const StickerClassGrantResultSchema = {
     properties: {
         grade: {
@@ -2705,10 +2991,12 @@ export const UserPermissionSchema = {
         8519680,
         16777216,
         33554432,
+        134217728,
+        134348800,
         39207360,
-        56019394,
-        14296576,
-        67039207
+        190237122,
+        148514304,
+        201256935
     ],
     title: 'UserPermission',
     description: '유저 권한 IntFlag.\n작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.\n예) 포인트 관리 -> MANAGE_POINT',
@@ -2745,6 +3033,8 @@ export const UserPermissionSchema = {
         'MANAGE_STICKER',
         'GIVE_CLASS_STICKER',
         'VIEW_MEAL',
+        '_MANAGE_EVENT',
+        'MANAGE_EVENT',
         'STUDENT',
         'TEACHER',
         'ADMIN',
@@ -2783,6 +3073,8 @@ export const UserPermissionSchema = {
         'MANAGE_STICKER',
         'GIVE_CLASS_STICKER',
         'VIEW_MEAL',
+        '_MANAGE_EVENT',
+        'MANAGE_EVENT',
         'STUDENT',
         'TEACHER',
         'ADMIN',
