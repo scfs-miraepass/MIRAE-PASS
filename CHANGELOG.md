@@ -1,3 +1,10 @@
+# [1.21.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.0-dev.1...v1.21.0-dev.2) (2026-12-14)
+
+
+### Features
+
+* 이벤트 방명록(학생 1회 참여 확인·기록) 기능 추가 ([#63](https://github.com/scfs-miraepass/MIRAE-PASS/issues/63)) ([9ff8aea](https://github.com/scfs-miraepass/MIRAE-PASS/commit/9ff8aeaf83468115f95c8d813cea6de77758372b))
+
 # [1.21.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0...v1.21.0-dev.1) (2026-12-10)
 
 
