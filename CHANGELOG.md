@@ -1,3 +1,10 @@
+# [1.22.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.1-dev.1...v1.22.0-dev.1) (2026-12-14)
+
+
+### Features
+
+* 이벤트 방명록 참여 기록에 메모 추가 ([#75](https://github.com/scfs-miraepass/MIRAE-PASS/issues/75)) ([caa7746](https://github.com/scfs-miraepass/MIRAE-PASS/commit/caa77460112b753f125fa4ff1c922f1336b0339c))
+
 ## [1.21.1-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.0...v1.21.1-dev.1) (2026-12-14)
 
 
