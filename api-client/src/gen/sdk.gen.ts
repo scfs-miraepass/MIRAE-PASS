@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelPollVotePostsPostIdPollVoteDeleteData, CancelPollVotePostsPostIdPollVoteDeleteErrors, CancelPollVotePostsPostIdPollVoteDeleteResponses, ChangeKioskPasswordData, ChangeKioskPasswordErrors, ChangeKioskPasswordResponses, ChangePasswordAuthPasswordPutData, ChangePasswordAuthPasswordPutErrors, ChangePasswordAuthPasswordPutResponses, ChangePasswordNewAuthPasswordPostData, ChangePasswordNewAuthPasswordPostErrors, ChangePasswordNewAuthPasswordPostResponses, CheckPasswordExistsAuthPasswordExistsUserIdGetData, CheckPasswordExistsAuthPasswordExistsUserIdGetErrors, CheckPasswordExistsAuthPasswordExistsUserIdGetResponses, CreateKaraokeBidData, CreateKaraokeBidErrors, CreateKaraokeBidResponses, CreateKaraokeData, CreateKaraokeErrors, CreateKaraokePartyData, CreateKaraokePartyErrors, CreateKaraokePartyResponses, CreateKaraokeResponses, CreatePostPostsPostData, CreatePostPostsPostErrors, CreatePostPostsPostResponses, CreateStampStampPostData, CreateStampStampPostErrors, CreateStampStampPostResponses, CreateUserAdminUserPostData, CreateUserAdminUserPostErrors, CreateUserAdminUserPostResponses, DecideKaraokePartyInviteData, DecideKaraokePartyInviteErrors, DecideKaraokePartyInviteResponses, DeductPointsPointDeductPostData, DeductPointsPointDeductPostErrors, DeductPointsPointDeductPostResponses, DeleteKaraokeData, DeleteKaraokeErrors, DeleteKaraokeResponses, DeletePostPostsPostIdDeleteData, DeletePostPostsPostIdDeleteErrors, DeletePostPostsPostIdDeleteResponses, DeleteStickerHistoryData, DeleteStickerHistoryErrors, DeleteStickerHistoryResponses, DeleteUserAdminUsersUserIdDeleteData, DeleteUserAdminUsersUserIdDeleteErrors, DeleteUserAdminUsersUserIdDeleteResponses, DisperseKaraokePartyData, DisperseKaraokePartyErrors, DisperseKaraokePartyResponses, GetCurrentUserAuthGetData, GetCurrentUserAuthGetErrors, GetCurrentUserAuthGetResponses, GetHistoryListPointHistoryGetData, GetHistoryListPointHistoryGetErrors, GetHistoryListPointHistoryGetResponses, GetHistoryPointHistoryTargetIdGetData, GetHistoryPointHistoryTargetIdGetErrors, GetHistoryPointHistoryTargetIdGetResponses, GetKaraokeData, GetKaraokeErrors, GetKaraokeFinalBidData, GetKaraokeFinalBidErrors, GetKaraokeFinalBidResponses, GetKaraokeListData, GetKaraokeListErrors, GetKaraokeListResponses, GetKaraokePartyData, GetKaraokePartyErrors, GetKaraokePartyResponses, GetKaraokeResponses, GetLimitPointLimitTargetUserIdGetData, GetLimitPointLimitTargetUserIdGetErrors, GetLimitPointLimitTargetUserIdGetResponses, GetLimitSessionPointLimitGetData, GetLimitSessionPointLimitGetErrors, GetLimitSessionPointLimitGetResponses, GetMealsMealGetData, GetMealsMealGetErrors, GetMealsMealGetResponses, GetMyKaraokePartyData, GetMyKaraokePartyErrors, GetMyKaraokePartyInvitesData, GetMyKaraokePartyInvitesErrors, GetMyKaraokePartyInvitesResponses, GetMyKaraokePartyResponses, GetMyStickerBalanceData, GetMyStickerBalanceErrors, GetMyStickerBalanceResponses, GetPointBalancePointTargetUserIdGetData, GetPointBalancePointTargetUserIdGetErrors, GetPointBalancePointTargetUserIdGetResponses, GetPollPostsPostIdPollGetData, GetPollPostsPostIdPollGetErrors, GetPollPostsPostIdPollGetResponses, GetPostPostsPostIdGetData, GetPostPostsPostIdGetErrors, GetPostPostsPostIdGetResponses, GetPostsPostsGetData, GetPostsPostsGetErrors, GetPostsPostsGetResponses, GetRankingPointRankingGetData, GetRankingPointRankingGetErrors, GetRankingPointRankingGetResponses, GetStickerClassesData, GetStickerClassesErrors, GetStickerClassesResponses, GetStickerClassRankingData, GetStickerClassRankingErrors, GetStickerClassRankingResponses, GetStickerHistoryData, GetStickerHistoryErrors, GetStickerHistoryResponses, GetStickerRankingData, GetStickerRankingErrors, GetStickerRankingResponses, GetStudentRankingPointRankingStudentGetData, GetStudentRankingPointRankingStudentGetErrors, GetStudentRankingPointRankingStudentGetResponses, GetTeacherRankingPointRankingTeacherGetData, GetTeacherRankingPointRankingTeacherGetErrors, GetTeacherRankingPointRankingTeacherGetResponses, GetUsersAdminUsersGetData, GetUsersAdminUsersGetErrors, GetUsersAdminUsersGetResponses, GetUserStampsStampGetData, GetUserStampsStampGetErrors, GetUserStampsStampGetResponses, GetUserStickerBalanceData, GetUserStickerBalanceErrors, GetUserStickerBalanceResponses, GiveStickerToClassData, GiveStickerToClassErrors, GiveStickerToClassResponses, GrantPointsPointGrantPostData, GrantPointsPointGrantPostErrors, GrantPointsPointGrantPostResponses, GrantStickerData, GrantStickerErrors, GrantStickerResponses, GrantStickersData, GrantStickersErrors, GrantStickersResponses, GrantStickerToClassData, GrantStickerToClassErrors, GrantStickerToClassResponses, InitKioskPasswordData, InitKioskPasswordErrors, InitKioskPasswordResponses, InviteKaraokePartyMemberData, InviteKaraokePartyMemberErrors, InviteKaraokePartyMemberResponses, KickKaraokePartyMemberData, KickKaraokePartyMemberErrors, KickKaraokePartyMemberResponses, KioskPasswordVerifyData, KioskPasswordVerifyErrors, KioskPasswordVerifyResponses, LeaveKaraokePartyData, LeaveKaraokePartyErrors, LeaveKaraokePartyResponses, LoginAuthLoginPostData, LoginAuthLoginPostErrors, LoginAuthLoginPostResponses, LogoutAuthLogoutPostData, LogoutAuthLogoutPostResponses, ReadRootGetData, ReadRootGetErrors, ReadRootGetResponses, ResetStickersData, ResetStickersErrors, ResetStickersResponses, ResetUserPasswordAdminUsersUserIdPasswordPatchData, ResetUserPasswordAdminUsersUserIdPasswordPatchErrors, ResetUserPasswordAdminUsersUserIdPasswordPatchResponses, RevokeStickerData, RevokeStickerErrors, RevokeStickerResponses, SearchSearchGetData, SearchSearchGetErrors, SearchSearchGetResponses, TeacherGetByNameSearchTeacherUserNameGetData, TeacherGetByNameSearchTeacherUserNameGetErrors, TeacherGetByNameSearchTeacherUserNameGetResponses, UpdatePostPostsPostIdPatchData, UpdatePostPostsPostIdPatchErrors, UpdatePostPostsPostIdPatchResponses, UpdateUserAdminUsersUserIdPatchData, UpdateUserAdminUsersUserIdPatchErrors, UpdateUserAdminUsersUserIdPatchResponses, UpdateUsersPointAdminPointPostData, UpdateUsersPointAdminPointPostErrors, UpdateUsersPointAdminPointPostResponses, VotePollPostsPostIdPollVotePutData, VotePollPostsPostIdPollVotePutErrors, VotePollPostsPostIdPollVotePutResponses } from './types.gen';
-import { zCancelPollVotePostsPostIdPollVoteDeletePath, zCancelPollVotePostsPostIdPollVoteDeleteResponse, zChangeKioskPasswordBody, zChangeKioskPasswordResponse, zChangePasswordAuthPasswordPutBody, zChangePasswordAuthPasswordPutResponse, zChangePasswordNewAuthPasswordPostBody, zChangePasswordNewAuthPasswordPostResponse, zCheckPasswordExistsAuthPasswordExistsUserIdGetPath, zCheckPasswordExistsAuthPasswordExistsUserIdGetQuery, zCheckPasswordExistsAuthPasswordExistsUserIdGetResponse, zCreateKaraokeBidBody, zCreateKaraokeBidPath, zCreateKaraokeBidResponse, zCreateKaraokeBody, zCreateKaraokePartyPath, zCreateKaraokePartyResponse, zCreateKaraokeResponse, zCreatePostPostsPostBody, zCreatePostPostsPostResponse, zCreateStampStampPostBody, zCreateStampStampPostResponse, zCreateUserAdminUserPostBody, zCreateUserAdminUserPostResponse, zDecideKaraokePartyInviteBody, zDecideKaraokePartyInvitePath, zDecideKaraokePartyInviteResponse, zDeductPointsPointDeductPostBody, zDeductPointsPointDeductPostResponse, zDeleteKaraokePath, zDeleteKaraokeResponse, zDeletePostPostsPostIdDeletePath, zDeletePostPostsPostIdDeleteResponse, zDeleteStickerHistoryPath, zDeleteStickerHistoryResponse, zDeleteUserAdminUsersUserIdDeletePath, zDeleteUserAdminUsersUserIdDeleteResponse, zDisperseKaraokePartyPath, zDisperseKaraokePartyResponse, zGetCurrentUserAuthGetResponse, zGetHistoryListPointHistoryGetQuery, zGetHistoryListPointHistoryGetResponse, zGetHistoryPointHistoryTargetIdGetPath, zGetHistoryPointHistoryTargetIdGetResponse, zGetKaraokeFinalBidPath, zGetKaraokeFinalBidResponse, zGetKaraokeListQuery, zGetKaraokeListResponse, zGetKaraokePartyPath, zGetKaraokePartyResponse, zGetKaraokePath, zGetKaraokeResponse, zGetLimitPointLimitTargetUserIdGetPath, zGetLimitPointLimitTargetUserIdGetResponse, zGetLimitSessionPointLimitGetResponse, zGetMealsMealGetQuery, zGetMealsMealGetResponse, zGetMyKaraokePartyInvitesResponse, zGetMyKaraokePartyPath, zGetMyKaraokePartyResponse, zGetMyStickerBalanceResponse, zGetPointBalancePointTargetUserIdGetPath, zGetPointBalancePointTargetUserIdGetResponse, zGetPollPostsPostIdPollGetPath, zGetPollPostsPostIdPollGetResponse, zGetPostPostsPostIdGetPath, zGetPostPostsPostIdGetResponse, zGetPostsPostsGetQuery, zGetPostsPostsGetResponse, zGetRankingPointRankingGetQuery, zGetRankingPointRankingGetResponse, zGetStickerClassesResponse, zGetStickerClassRankingResponse, zGetStickerHistoryQuery, zGetStickerHistoryResponse, zGetStickerRankingQuery, zGetStickerRankingResponse, zGetStudentRankingPointRankingStudentGetQuery, zGetStudentRankingPointRankingStudentGetResponse, zGetTeacherRankingPointRankingTeacherGetQuery, zGetTeacherRankingPointRankingTeacherGetResponse, zGetUsersAdminUsersGetQuery, zGetUsersAdminUsersGetResponse, zGetUserStampsStampGetResponse, zGetUserStickerBalancePath, zGetUserStickerBalanceResponse, zGiveStickerToClassBody, zGiveStickerToClassResponse, zGrantPointsPointGrantPostBody, zGrantPointsPointGrantPostQuery, zGrantPointsPointGrantPostResponse, zGrantStickerBody, zGrantStickerResponse, zGrantStickersBody, zGrantStickersResponse, zGrantStickerToClassBody, zGrantStickerToClassResponse, zInitKioskPasswordBody, zInitKioskPasswordResponse, zInviteKaraokePartyMemberBody, zInviteKaraokePartyMemberPath, zInviteKaraokePartyMemberResponse, zKickKaraokePartyMemberPath, zKickKaraokePartyMemberResponse, zKioskPasswordVerifyBody, zKioskPasswordVerifyResponse, zLeaveKaraokePartyPath, zLeaveKaraokePartyResponse, zLoginAuthLoginPostBody, zLoginAuthLoginPostResponse, zLogoutAuthLogoutPostResponse, zReadRootGetQuery, zResetStickersResponse, zResetUserPasswordAdminUsersUserIdPasswordPatchPath, zResetUserPasswordAdminUsersUserIdPasswordPatchResponse, zRevokeStickerBody, zRevokeStickerResponse, zSearchSearchGetQuery, zSearchSearchGetResponse, zTeacherGetByNameSearchTeacherUserNameGetPath, zTeacherGetByNameSearchTeacherUserNameGetResponse, zUpdatePostPostsPostIdPatchBody, zUpdatePostPostsPostIdPatchPath, zUpdatePostPostsPostIdPatchResponse, zUpdateUserAdminUsersUserIdPatchBody, zUpdateUserAdminUsersUserIdPatchPath, zUpdateUserAdminUsersUserIdPatchResponse, zUpdateUsersPointAdminPointPostBody, zUpdateUsersPointAdminPointPostResponse, zVotePollPostsPostIdPollVotePutBody, zVotePollPostsPostIdPollVotePutPath, zVotePollPostsPostIdPollVotePutResponse } from './zod.gen';
+import type { CancelPollVotePostsPostIdPollVoteDeleteData, CancelPollVotePostsPostIdPollVoteDeleteErrors, CancelPollVotePostsPostIdPollVoteDeleteResponses, ChangeKioskPasswordData, ChangeKioskPasswordErrors, ChangeKioskPasswordResponses, ChangePasswordAuthPasswordPutData, ChangePasswordAuthPasswordPutErrors, ChangePasswordAuthPasswordPutResponses, ChangePasswordNewAuthPasswordPostData, ChangePasswordNewAuthPasswordPostErrors, ChangePasswordNewAuthPasswordPostResponses, CheckPasswordExistsAuthPasswordExistsUserIdGetData, CheckPasswordExistsAuthPasswordExistsUserIdGetErrors, CheckPasswordExistsAuthPasswordExistsUserIdGetResponses, CreateEventData, CreateEventErrors, CreateEventResponses, CreateKaraokeBidData, CreateKaraokeBidErrors, CreateKaraokeBidResponses, CreateKaraokeData, CreateKaraokeErrors, CreateKaraokePartyData, CreateKaraokePartyErrors, CreateKaraokePartyResponses, CreateKaraokeResponses, CreatePostPostsPostData, CreatePostPostsPostErrors, CreatePostPostsPostResponses, CreateStampStampPostData, CreateStampStampPostErrors, CreateStampStampPostResponses, CreateUserAdminUserPostData, CreateUserAdminUserPostErrors, CreateUserAdminUserPostResponses, DecideKaraokePartyInviteData, DecideKaraokePartyInviteErrors, DecideKaraokePartyInviteResponses, DeductPointsPointDeductPostData, DeductPointsPointDeductPostErrors, DeductPointsPointDeductPostResponses, DeleteEventData, DeleteEventErrors, DeleteEventResponses, DeleteKaraokeData, DeleteKaraokeErrors, DeleteKaraokeResponses, DeletePostPostsPostIdDeleteData, DeletePostPostsPostIdDeleteErrors, DeletePostPostsPostIdDeleteResponses, DeleteStickerHistoryData, DeleteStickerHistoryErrors, DeleteStickerHistoryResponses, DeleteUserAdminUsersUserIdDeleteData, DeleteUserAdminUsersUserIdDeleteErrors, DeleteUserAdminUsersUserIdDeleteResponses, DisperseKaraokePartyData, DisperseKaraokePartyErrors, DisperseKaraokePartyResponses, GetCurrentUserAuthGetData, GetCurrentUserAuthGetErrors, GetCurrentUserAuthGetResponses, GetEventParticipationData, GetEventParticipationErrors, GetEventParticipationResponses, GetHistoryListPointHistoryGetData, GetHistoryListPointHistoryGetErrors, GetHistoryListPointHistoryGetResponses, GetHistoryPointHistoryTargetIdGetData, GetHistoryPointHistoryTargetIdGetErrors, GetHistoryPointHistoryTargetIdGetResponses, GetKaraokeData, GetKaraokeErrors, GetKaraokeFinalBidData, GetKaraokeFinalBidErrors, GetKaraokeFinalBidResponses, GetKaraokeListData, GetKaraokeListErrors, GetKaraokeListResponses, GetKaraokePartyData, GetKaraokePartyErrors, GetKaraokePartyResponses, GetKaraokeResponses, GetLimitPointLimitTargetUserIdGetData, GetLimitPointLimitTargetUserIdGetErrors, GetLimitPointLimitTargetUserIdGetResponses, GetLimitSessionPointLimitGetData, GetLimitSessionPointLimitGetErrors, GetLimitSessionPointLimitGetResponses, GetMealsMealGetData, GetMealsMealGetErrors, GetMealsMealGetResponses, GetMyKaraokePartyData, GetMyKaraokePartyErrors, GetMyKaraokePartyInvitesData, GetMyKaraokePartyInvitesErrors, GetMyKaraokePartyInvitesResponses, GetMyKaraokePartyResponses, GetMyStickerBalanceData, GetMyStickerBalanceErrors, GetMyStickerBalanceResponses, GetPointBalancePointTargetUserIdGetData, GetPointBalancePointTargetUserIdGetErrors, GetPointBalancePointTargetUserIdGetResponses, GetPollPostsPostIdPollGetData, GetPollPostsPostIdPollGetErrors, GetPollPostsPostIdPollGetResponses, GetPostPostsPostIdGetData, GetPostPostsPostIdGetErrors, GetPostPostsPostIdGetResponses, GetPostsPostsGetData, GetPostsPostsGetErrors, GetPostsPostsGetResponses, GetRankingPointRankingGetData, GetRankingPointRankingGetErrors, GetRankingPointRankingGetResponses, GetStickerClassesData, GetStickerClassesErrors, GetStickerClassesResponses, GetStickerClassRankingData, GetStickerClassRankingErrors, GetStickerClassRankingResponses, GetStickerHistoryData, GetStickerHistoryErrors, GetStickerHistoryResponses, GetStickerRankingData, GetStickerRankingErrors, GetStickerRankingResponses, GetStudentRankingPointRankingStudentGetData, GetStudentRankingPointRankingStudentGetErrors, GetStudentRankingPointRankingStudentGetResponses, GetTeacherRankingPointRankingTeacherGetData, GetTeacherRankingPointRankingTeacherGetErrors, GetTeacherRankingPointRankingTeacherGetResponses, GetUsersAdminUsersGetData, GetUsersAdminUsersGetErrors, GetUsersAdminUsersGetResponses, GetUserStampsStampGetData, GetUserStampsStampGetErrors, GetUserStampsStampGetResponses, GetUserStickerBalanceData, GetUserStickerBalanceErrors, GetUserStickerBalanceResponses, GiveStickerToClassData, GiveStickerToClassErrors, GiveStickerToClassResponses, GrantPointsPointGrantPostData, GrantPointsPointGrantPostErrors, GrantPointsPointGrantPostResponses, GrantStickerData, GrantStickerErrors, GrantStickerResponses, GrantStickersData, GrantStickersErrors, GrantStickersResponses, GrantStickerToClassData, GrantStickerToClassErrors, GrantStickerToClassResponses, InitKioskPasswordData, InitKioskPasswordErrors, InitKioskPasswordResponses, InviteKaraokePartyMemberData, InviteKaraokePartyMemberErrors, InviteKaraokePartyMemberResponses, KickKaraokePartyMemberData, KickKaraokePartyMemberErrors, KickKaraokePartyMemberResponses, KioskPasswordVerifyData, KioskPasswordVerifyErrors, KioskPasswordVerifyResponses, LeaveKaraokePartyData, LeaveKaraokePartyErrors, LeaveKaraokePartyResponses, ListEventParticipantsData, ListEventParticipantsErrors, ListEventParticipantsResponses, ListEventsData, ListEventsErrors, ListEventsResponses, LoginAuthLoginPostData, LoginAuthLoginPostErrors, LoginAuthLoginPostResponses, LogoutAuthLogoutPostData, LogoutAuthLogoutPostResponses, ReadRootGetData, ReadRootGetErrors, ReadRootGetResponses, RecordEventParticipationData, RecordEventParticipationErrors, RecordEventParticipationResponses, ResetEventData, ResetEventErrors, ResetEventResponses, ResetStickersData, ResetStickersErrors, ResetStickersResponses, ResetUserPasswordAdminUsersUserIdPasswordPatchData, ResetUserPasswordAdminUsersUserIdPasswordPatchErrors, ResetUserPasswordAdminUsersUserIdPasswordPatchResponses, RevokeStickerData, RevokeStickerErrors, RevokeStickerResponses, SearchSearchGetData, SearchSearchGetErrors, SearchSearchGetResponses, TeacherGetByNameSearchTeacherUserNameGetData, TeacherGetByNameSearchTeacherUserNameGetErrors, TeacherGetByNameSearchTeacherUserNameGetResponses, UpdatePostPostsPostIdPatchData, UpdatePostPostsPostIdPatchErrors, UpdatePostPostsPostIdPatchResponses, UpdateUserAdminUsersUserIdPatchData, UpdateUserAdminUsersUserIdPatchErrors, UpdateUserAdminUsersUserIdPatchResponses, UpdateUsersPointAdminPointPostData, UpdateUsersPointAdminPointPostErrors, UpdateUsersPointAdminPointPostResponses, VotePollPostsPostIdPollVotePutData, VotePollPostsPostIdPollVotePutErrors, VotePollPostsPostIdPollVotePutResponses } from './types.gen';
+import { zCancelPollVotePostsPostIdPollVoteDeletePath, zCancelPollVotePostsPostIdPollVoteDeleteResponse, zChangeKioskPasswordBody, zChangeKioskPasswordResponse, zChangePasswordAuthPasswordPutBody, zChangePasswordAuthPasswordPutResponse, zChangePasswordNewAuthPasswordPostBody, zChangePasswordNewAuthPasswordPostResponse, zCheckPasswordExistsAuthPasswordExistsUserIdGetPath, zCheckPasswordExistsAuthPasswordExistsUserIdGetQuery, zCheckPasswordExistsAuthPasswordExistsUserIdGetResponse, zCreateEventBody, zCreateEventResponse, zCreateKaraokeBidBody, zCreateKaraokeBidPath, zCreateKaraokeBidResponse, zCreateKaraokeBody, zCreateKaraokePartyPath, zCreateKaraokePartyResponse, zCreateKaraokeResponse, zCreatePostPostsPostBody, zCreatePostPostsPostResponse, zCreateStampStampPostBody, zCreateStampStampPostResponse, zCreateUserAdminUserPostBody, zCreateUserAdminUserPostResponse, zDecideKaraokePartyInviteBody, zDecideKaraokePartyInvitePath, zDecideKaraokePartyInviteResponse, zDeductPointsPointDeductPostBody, zDeductPointsPointDeductPostResponse, zDeleteEventPath, zDeleteEventResponse, zDeleteKaraokePath, zDeleteKaraokeResponse, zDeletePostPostsPostIdDeletePath, zDeletePostPostsPostIdDeleteResponse, zDeleteStickerHistoryPath, zDeleteStickerHistoryResponse, zDeleteUserAdminUsersUserIdDeletePath, zDeleteUserAdminUsersUserIdDeleteResponse, zDisperseKaraokePartyPath, zDisperseKaraokePartyResponse, zGetCurrentUserAuthGetResponse, zGetEventParticipationPath, zGetEventParticipationResponse, zGetHistoryListPointHistoryGetQuery, zGetHistoryListPointHistoryGetResponse, zGetHistoryPointHistoryTargetIdGetPath, zGetHistoryPointHistoryTargetIdGetResponse, zGetKaraokeFinalBidPath, zGetKaraokeFinalBidResponse, zGetKaraokeListQuery, zGetKaraokeListResponse, zGetKaraokePartyPath, zGetKaraokePartyResponse, zGetKaraokePath, zGetKaraokeResponse, zGetLimitPointLimitTargetUserIdGetPath, zGetLimitPointLimitTargetUserIdGetResponse, zGetLimitSessionPointLimitGetResponse, zGetMealsMealGetQuery, zGetMealsMealGetResponse, zGetMyKaraokePartyInvitesResponse, zGetMyKaraokePartyPath, zGetMyKaraokePartyResponse, zGetMyStickerBalanceResponse, zGetPointBalancePointTargetUserIdGetPath, zGetPointBalancePointTargetUserIdGetResponse, zGetPollPostsPostIdPollGetPath, zGetPollPostsPostIdPollGetResponse, zGetPostPostsPostIdGetPath, zGetPostPostsPostIdGetResponse, zGetPostsPostsGetQuery, zGetPostsPostsGetResponse, zGetRankingPointRankingGetQuery, zGetRankingPointRankingGetResponse, zGetStickerClassesResponse, zGetStickerClassRankingResponse, zGetStickerHistoryQuery, zGetStickerHistoryResponse, zGetStickerRankingQuery, zGetStickerRankingResponse, zGetStudentRankingPointRankingStudentGetQuery, zGetStudentRankingPointRankingStudentGetResponse, zGetTeacherRankingPointRankingTeacherGetQuery, zGetTeacherRankingPointRankingTeacherGetResponse, zGetUsersAdminUsersGetQuery, zGetUsersAdminUsersGetResponse, zGetUserStampsStampGetResponse, zGetUserStickerBalancePath, zGetUserStickerBalanceResponse, zGiveStickerToClassBody, zGiveStickerToClassResponse, zGrantPointsPointGrantPostBody, zGrantPointsPointGrantPostQuery, zGrantPointsPointGrantPostResponse, zGrantStickerBody, zGrantStickerResponse, zGrantStickersBody, zGrantStickersResponse, zGrantStickerToClassBody, zGrantStickerToClassResponse, zInitKioskPasswordBody, zInitKioskPasswordResponse, zInviteKaraokePartyMemberBody, zInviteKaraokePartyMemberPath, zInviteKaraokePartyMemberResponse, zKickKaraokePartyMemberPath, zKickKaraokePartyMemberResponse, zKioskPasswordVerifyBody, zKioskPasswordVerifyResponse, zLeaveKaraokePartyPath, zLeaveKaraokePartyResponse, zListEventParticipantsPath, zListEventParticipantsResponse, zListEventsResponse, zLoginAuthLoginPostBody, zLoginAuthLoginPostResponse, zLogoutAuthLogoutPostResponse, zReadRootGetQuery, zRecordEventParticipationBody, zRecordEventParticipationPath, zRecordEventParticipationResponse, zResetEventPath, zResetEventResponse, zResetStickersResponse, zResetUserPasswordAdminUsersUserIdPasswordPatchPath, zResetUserPasswordAdminUsersUserIdPasswordPatchResponse, zRevokeStickerBody, zRevokeStickerResponse, zSearchSearchGetQuery, zSearchSearchGetResponse, zTeacherGetByNameSearchTeacherUserNameGetPath, zTeacherGetByNameSearchTeacherUserNameGetResponse, zUpdatePostPostsPostIdPatchBody, zUpdatePostPostsPostIdPatchPath, zUpdatePostPostsPostIdPatchResponse, zUpdateUserAdminUsersUserIdPatchBody, zUpdateUserAdminUsersUserIdPatchPath, zUpdateUserAdminUsersUserIdPatchResponse, zUpdateUsersPointAdminPointPostBody, zUpdateUsersPointAdminPointPostResponse, zVotePollPostsPostIdPollVotePutBody, zVotePollPostsPostIdPollVotePutPath, zVotePollPostsPostIdPollVotePutResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1359,6 +1359,140 @@ export class MiraepassApi extends HeyApiClient {
             }).parseAsync(data),
             responseTransformer: async (data) => await zGetMealsMealGetResponse.parseAsync(data),
             url: '/meal',
+            ...options
+        });
+    }
+    
+    /**
+     * 이벤트 목록
+     *
+     * 모든 이벤트를 참여자 수와 함께 최신순으로 가져옵니다.
+     */
+    public listEvents<ThrowOnError extends boolean = false>(options?: Options<ListEventsData, ThrowOnError>): RequestResult<ListEventsResponses, ListEventsErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<ListEventsResponses, ListEventsErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: z.never().optional(),
+                path: z.never().optional(),
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zListEventsResponse.parseAsync(data),
+            url: '/event',
+            ...options
+        });
+    }
+    
+    /**
+     * 이벤트 생성
+     *
+     * 새 이벤트(방명록)를 만듭니다. 만들어진 이벤트는 권한이 있는 모든 담당자에게 공유됩니다.
+     */
+    public createEvent<ThrowOnError extends boolean = false>(options: Options<CreateEventData, ThrowOnError>): RequestResult<CreateEventResponses, CreateEventErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<CreateEventResponses, CreateEventErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: zCreateEventBody,
+                path: z.never().optional(),
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zCreateEventResponse.parseAsync(data),
+            url: '/event',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 이벤트 삭제
+     *
+     * 이벤트를 삭제합니다. 방명록(참여 기록)도 함께 지워지며 되돌릴 수 없습니다.
+     */
+    public deleteEvent<ThrowOnError extends boolean = false>(options: Options<DeleteEventData, ThrowOnError>): RequestResult<DeleteEventResponses, DeleteEventErrors, ThrowOnError> {
+        return (options.client ?? this.client).delete<DeleteEventResponses, DeleteEventErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: z.never().optional(),
+                path: zDeleteEventPath,
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zDeleteEventResponse.parseAsync(data),
+            url: '/event/{event_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 방명록 초기화
+     *
+     * 이벤트의 참여 기록을 모두 지웁니다. 이벤트는 남으며, 지운 기록은 되돌릴 수 없습니다.
+     */
+    public resetEvent<ThrowOnError extends boolean = false>(options: Options<ResetEventData, ThrowOnError>): RequestResult<ResetEventResponses, ResetEventErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<ResetEventResponses, ResetEventErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: z.never().optional(),
+                path: zResetEventPath,
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zResetEventResponse.parseAsync(data),
+            url: '/event/{event_id}/reset',
+            ...options
+        });
+    }
+    
+    /**
+     * 참여자 목록
+     *
+     * 이벤트 방명록에 기록된 학생을 최근 기록 순으로 가져옵니다.
+     */
+    public listEventParticipants<ThrowOnError extends boolean = false>(options: Options<ListEventParticipantsData, ThrowOnError>): RequestResult<ListEventParticipantsResponses, ListEventParticipantsErrors, ThrowOnError> {
+        return (options.client ?? this.client).get<ListEventParticipantsResponses, ListEventParticipantsErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: z.never().optional(),
+                path: zListEventParticipantsPath,
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zListEventParticipantsResponse.parseAsync(data),
+            url: '/event/{event_id}/participants',
+            ...options
+        });
+    }
+    
+    /**
+     * 참여 기록
+     *
+     * 학생의 참여를 이벤트 방명록에 기록합니다. 한 학생은 이벤트마다 한 번만 기록할 수 있습니다.
+     */
+    public recordEventParticipation<ThrowOnError extends boolean = false>(options: Options<RecordEventParticipationData, ThrowOnError>): RequestResult<RecordEventParticipationResponses, RecordEventParticipationErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<RecordEventParticipationResponses, RecordEventParticipationErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: zRecordEventParticipationBody,
+                path: zRecordEventParticipationPath,
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zRecordEventParticipationResponse.parseAsync(data),
+            url: '/event/{event_id}/participants',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 참여 여부 확인
+     *
+     * 학생이 이벤트 방명록에 기록되어 있는지 확인합니다.
+     */
+    public getEventParticipation<ThrowOnError extends boolean = false>(options: Options<GetEventParticipationData, ThrowOnError>): RequestResult<GetEventParticipationResponses, GetEventParticipationErrors, ThrowOnError> {
+        return (options.client ?? this.client).get<GetEventParticipationResponses, GetEventParticipationErrors, ThrowOnError>({
+            requestValidator: async (data) => await z.object({
+                body: z.never().optional(),
+                path: zGetEventParticipationPath,
+                query: z.never().optional()
+            }).parseAsync(data),
+            responseTransformer: async (data) => await zGetEventParticipationResponse.parseAsync(data),
+            url: '/event/{event_id}/participants/{user_id}',
             ...options
         });
     }
