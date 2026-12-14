@@ -158,6 +158,12 @@ export type EventParticipant = {
      * 참여 기록 시각
      */
     participated_at: Date;
+    /**
+     * Memo
+     *
+     * 담당자가 기록할 때 남긴 메모 (없으면 null)
+     */
+    memo: string | null;
 };
 
 /**
@@ -170,6 +176,12 @@ export type EventParticipationCreate = {
      * 참여를 기록할 학생의 고유 ID
      */
     user_id: number;
+    /**
+     * Memo
+     *
+     * 기록에 남길 메모 (선택, 최대 100자)
+     */
+    memo?: string | null;
 };
 
 /**
@@ -202,6 +214,12 @@ export type EventParticipationStatus = {
      * 참여 기록 시각 (기록이 없으면 null)
      */
     participated_at: Date | null;
+    /**
+     * Memo
+     *
+     * 담당자가 기록할 때 남긴 메모 (없으면 null)
+     */
+    memo: string | null;
 };
 
 /**

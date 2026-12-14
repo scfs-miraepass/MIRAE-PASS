@@ -54,7 +54,8 @@ export const zEventCreate = z.object({
  * EventParticipationCreate
  */
 export const zEventParticipationCreate = z.object({
-    user_id: z.int()
+    user_id: z.int(),
+    memo: z.string().max(100).nullish()
 });
 
 /**
@@ -66,7 +67,8 @@ export const zEventParticipationStatus = z.object({
     event_id: z.int(),
     user_id: z.int(),
     participated: z.boolean(),
-    participated_at: z.iso.datetime({ offset: true }).nullable()
+    participated_at: z.iso.datetime({ offset: true }).nullable(),
+    memo: z.string().nullable()
 });
 
 /**
@@ -907,7 +909,8 @@ export const zUserSummary = z.object({
 export const zEventParticipant = z.object({
     user: zUserSummary.nullable(),
     user_id: z.int(),
-    participated_at: z.iso.datetime({ offset: true })
+    participated_at: z.iso.datetime({ offset: true }),
+    memo: z.string().nullable()
 });
 
 /**

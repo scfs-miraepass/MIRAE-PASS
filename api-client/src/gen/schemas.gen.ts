@@ -215,13 +215,26 @@ export const EventParticipantSchema = {
             format: 'date-time',
             title: 'Participated At',
             description: '참여 기록 시각'
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '담당자가 기록할 때 남긴 메모 (없으면 null)'
         }
     },
     type: 'object',
     required: [
         'user',
         'user_id',
-        'participated_at'
+        'participated_at',
+        'memo'
     ],
     title: 'EventParticipant',
     description: '방명록에 기록된 참여자 한 명'
@@ -233,6 +246,19 @@ export const EventParticipationCreateSchema = {
             type: 'integer',
             title: 'User Id',
             description: '참여를 기록할 학생의 고유 ID'
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '기록에 남길 메모 (선택, 최대 100자)'
         }
     },
     type: 'object',
@@ -271,6 +297,18 @@ export const EventParticipationStatusSchema = {
             ],
             title: 'Participated At',
             description: '참여 기록 시각 (기록이 없으면 null)'
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '담당자가 기록할 때 남긴 메모 (없으면 null)'
         }
     },
     type: 'object',
@@ -278,7 +316,8 @@ export const EventParticipationStatusSchema = {
         'event_id',
         'user_id',
         'participated',
-        'participated_at'
+        'participated_at',
+        'memo'
     ],
     title: 'EventParticipationStatus',
     description: '특정 학생의 이벤트 참여 여부'
