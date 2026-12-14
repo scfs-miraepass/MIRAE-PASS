@@ -22,8 +22,9 @@ const userData = useState<User>("system.user-select.uesr");
 const selectedEvent = useSelectedEvent();
 const toast = useToast();
 
+// 키에 이벤트 · 학생 ID를 넣어 다른 학생으로 다시 들어왔을 때 이전 조회 결과(참여 여부 · 메모)가 재사용되지 않게 한다.
 const { data: participation, status, error, refresh } = useAsyncData(
-    "event.participation",
+    `event.participation.${selectedEvent.value!.id}.${userData.value.id}`,
     async (_nuxtApp, { signal }) => {
         const req = await $API.getEventParticipation({
             path: { event_id: selectedEvent.value!.id, user_id: userData.value.id! },
