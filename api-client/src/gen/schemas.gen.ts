@@ -258,7 +258,7 @@ export const EventParticipationCreateSchema = {
                 }
             ],
             title: 'Memo',
-            description: '기록에 남길 메모 (선택, 최대 100자)'
+            description: '기록에 남길 메모 (선택, 앞뒤 공백 제외 최대 100자. 비어 있으면 저장하지 않음)'
         }
     },
     type: 'object',
