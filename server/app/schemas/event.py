@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import ConfigDict, StringConstraints
+from pydantic import AfterValidator, ConfigDict, StringConstraints
 from sqlalchemy import Column, String, func
 from sqlmodel import Field, SQLModel
 
@@ -16,6 +16,19 @@ EVENT_MEMO_MAX_LENGTH = 100
 
 EventNameText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=EVENT_NAME_MAX_LENGTH)]
 """이벤트 이름 입력 타입. 앞뒤 공백을 지운 뒤 길이를 검사한다."""
+
+
+def _empty_to_none(value: str | None) -> str | None:
+    """공백만 있는 메모는 저장하지 않도록 None으로 바꾼다. (앞뒤 공백은 StringConstraints가 먼저 지운다)"""
+    return value or None
+
+
+EventMemoText = Annotated[
+    str | None,
+    StringConstraints(strip_whitespace=True, max_length=EVENT_MEMO_MAX_LENGTH),
+    AfterValidator(_empty_to_none),
+]
+"""참여 기록 메모 입력 타입. 앞뒤 공백을 지우고, 비어 있으면 None으로 저장한다."""
 
 
 class EventBase(SQLModel):

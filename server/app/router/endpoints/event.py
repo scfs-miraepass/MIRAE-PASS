@@ -5,7 +5,7 @@ from app.core import LoginDep, ServiceClient
 from app.core.error import Conflict
 from app.core.service.event import Event
 from app.schemas import EventParticipant, EventParticipationStatus, EventResponse, UserPermission
-from app.schemas.event import EVENT_MEMO_MAX_LENGTH, EVENT_NAME_MAX_LENGTH, EventNameText
+from app.schemas.event import EVENT_MEMO_MAX_LENGTH, EVENT_NAME_MAX_LENGTH, EventMemoText, EventNameText
 from app.schemas.response import ResponseModel, api_responses
 
 client = ServiceClient()
@@ -30,10 +30,9 @@ class EventCreate(BaseModel):
 
 class EventParticipationCreate(BaseModel):
     user_id: int = Field(..., description="참여를 기록할 학생의 고유 ID")
-    memo: str | None = Field(
+    memo: EventMemoText = Field(
         None,
-        max_length=EVENT_MEMO_MAX_LENGTH,
-        description=f"기록에 남길 메모 (선택, 최대 {EVENT_MEMO_MAX_LENGTH}자)",
+        description=f"기록에 남길 메모 (선택, 앞뒤 공백 제외 최대 {EVENT_MEMO_MAX_LENGTH}자. 비어 있으면 저장하지 않음)",
     )
 
 
