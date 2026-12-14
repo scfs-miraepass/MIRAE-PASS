@@ -10,11 +10,12 @@ export default {
     auth: "로그인 · 인증",
     point: "포인트",
     search: "유저 검색",
-    quest: "퀘스트",
     posts: "게시글",
     stamp: "스탬프",
     sticker: "스티커",
     karaoke: "노래방 경매",
     notification: "앱 알림",
+    meal: "급식",
+    event: "이벤트 방명록",
     admin: "관리자",
 };

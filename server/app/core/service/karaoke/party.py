@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from app.schemas import KaraokePartis, KaraokeMembers
-from app.schemas.core import SchemaCore
 
 from sqlmodel import col, select, func
 
@@ -104,12 +103,11 @@ class KaraokeParty(ServiceCore[KaraokePartis], _Type):
         Returns:
             list[User]
         """
-        cutoff = SchemaCore.sync_timezone(cutoff)
         members = await self.get_member_models()
 
         return_obj: list[User] = []
         for i in members:
-            if i.accepted_at is not None and SchemaCore.sync_timezone(i.accepted_at) > cutoff:
+            if i.accepted_at is not None and i.accepted_at > cutoff:
                 continue
 
             user = await User.get_by_id(i.user_id)

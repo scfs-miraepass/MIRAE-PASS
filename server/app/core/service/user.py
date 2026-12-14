@@ -2,12 +2,13 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from app.schemas import (
+    EventParticipationStatus,
+    Events,
     PointHistory,
     PointHistoryType,
     PollOperation,
     PostContent,
     Posts,
-    Quests,
     StickerHistory,
     StickerReset,
     UserPermission,
@@ -18,25 +19,24 @@ from app.schemas import (
     Karaokes,
 )
 
-from sqlmodel import col, func, select
+from sqlmodel import col, exists, func, select
 
 from ..cache_events import (
     on_point_changed,
     on_post_changed,
-    on_quest_changed,
     on_sticker_changed,
     on_user_cache_changed,
     on_user_profile_changed,
 )
 from ..core import ServiceCore
-from ..error import Conflict, Forbidden, LimitExceeded
+from ..error import Conflict, LimitExceeded
 from ..redis_keys import Keys
 from ..security import get_password_hash
 from ..sessions import revoke_user_sessions
+from .event import Event
 from .history import History
 from .notification import point_message, queue_after_commit
 from .post import Post
-from .quest import Quest
 from .sticker import STICKER_MAX, STICKER_TARGET_TYPES, Sticker, StickerBulkItem, StickerClassGrant, StickerCount
 
 if TYPE_CHECKING:
@@ -512,7 +512,7 @@ class User(ServiceCore[Users], _Type):
         Args:
             grade: 대상 학년
             number: 대상 반
-            amount: 지급할 스티커 수
+            amount: 지급할 스티커 수 (상한 없음, 라우터에서 1 이상만 검증)
             memo: 메모
 
         Raises:
@@ -593,53 +593,53 @@ class User(ServiceCore[Users], _Type):
         )
         return Post(payload=obj)
 
-    async def create_quest(
-        self,
-        *,
-        title: str,
-        description: str,
-        reward: int,
-        end_date: datetime,
-        max_repeat: int = 1,
-    ) -> Quest:
+    async def create_event(self, *, name: str) -> Event:
         """
-        **[교사 전용]**
-        퀘스트를 생성합니다.
+        이벤트(방명록)를 만듭니다. 만든 이벤트는 권한이 있는 담당자 전원에게 공유됩니다.
 
         Args:
-            title: 퀘스트의 제목
-            description: 퀘스트의 내용
-            reward: 퀘스트 완료시 지급할 포인트
-            end_date: 퀘스트 모집 마감일자
-            max_repeat: 퀘스트 중복 참가 횟수
+            name: 이벤트 이름
 
         Raises:
-           ServiceError.Forbidden: 사용자가 교사 또는 관리자가 아닐경우 발생합니다.
+            ServiceError.Conflict: 같은 이름의 이벤트가 이미 있을 경우 발생합니다.
 
         Returns:
-            Quest
+            Event
         """
-        if not self.is_admin and self.type != UserType.teacher:
-            raise Forbidden("Quest create is for teachers only")
-
         async with self.session as session:
-            obj = Quests(
-                title=title,
-                description=description,
-                reward=reward,
-                end_date=end_date,
-                max_repeat=max_repeat,
-                created_by_teacher_id=self.id,
-            )
+            # 담당자가 목록에서 이벤트를 이름으로 고르므로 같은 이름이 둘 있으면 구분할 수 없다.
+            exists = (await session.execute(select(Events.id).where(col(Events.name) == name))).first()
+            if exists is not None:
+                raise Conflict("같은 이름의 이벤트가 이미 있습니다.")
 
+            obj = Events(name=name, author_id=self.id)
             session.add(obj)
             await session.flush()
-        await on_quest_changed()
 
-        self.logs.service_quest.info(
-            f"퀘스트 생성 - {self.id}({self.name}) 생성. ID {obj.id}({title[:10] if len(title) > 10 else title})"
-        )
-        return Quest(payload=obj)
+        self.logs.service_event.info(f"이벤트 생성 - ID {obj.id}({name}) By. {self.name}({self.id})")
+        return Event(payload=obj)
+
+    async def record_event_participation(
+        self, event: Event, student: User, memo: str | None = None
+    ) -> EventParticipationStatus:
+        """
+        학생의 이벤트 참여를 방명록에 기록합니다. 한 학생은 이벤트마다 한 번만 기록할 수 있습니다.
+
+        Args:
+            event: 이벤트
+            student: 참여한 학생
+            memo: 기록에 남길 메모 (선택)
+
+        Raises:
+            ValueError: 대상 유저가 학생이 아닌 경우 발생합니다.
+            ServiceError.Conflict: 이미 방명록에 기록된 학생일 경우 발생합니다.
+
+        Returns:
+            EventParticipationStatus
+        """
+        if student.type != UserType.student:
+            raise ValueError("학생만 방명록에 기록할 수 있습니다.")
+        return await event.record_participation(student, actor=self, memo=memo)
 
     def has_permission(self, perm: UserPermission | int) -> bool:
         """
@@ -760,14 +760,15 @@ class User(ServiceCore[Users], _Type):
             return party
 
         async with self.session as session:
-            query = (
-                select(KaraokePartis)
-                .join(KaraokeMembers, isouter=True)
-                .where(
-                    KaraokePartis.auction_id == karaoke.id,
-                    KaraokePartis.dispersed == False,
-                    (KaraokePartis.leader_id == self.id) | (KaraokeMembers.user_id == self.id),
-                )
+            # 멤버 테이블과 조인하면 파티원 수만큼 행이 나오므로, 멤버 조건은 EXISTS로 확인해 파티를 한 번만 가져옵니다.
+            is_member = exists().where(
+                col(KaraokeMembers.party_id) == col(KaraokePartis.id),
+                col(KaraokeMembers.user_id) == self.id,
+            )
+            query = select(KaraokePartis).where(
+                KaraokePartis.auction_id == karaoke.id,
+                KaraokePartis.dispersed == False,
+                (KaraokePartis.leader_id == self.id) | is_member,
             )
             exc = await session.execute(query)
             payload: KaraokePartis | None = exc.scalar_one_or_none()

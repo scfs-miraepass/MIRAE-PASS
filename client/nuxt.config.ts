@@ -173,7 +173,6 @@ export default defineNuxtConfig({
         families: [{ name: "Pretendard", provider: "local" }],
     },
     pwa: {
-        includeAssets: ["favicon.ico", "apple-touch-icon.png"],
         client: {
             installPrompt: true,
         },
@@ -221,10 +220,10 @@ export default defineNuxtConfig({
             orientation: "portrait"
         },
         // 서비스 워커는 app/service-worker/sw.ts에서 직접 작성합니다. 빌드하면 /sw.js로 나옵니다.
-        strategies: "injectManifest",
-        srcDir: "service-worker",
-        filename: "sw.ts",
-        injectManifest: {
+        strategies: "buildSW",
+        filename: "sw.js",
+        buildSW: {
+            swSrc: "~/service-worker/sw.ts",
             // 해시가 붙은 정적 파일과 아이콘만 미리 받아 둡니다.
             // HTML과 /_nuxt/builds/*.json(새 빌드 감지용)은 넣지 않습니다.
             globPatterns: ["_nuxt/**/*.{js,css}", "favicon.{ico,svg}", "apple-touch-icon.png", "pwa/*.png"],

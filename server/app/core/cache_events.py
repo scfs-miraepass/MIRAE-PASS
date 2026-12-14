@@ -127,14 +127,6 @@ async def on_post_changed(post_id: int | None = None, *, count: bool = False):
     await RedisCore.bump_version(Keys.Post.VERSION())
 
 
-async def on_quest_changed(quest_id: int | None = None):
-    """특정 퀘스트가 업데이트 될 경우 호출"""
-    if quest_id is not None:
-        await RedisCore.delete(Keys.Quest.ITEM(quest_id=quest_id))
-    await RedisCore.delete(Keys.Quest.COUNT())
-    await RedisCore.bump_version(Keys.Quest.VERSION())
-
-
 # ---------- 노래방 ----------
 
 

@@ -95,7 +95,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: 'package.json'
           cache: 'yarn'
 
       - name: Install the latest version of uv
@@ -194,7 +194,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: 'package.json'
           cache: 'yarn'
 
       - name: Install the latest version of uv
@@ -261,7 +261,7 @@ jobs:
         if: steps.target.outputs.run == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: 'package.json'
           cache: 'yarn'
 
       - name: Install dependencies

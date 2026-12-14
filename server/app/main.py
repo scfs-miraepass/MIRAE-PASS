@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -5,14 +6,14 @@ from tomllib import load
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlmodel import select, col
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .core import ServiceClient, settings
+from .core.loggers import HEALTH_CHECK_PATH
 from .core.service.karaoke import Karaoke as KaraokeService
 from .router import router
 from .schemas import Karaokes, KaraokeStatus, UserPermission
@@ -20,7 +21,7 @@ from .schemas.response import ErrorResponse
 from .schemas.core import SchemaCore
 
 
-scheduler = AsyncIOScheduler(timezone=ZoneInfo("Asia/Seoul"))
+scheduler = AsyncIOScheduler(timezone=SchemaCore.timezone)
 client = ServiceClient()
 
 # pyproject.toml에서 버전을 동적으로 불러오기
@@ -56,10 +57,7 @@ async def process_karaoke_auctions():
         karaoke = KaraokeService(row)
 
         if row.status == KaraokeStatus.PENDING:
-            # start_time/end_time은 시간대 정보가 없는 DATETIME 컬럼이라 DB 서버 시간대 기준의
-            # wall clock으로 저장됩니다. 백엔드 프로세스의 로컬 시계(datetime.now())와 그대로
-            # 비교하면 두 시간대의 시차만큼 어긋나므로, DB 시간대를 붙여 aware끼리 비교합니다.
-            if SchemaCore.sync_timezone(row.start_time) > SchemaCore.now():
+            if row.start_time > SchemaCore.now():
                 continue
 
             await karaoke.set_status(KaraokeStatus.IN_PROGRESS)
@@ -67,7 +65,7 @@ async def process_karaoke_auctions():
             change_progress += 1
 
         elif row.status == KaraokeStatus.IN_PROGRESS:
-            if SchemaCore.sync_timezone(row.end_time) > SchemaCore.now():
+            if row.end_time > SchemaCore.now():
                 remaining_time = SchemaCore.remaining_seconds(row.end_time)
                 try:
                     await karaoke.publish("sync", remaining_time)
@@ -95,19 +93,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         client.logs.global_.warning("디버그 모드가 활성화 되어있습니다!")
 
     await client.initialize()
-
-    client.logs.global_.info("데이터베이스 서버와 시간대를 동기화")
-    async with client.session as session:
-        # PostgreSQL 사용하는경우 `SHOW TIME ZONE` 으로 SQL문 변경해야함
-        tz_string = (await session.execute(text("SELECT @@time_zone"))).scalar()
-        if tz_string.lower() == "system":
-            tz_string = (await session.execute(text("SELECT @@system_time_zone"))).scalar()
-
-        try:
-            SchemaCore.timezone = ZoneInfo(tz_string)
-            client.logs.global_.debug(f"DB의 시간대: {SchemaCore.timezone}")
-        except ZoneInfoNotFoundError:
-            client.logs.global_.warning("DB의 서버 시간대를 해석할 수 없습니다.")
 
     scheduler.start()
     client.logs.global_.info("Scheduler 시작")
@@ -168,6 +153,43 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 @app.get("/")
 async def read_root(_: UserPermission | None = None):
     return {"message": "Hello, World!"}
+
+
+HEALTH_CHECK_TIMEOUT = 3
+"""상태 확인에서 DB · Redis 응답을 기다리는 최대 시간(초)"""
+
+
+@app.get(HEALTH_CHECK_PATH, include_in_schema=False)
+async def health_check():
+    """
+    서버 상태 확인용 엔드포인트입니다. 로그인 없이 호출할 수 있습니다.
+
+    DB(`SELECT 1`)와 Redis(`PING`)에 연결해 모두 정상이면 200, 하나라도 실패하면 503을 반환합니다.
+    """
+    checks: dict[str, str] = {}
+
+    try:
+        async with asyncio.timeout(HEALTH_CHECK_TIMEOUT):
+            async with client.session as session:
+                await session.execute(text("SELECT 1"))
+        checks["database"] = "ok"
+    except Exception as e:
+        client.logs.global_.warning(f"상태 확인 실패 - 데이터베이스: {e!r}")
+        checks["database"] = "error"
+
+    try:
+        async with asyncio.timeout(HEALTH_CHECK_TIMEOUT):
+            await client.redis.ping()
+        checks["redis"] = "ok"
+    except Exception as e:
+        client.logs.global_.warning(f"상태 확인 실패 - Redis: {e!r}")
+        checks["redis"] = "error"
+
+    healthy = all(value == "ok" for value in checks.values())
+    return JSONResponse(
+        status_code=status.HTTP_200_OK if healthy else status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"status": "ok" if healthy else "error", "checks": checks},
+    )
 
 
 app.include_router(router)

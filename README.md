@@ -11,6 +11,7 @@
 
 ## 개발 환경
 ```bash
+npm install -g corepack   # Node.js 25부터 corepack이 기본 포함되지 않습니다
 corepack enable
 yarn install
 

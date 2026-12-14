@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { Motion } from "motion-v";
 import type { User, GetLimitResponse } from '@miraepass/api-client'
-import { useElementSize } from '@vueuse/core'
 import type { InputEmit } from '@/components/numberPad/index.vue'
 
 definePageMeta({
     middleware: [
         (to, from) => {
             const action = to.query.a as string | undefined
-            if (action != 'grant' && action != 'deduct') {
+            if (action != 'grant' && action != 'deduct' && action != 'manage') {
                 return navigateTo("/", { replace: true });
             }
             const userData = useState<User | undefined>(
@@ -19,7 +18,7 @@ definePageMeta({
             }
         },
     ],
-    permissions: { or: [ UserPermission._GRANT_POINT, UserPermission._DEDUCT_POINT ] } as PermissionCondition
+    permissions: { or: [ UserPermission._GRANT_POINT, UserPermission._DEDUCT_POINT, UserPermission._MANAGE_POINT ] } as PermissionCondition
 });
 
 const route = useRoute();
@@ -29,10 +28,9 @@ const amount = ref<number>(0);
 const isConfirm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const isComplete = ref<boolean>(false);
-const memoContainer = ref();
 const memoValue = ref<string>('');
-const { width: memoWidth } = useElementSize(memoContainer)
 const isDeduct = computed<boolean>(() => route.query.a == "deduct");
+const isManage = computed<boolean>(() => route.query.a == "manage");
 const pointLimit = ref<GetLimitResponse>({
     limit: 0,
     target_limit: 0,
@@ -42,7 +40,7 @@ const pointError = ref<boolean>(false);
 const [pointScope, pointAnimate] = useAnimate();
 
 if (import.meta.client) {
-    if (!isDeduct.value) {
+    if (!isDeduct.value && !isManage.value) {
         const req = await $API.getLimitPointLimitTargetUserIdGet({
             path: {
                 target_user_id: userData.value.id!,
@@ -65,12 +63,12 @@ const onButton = async () => {
         target_user_id: userData.value.id!,
         amount: amount.value,
         change_type: history_type,
-        memo: memoValue.value.length > 0? memoValue.value : undefined
+        memo: memoValue.value.trim().length > 0 ? memoValue.value.trim() : undefined
     }
     if (isDeduct.value) {
         req = await $API.deductPointsPointDeductPost({ body: body });
     } else {
-        req = await $API.grantPointsPointGrantPost({ body: body });
+        req = await $API.grantPointsPointGrantPost({ body: body, query: { manage: isManage.value } });
     }
     if (req.error) {
         // TODO: 에러처리
@@ -79,39 +77,37 @@ const onButton = async () => {
     isComplete.value = true;
 };
 
-const onMemoInput = (event: InputEvent) => {
-    memoValue.value = (event.target as HTMLInputElement).value;
-}
-
 const onInput = ({ value: val, vibration }: InputEmit) => {
     const currentStr = String(amount.value);
     if (currentStr.length >= 6) return; // 최대 6자리 제한
 
     // 초기값이 0이면 새 숫자로 교체, 아니면 뒤에 추가
     const _new = Number(amount.value === 0 ? val : currentStr + val);
-    const limit = isDeduct.value
-        ? userData.value.point!
-        : Math.min(pointLimit.value!.target_limit, pointLimit.value!.limit)!;
-    if (_new > limit) {
-        vibration(20);
-        setTimeout(() => vibration(100), 100);
+    if (!isManage.value) {
+        const limit = isDeduct.value
+            ? userData.value.point!
+            : Math.min(pointLimit.value!.target_limit, pointLimit.value!.limit)!;
+        if (_new > limit) {
+            vibration(20);
+            setTimeout(() => vibration(100), 100);
 
-        pointError.value = true;
-        pointAnimate(
-            pointScope.value,
-            { translate: "20px" },
-            { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
-        );
-        setTimeout(
-            () =>
-                pointAnimate(
-                    pointScope.value,
-                    { translate: "0" },
-                    { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
-                ),
-            25,
-        );
-        return;
+            pointError.value = true;
+            pointAnimate(
+                pointScope.value,
+                { translate: "20px" },
+                { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
+            );
+            setTimeout(
+                () =>
+                    pointAnimate(
+                        pointScope.value,
+                        { translate: "0" },
+                        { type: "spring", stiffness: 700, damping: 3, mass: 0.5 },
+                    ),
+                25,
+            );
+            return;
+        }
     }
     pointError.value = false;
     amount.value = _new;
@@ -197,6 +193,7 @@ const onDelete = () => {
                         class="text-ui-p2 mt-2 px-3 py-1.5 rounded-xl dark:bg-muted light:text-black/45 dark:text-white/40"
                         :class="{ 'text-error!': pointError }"
                         ref="pointScope"
+                        v-if="!isManage"
                     >
                         <template v-if="isDeduct">
                             {{ userData.point!.toLocaleString() }} 포인트
@@ -213,21 +210,30 @@ const onDelete = () => {
                         </template>
                     </p>
 
+                    <!-- 메모 (확인 단계에서만 표시) -->
                     <Motion
-                        as="button"
-                        class="flex justify-end max-w-[90%] overflow-clip w-fit text-ui-p2 px-3 py-1.5 rounded-xl dark:bg-muted light:text-black/45 dark:text-white/40 disabled:opacity-50"
+                        class="w-full px-5"
                         :initial="{ marginTop: '-1.625rem', opacity: 0 }"
                         :animate="{
-                            marginTop: !isConfirm ? '-1.625rem' : '0.5rem',
-                            opacity: !isConfirm ? 0 : 1
+                            marginTop: !isConfirm ? '-1.625rem' : '1.5rem',
+                            opacity: !isConfirm ? 0 : 1,
                         }"
                         :transition="{
                             duration: 0.8,
                             ease: [0, 0.71, 0.2, 1.01],
                         }"
                     >
-                        <span class="absolute opacity-0 pointer-events-none" ref="memoContainer">{{ memoValue || '메모' }}</span>
-                        <input type="text" class="outline-none min-w-6" placeholder="메모" v-model="memoValue" @input="onMemoInput" :style="{ width: `${memoWidth}px` }" />
+                        <UInput
+                            v-model="memoValue"
+                            type="text"
+                            placeholder="메모 (선택)"
+                            maxlength="100"
+                            icon="i-ph-note-pencil"
+                            size="xl"
+                            class="w-full"
+                            :ui="{ base: 'rounded-xl' }"
+                            :disabled="!isConfirm || isLoading"
+                        />
                     </Motion>
                 </div>
             </div>
@@ -324,7 +330,7 @@ const onDelete = () => {
                 }}
             </div>
             <NuxtLink
-                :to="`/system/userSelect?a=${isDeduct? 'deduct-point':'grant-point'}`"
+                :to="`/system/userSelect?a=${isManage? 'grant-point-manage' : (isDeduct? 'deduct-point':'grant-point')}`"
                 v-slot="{ navigate }"
                 custom
             >

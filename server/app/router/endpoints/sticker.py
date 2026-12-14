@@ -1,9 +1,8 @@
 from datetime import datetime
 from math import ceil
-from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
-from pydantic import BaseModel, ConfigDict, Field, field_serializer
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import ColumnElement, Subquery, and_
 from sqlalchemy.orm import aliased
 from sqlmodel import col, func, select
@@ -13,7 +12,6 @@ from app.core.error import Conflict, LimitExceeded, NotFound
 from app.core.redis_keys import Keys
 from app.core.service.sticker import STICKER_MAX, STICKER_TARGET_TYPES, Sticker, StickerClassGrant, StickerCount
 from app.schemas import StickerHistory, StickerHistoryItem, UserPermission, Users, UserSearch, UserSummary, UserType
-from app.schemas.core import SchemaCore
 from app.schemas.response import ResponseModel, api_responses
 
 router = APIRouter(prefix="/sticker", tags=["sticker"])
@@ -35,6 +33,11 @@ class StickerClassOperation(BaseModel):
     memo: str | None = Field(None, max_length=100, description="메모")
 
 
+class StickerClassGrantOperation(StickerClassOperation):
+    # 학급 직접 지급은 요청당 개수 상한이 없어 amount 검증만 다르다.
+    amount: int = Field(1, ge=1, description="지급할 스티커 수 (1 이상, 상한 없음)")
+
+
 class StickerBulkOperation(BaseModel):
     user_ids: list[int] = Field(
         ..., min_length=1, max_length=MAX_BULK_TARGETS, description=f"대상 유저 ID 목록 (1~{MAX_BULK_TARGETS}명)"
@@ -52,12 +55,6 @@ class StickerBalance(BaseModel):
     week_start: datetime = Field(
         ..., description="이번 주 한도 계산 시작 시각 (월요일 00:00 KST, 수동 초기화가 있었다면 그 시각)"
     )
-
-    @field_serializer("period_start", "week_start")
-    def serialize_dt(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 class StickerBulkFailure(BaseModel):
@@ -131,22 +128,10 @@ class StickerClassGrantResult(BaseModel):
     )
     period_start: datetime = Field(..., description="현재 집계 기간 시작 시각")
 
-    @field_serializer("period_start")
-    def serialize_period_start(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
-
 
 class StickerHistoryPage(BaseModel):
     period_start: datetime = Field(..., description="현재 집계 기간 시작 시각")
     items: list[StickerHistoryItem] = Field(..., description="스티커 기록 목록")
-
-    @field_serializer("period_start")
-    def serialize_period_start(self, dt: Any, _info):
-        if isinstance(dt, datetime):
-            return SchemaCore.sync_timezone(dt).isoformat()
-        return dt
 
 
 async def _get_student_count() -> int:
@@ -361,11 +346,11 @@ async def give_sticker_to_class(data: StickerClassOperation, auth_data: LoginDep
     status_code=status.HTTP_200_OK,
     summary="학급에 스티커 지급 (서비스 계정)",
     description=(
-        f"서비스 계정이 학급에 스티커를 1~{STICKER_MAX}개 직접 지급합니다. "
-        "학생 개인의 보유 수는 바뀌지 않고 학급 순위 합계에만 더해지며, 주간 한도는 적용되지 않습니다."
+        "서비스 계정이 학급에 스티커를 원하는 수만큼(1개 이상) 직접 지급합니다. "
+        "학생 개인의 보유 수는 바뀌지 않고 학급 순위 합계에만 더해지며, 주간 한도와 요청당 개수 제한이 없습니다."
     ),
 )
-async def grant_sticker_to_class(data: StickerClassOperation, auth_data: LoginDep):
+async def grant_sticker_to_class(data: StickerClassGrantOperation, auth_data: LoginDep):
     user, _ = auth_data
     if not (user.has_permission(UserPermission.GIVE_STICKER) or user.has_permission(UserPermission.MANAGE_STICKER)):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="권한이 없습니다.")

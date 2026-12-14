@@ -13,7 +13,6 @@ from app.core import LoggerCore
 
 from .point import PointHistory, PointHistoryType
 from .post import Posts
-from .quest import QuestCompletion, Quests
 from .stamp import Stamps
 
 
@@ -43,20 +42,15 @@ class UserPermission(IntFlag):
     GRANT_POINT = _GRANT_POINT | SEARCH_USER
     """포인트를 지급할 수 있는 권한"""
 
-    NO_LIMIT_POINT = 2**2
+    _MANAGE_POINT = 2**2
+    MANAGE_POINT = _MANAGE_POINT | SEARCH_USER
     """
-    제한 없이 포인트를 지급할 수 있는 권한
+    포인트 관리 권한
+    - 교사/학생 상관없으며 제한을 받지 않는 포인트 지급이 가능해짐
     **해당 권한을 가진 사용자는 포인트 랭킹에 표기되지 않습니다**
     """
 
-    CREATE_QUEST = 2**3
-    """퀘스트 신청 권한"""
-
-    MANAGE_QUEST = 2**4
-    """
-    퀘스트 관리 권한
-    - 다른 유저의 퀘스트 삭제
-    """
+    # 2**3, 2**4 (CREATE_QUEST, MANAGE_QUEST): 퀘스트 기능 제거로 사용 중지. 이미 저장된 권한 값과 섞이지 않도록 재사용하지 않습니다.
 
     _GIVE_STAMP = 2**5
     GIVE_STAMP = _GIVE_STAMP | SEARCH_USER
@@ -84,8 +78,7 @@ class UserPermission(IntFlag):
     VIEW_USER_POINT = _VIEW_USER_POINT | SEARCH_USER
     """다른 사용자의 보유중인 포인트를 확인 할 수 있는 권한"""
 
-    JOIN_QUEST = 2**12
-    """퀘스트에 참가해 수락하고 완료할 수 있는 권한"""
+    # 2**12 (JOIN_QUEST): 퀘스트 기능 제거로 사용 중지. 재사용하지 않습니다.
 
     _MANAGE_USER = 2**13
     MANAGE_USER = _MANAGE_USER | SEARCH_USER
@@ -102,8 +95,7 @@ class UserPermission(IntFlag):
     VIEW_STAMP = 2**15
     """스템프를 볼 수 있는 권한"""
 
-    VIEW_QUEST = 2**16
-    """퀘스트를 볼 수 있는 권한"""
+    # 2**16 (VIEW_QUEST): 퀘스트 기능 제거로 사용 중지. 재사용하지 않습니다.
 
     _JOIN_KARAOKE = 2**18
     JOIN_KARAOKE = _JOIN_KARAOKE | SEARCH_USER
@@ -134,13 +126,24 @@ class UserPermission(IntFlag):
     GIVE_CLASS_STICKER = 2**24
     """받은 스티커를 원하는 학급에 전달할 수 있는 권한 (기본: 교사)"""
 
-    # 2**25는 VIEW_MEAL(#44, 급식 보기)에서 사용합니다.
+    VIEW_MEAL = 2**25
+    """학교 급식(조식 · 중식 · 석식) 식단을 확인할 수 있는 권한 (기본: 학생, 교사)"""
 
     _SEND_NOTIFICATION = 2**26
     SEND_NOTIFICATION = _SEND_NOTIFICATION | SEARCH_USER
     """관리자가 대상을 골라 앱 알림(웹 푸시)을 보낼 수 있는 권한 (대상 유저 검색 포함)"""
 
-    STUDENT = VIEW_RANK | VIEW_POINT | VIEW_POINT_HISTORY | VIEW_POST | VIEW_KARAOKE | JOIN_KARAOKE | VIEW_STICKER
+    _MANAGE_EVENT = 2**27
+    MANAGE_EVENT = _MANAGE_EVENT | SEARCH_USER
+    """
+    이벤트 방명록 관리 권한 (기본: 교사, 관리자)
+    - 이벤트 생성 · 삭제 · 방명록 초기화
+    - 학생의 이벤트 참여 여부 확인 · 참여 기록
+    """
+
+    STUDENT = (
+        VIEW_RANK | VIEW_POINT | VIEW_POINT_HISTORY | VIEW_POST | VIEW_KARAOKE | JOIN_KARAOKE | VIEW_STICKER | VIEW_MEAL
+    )
     TEACHER = (
         GRANT_POINT
         | VIEW_RANK
@@ -153,21 +156,25 @@ class UserPermission(IntFlag):
         | JOIN_KARAOKE
         | VIEW_STICKER
         | GIVE_CLASS_STICKER
+        | VIEW_MEAL
+        | MANAGE_EVENT
     )
     ADMIN = (
         MANAGE_USER
         | MANAGE_POST
-        | MANAGE_QUEST
         | CREATE_POST
         | MANAGE_KARAOKE
         | VIEW_KARAOKE
         | MANAGE_STICKER
         | VIEW_STICKER
         | SEND_NOTIFICATION
+        | MANAGE_EVENT
     )
+    # 클래스 본문의 locals()에는 `__firstlineno__`(클래스 정의 줄 번호, int) 같은 dunder 값도 들어 있어,
+    # 그대로 합치면 줄 번호의 비트가 권한으로 섞이므로 제외합니다.
     ALL = reduce(
         or_,
-        (value for value in locals().values() if isinstance(value, int)),
+        (value for name, value in locals().items() if isinstance(value, int) and not name.startswith("__")),
         0,
     )
 
@@ -254,8 +261,6 @@ class Users(User, table=True):
 
     search: list[UserSearch] = Relationship(back_populates="user", passive_deletes=True)
     history: list[PointHistory] = Relationship(back_populates="user", passive_deletes=True)
-    created_quest: list[Quests] = Relationship(back_populates="author", passive_deletes=True)
-    completion_quest: list[QuestCompletion] = Relationship(back_populates="user", passive_deletes=True)
     stamps: list[Stamps] = Relationship(back_populates="user", passive_deletes=True)
 
     posts: list[Posts] = Relationship(back_populates="author")

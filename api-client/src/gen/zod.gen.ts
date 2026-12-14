@@ -44,6 +44,47 @@ export const zErrorResponse = z.object({
 });
 
 /**
+ * EventCreate
+ */
+export const zEventCreate = z.object({
+    name: z.string().min(1).max(50)
+});
+
+/**
+ * EventParticipationCreate
+ */
+export const zEventParticipationCreate = z.object({
+    user_id: z.int(),
+    memo: z.string().max(100).nullish()
+});
+
+/**
+ * EventParticipationStatus
+ *
+ * 특정 학생의 이벤트 참여 여부
+ */
+export const zEventParticipationStatus = z.object({
+    event_id: z.int(),
+    user_id: z.int(),
+    participated: z.boolean(),
+    participated_at: z.iso.datetime({ offset: true }).nullable(),
+    memo: z.string().nullable()
+});
+
+/**
+ * EventResponse
+ *
+ * 이벤트 조회 응답. 방명록에 기록된 참여자 수를 함께 담는다.
+ */
+export const zEventResponse = z.object({
+    id: z.int(),
+    name: z.string(),
+    author_id: z.int().nullable(),
+    created_at: z.iso.datetime({ offset: true }),
+    participant_count: z.int().default(0)
+});
+
+/**
  * GetLimitResponse
  */
 export const zGetLimitResponse = z.object({
@@ -157,6 +198,34 @@ export const zKaraokes = z.object({
 export const zLoginForm = z.object({
     id: z.int(),
     password: z.string()
+});
+
+/**
+ * MealDish
+ */
+export const zMealDish = z.object({
+    name: z.string(),
+    allergies: z.array(z.int()).optional()
+});
+
+/**
+ * MealType
+ *
+ * 급식 종류 (NEIS `MMEAL_SC_CODE` 1 · 2 · 3)
+ */
+export const zMealType = z.enum([
+    'breakfast',
+    'lunch',
+    'dinner'
+]);
+
+/**
+ * MealInfo
+ */
+export const zMealInfo = z.object({
+    type: zMealType,
+    dishes: z.array(zMealDish).optional(),
+    calorie: z.number().gte(0).nullish()
 });
 
 /**
@@ -333,42 +402,6 @@ export const zPushSubscriptionOperation = z.object({
 });
 
 /**
- * QuestOperation
- */
-export const zQuestOperation = z.object({
-    title: z.string(),
-    description: z.string(),
-    reward: z.int().gt(0),
-    end_date: z.iso.datetime({ offset: true }),
-    max_repeat: z.int().gte(1)
-});
-
-/**
- * QuestUpdate
- */
-export const zQuestUpdate = z.object({
-    title: z.string().nullish(),
-    description: z.string().nullish(),
-    reward: z.int().gt(0).nullish(),
-    end_date: z.iso.datetime({ offset: true }).nullish(),
-    max_repeat: z.int().gte(1).nullish()
-});
-
-/**
- * Quests
- */
-export const zQuests = z.object({
-    id: z.int().nullish(),
-    title: z.string(),
-    description: z.string(),
-    reward: z.int(),
-    end_date: z.iso.datetime({ offset: true }),
-    max_repeat: z.int().optional().default(1),
-    created_at: z.iso.datetime({ offset: true }).optional(),
-    author_id: z.int()
-});
-
-/**
  * RankingPeriod
  */
 export const zRankingPeriod = z.enum(['total', 'weekly']);
@@ -383,6 +416,22 @@ export const zRankingResponse = z.object({
     number: z.int().nullable(),
     total_point: z.int(),
     rank: z.int()
+});
+
+/**
+ * ResponseModel[EventParticipationStatus]
+ */
+export const zResponseModelEventParticipationStatus = z.object({
+    success: z.boolean(),
+    data: zEventParticipationStatus
+});
+
+/**
+ * ResponseModel[EventResponse]
+ */
+export const zResponseModelEventResponse = z.object({
+    success: z.boolean(),
+    data: zEventResponse
 });
 
 /**
@@ -474,14 +523,6 @@ export const zResponseModelPosts = z.object({
 });
 
 /**
- * ResponseModel[Quests]
- */
-export const zResponseModelQuests = z.object({
-    success: z.boolean(),
-    data: zQuests
-});
-
-/**
  * ResponseModel[bool]
  */
 export const zResponseModelBool = z.object({
@@ -495,6 +536,14 @@ export const zResponseModelBool = z.object({
 export const zResponseModelInt = z.object({
     success: z.boolean(),
     data: z.int()
+});
+
+/**
+ * ResponseModel[list[EventResponse]]
+ */
+export const zResponseModelListEventResponse = z.object({
+    success: z.boolean(),
+    data: z.array(zEventResponse)
 });
 
 /**
@@ -514,6 +563,14 @@ export const zResponseModelListKaraokeResponse = z.object({
 });
 
 /**
+ * ResponseModel[list[MealInfo]]
+ */
+export const zResponseModelListMealInfo = z.object({
+    success: z.boolean(),
+    data: z.array(zMealInfo)
+});
+
+/**
  * ResponseModel[list[PointHistory]]
  */
 export const zResponseModelListPointHistory = z.object({
@@ -527,14 +584,6 @@ export const zResponseModelListPointHistory = z.object({
 export const zResponseModelListPostResponse = z.object({
     success: z.boolean(),
     data: z.array(zPostResponse)
-});
-
-/**
- * ResponseModel[list[Quests]]
- */
-export const zResponseModelListQuests = z.object({
-    success: z.boolean(),
-    data: z.array(zQuests)
 });
 
 /**
@@ -660,6 +709,16 @@ export const zResponseModelStickerBulkResult = z.object({
 });
 
 /**
+ * StickerClassGrantOperation
+ */
+export const zStickerClassGrantOperation = z.object({
+    grade: z.int().gte(1).lte(3),
+    number: z.int().gte(1),
+    amount: z.int().gte(1).optional().default(1),
+    memo: z.string().max(100).nullish()
+});
+
+/**
  * StickerClassGrantResult
  */
 export const zStickerClassGrantResult = z.object({
@@ -769,8 +828,7 @@ export const zUserPermission = z.union([
     z.literal(2),
     z.literal(131074),
     z.literal(4),
-    z.literal(8),
-    z.literal(16),
+    z.literal(131076),
     z.literal(32),
     z.literal(131104),
     z.literal(64),
@@ -780,12 +838,10 @@ export const zUserPermission = z.union([
     z.literal(1024),
     z.literal(2048),
     z.literal(133120),
-    z.literal(4096),
     z.literal(8192),
     z.literal(139264),
     z.literal(16384),
     z.literal(32768),
-    z.literal(65536),
     z.literal(262144),
     z.literal(393216),
     z.literal(524288),
@@ -796,12 +852,15 @@ export const zUserPermission = z.union([
     z.literal(8388608),
     z.literal(8519680),
     z.literal(16777216),
+    z.literal(33554432),
     z.literal(67108864),
     z.literal(67239936),
-    z.literal(5652928),
-    z.literal(22464962),
-    z.literal(81405456),
-    z.literal(100663295)
+    z.literal(134217728),
+    z.literal(134348800),
+    z.literal(39207360),
+    z.literal(190237122),
+    z.literal(215623168),
+    z.literal(268365799)
 ]);
 
 /**
@@ -922,6 +981,26 @@ export const zUserSummary = z.object({
     name: z.string(),
     grade: z.int().nullable(),
     number: z.int().nullable()
+});
+
+/**
+ * EventParticipant
+ *
+ * 방명록에 기록된 참여자 한 명
+ */
+export const zEventParticipant = z.object({
+    user: zUserSummary.nullable(),
+    user_id: z.int(),
+    participated_at: z.iso.datetime({ offset: true }),
+    memo: z.string().nullable()
+});
+
+/**
+ * ResponseModel[list[EventParticipant]]
+ */
+export const zResponseModelListEventParticipant = z.object({
+    success: z.boolean(),
+    data: z.array(zEventParticipant)
 });
 
 /**
@@ -1060,6 +1139,10 @@ export const zGetLimitPointLimitTargetUserIdGetResponse = zResponseModelGetLimit
 export const zGetLimitSessionPointLimitGetResponse = zResponseModelInt;
 
 export const zGrantPointsPointGrantPostBody = zPointOperation;
+
+export const zGrantPointsPointGrantPostQuery = z.object({
+    manage: z.boolean().optional().default(false)
+});
 
 /**
  * 정상적으로 지급이 되었음
@@ -1207,61 +1290,6 @@ export const zUpdateUserAdminUsersUserIdPatchPath = z.object({
  */
 export const zUpdateUserAdminUsersUserIdPatchResponse = zResponseModelUser;
 
-export const zCreateQuestQuestCreatePostBody = zQuestOperation;
-
-/**
- * 퀘스트 생성 성공
- */
-export const zCreateQuestQuestCreatePostResponse = zResponseModelQuests;
-
-export const zListQuestsQuestGetQuery = z.object({
-    limit: z.int().gte(1).lte(100).optional().default(20),
-    offset: z.int().gte(0).optional().default(0)
-});
-
-/**
- * 퀘스트 목록 조회 성공
- */
-export const zListQuestsQuestGetResponse = zResponseModelListQuests;
-
-export const zDeleteQuestQuestQuestIdDeletePath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 삭제 성공
- */
-export const zDeleteQuestQuestQuestIdDeleteResponse = z.void();
-
-export const zGetQuestQuestQuestIdGetPath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 조회 성공
- */
-export const zGetQuestQuestQuestIdGetResponse = zResponseModelQuests;
-
-export const zUpdateQuestQuestQuestIdPutBody = zQuestUpdate;
-
-export const zUpdateQuestQuestQuestIdPutPath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 수정 성공
- */
-export const zUpdateQuestQuestQuestIdPutResponse = zResponseModelQuests;
-
-export const zCompleteQuestQuestQuestIdCompletePostPath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 완료 처리 성공
- */
-export const zCompleteQuestQuestQuestIdCompletePostResponse = zResponseModelInt;
-
 export const zGetPostsPostsGetQuery = z.object({
     page: z.int().gte(1).optional().default(1),
     size: z.int().gte(1).lte(100).optional().default(20),
@@ -1378,7 +1406,7 @@ export const zGiveStickerToClassBody = zStickerClassOperation;
  */
 export const zGiveStickerToClassResponse = zResponseModelStickerBalance;
 
-export const zGrantStickerToClassBody = zStickerClassOperation;
+export const zGrantStickerToClassBody = zStickerClassGrantOperation;
 
 /**
  * 학급 지급 성공
@@ -1608,3 +1636,72 @@ export const zSendNotificationBody = zNotificationSend;
  * 알림 전송 시작
  */
 export const zSendNotificationResponse = zResponseModelNotificationSendResult;
+
+export const zGetMealsMealGetQuery = z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish()
+});
+
+/**
+ * 급식 조회 성공
+ */
+export const zGetMealsMealGetResponse = zResponseModelListMealInfo;
+
+/**
+ * 이벤트 목록 조회 성공
+ */
+export const zListEventsResponse = zResponseModelListEventResponse;
+
+export const zCreateEventBody = zEventCreate;
+
+/**
+ * 이벤트 생성 성공
+ */
+export const zCreateEventResponse = zResponseModelEventResponse;
+
+export const zDeleteEventPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 이벤트 삭제 성공
+ */
+export const zDeleteEventResponse = z.void();
+
+export const zResetEventPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 방명록 초기화 성공 (지운 참여 기록 수)
+ */
+export const zResetEventResponse = zResponseModelInt;
+
+export const zListEventParticipantsPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 참여자 목록 조회 성공
+ */
+export const zListEventParticipantsResponse = zResponseModelListEventParticipant;
+
+export const zRecordEventParticipationBody = zEventParticipationCreate;
+
+export const zRecordEventParticipationPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 참여 기록 성공
+ */
+export const zRecordEventParticipationResponse = zResponseModelEventParticipationStatus;
+
+export const zGetEventParticipationPath = z.object({
+    event_id: z.int(),
+    user_id: z.int()
+});
+
+/**
+ * 참여 여부 조회 성공
+ */
+export const zGetEventParticipationResponse = zResponseModelEventParticipationStatus;

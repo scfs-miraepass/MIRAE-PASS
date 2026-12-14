@@ -10,6 +10,7 @@ from alembic import context
 from app.core.config import settings
 from sqlmodel import SQLModel
 import app.schemas  # noqa: F401
+from app.schemas.core import KSTDateTime
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -34,6 +35,18 @@ target_metadata = SQLModel.metadata
 config.set_main_option("sqlalchemy.url", str(settings.database.url))
 
 
+def render_item(type_, obj, autogen_context):
+    """
+    autogenerate가 커스텀 컬럼 타입을 렌더링하는 방식을 정한다.
+
+    KSTDateTime은 파이썬에서만 값을 바꾸는 타입이고 DB 컬럼은 DATETIME과 같으므로, 마이그레이션 파일에는
+    `sa.DateTime`으로 적는다. (그대로 두면 `app.schemas.core.KSTDateTime`이 적혀 마이그레이션이 앱 코드를 import하게 된다)
+    """
+    if type_ == "type" and isinstance(obj, KSTDateTime):
+        return f"sa.DateTime(timezone={obj.impl.timezone})"
+    return False
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
@@ -52,6 +65,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        render_item=render_item,
     )
 
     with context.begin_transaction():
@@ -59,7 +73,7 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(connection=connection, target_metadata=target_metadata, render_item=render_item)
 
     with context.begin_transaction():
         context.run_migrations()

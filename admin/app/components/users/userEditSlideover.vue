@@ -39,9 +39,7 @@ const permissionList = [
     { label: '유저 검색', value: UserPermission.SEARCH_USER, description: '다른 유저의 정보를 검색하고 조회할 수 있는 권한' },
     { label: '포인트 차감(결제)', value: UserPermission._DEDUCT_POINT, description: '유저의 보유 포인트를 차감할 수 있는 권한' },
     { label: '포인트 지급', value: UserPermission._GRANT_POINT, description: '유저에게 포인트를 지급할 수 있는 권한' },
-    { label: '포인트 무제한', value: UserPermission.NO_LIMIT_POINT, description: '포인트 지급/차감 시 시스템 한도 제한을 받지 않는 권한' },
-    { label: '퀘스트 생성', value: UserPermission.CREATE_QUEST, description: '새로운 퀘스트를 생성할 수 있는 권한' },
-    { label: '퀘스트 관리', value: UserPermission.MANAGE_QUEST, description: '퀘스트 정보를 수정, 삭제 등 전반적으로 관리할 수 있는 권한' },
+    { label: '포인트 관리', value: UserPermission._MANAGE_POINT, description: '포인트를 관리할 수 있는 권한. 포인트 지급과 차감은 각각 권한을 따로 지급해야 합니다.' },
     { label: '스탬프 지급', value: UserPermission._GIVE_STAMP, description: '유저에게 스탬프를 부여할 수 있는 권한' },
     { label: '랭킹 보기', value: UserPermission.VIEW_RANK, description: '전체 유저의 포인트 랭킹 순위를 열람할 수 있는 권한' },
     { label: '포인트 보기', value: UserPermission.VIEW_POINT, description: '자신의 현재 보유 포인트를 열람할 수 있는 권한' },
@@ -49,11 +47,9 @@ const permissionList = [
     { label: '게시글 관리', value: UserPermission.MANAGE_POST, description: '게시판의 모든 게시물과 댓글을 수정, 삭제 등 관리할 수 있는 권한' },
     { label: '게시글 작성', value: UserPermission.CREATE_POST, description: '게시판에 새로운 게시물을 작성할 수 있는 권한' },
     { label: '다른 유저 포인트 보기', value: UserPermission._VIEW_USER_POINT, description: '다른 유저가 보유한 포인트를 열람할 수 있는 권한' },
-    { label: '퀘스트 참여', value: UserPermission.JOIN_QUEST, description: '진행 중인 퀘스트에 참여할 수 있는 권한' },
     { label: '유저 관리', value: UserPermission._MANAGE_USER, description: '다른 유저의 정보 및 권한 등을 전반적으로 관리할 수 있는 권한' },
     { label: '게시글 보기', value: UserPermission.VIEW_POST, description: '게시판의 게시물을 읽을 수 있는 권한' },
     { label: '스탬프 보기', value: UserPermission.VIEW_STAMP, description: '보유한 스탬프 목록을 열람할 수 있는 권한' },
-    { label: '퀘스트 보기', value: UserPermission.VIEW_QUEST, description: '진행 중인 퀘스트 목록을 열람할 수 있는 권한' },
     { label: '노래방 참여', value: UserPermission.JOIN_KARAOKE, description: '노래방 예약에 참여(입찰)할 수 있는 권한' },
     { label: '노래방 관리', value: UserPermission.MANAGE_KARAOKE, description: '노래방 예약을 생성, 삭제, 최종 낙찰 처리 등 전반적으로 관리할 수 있는 권한' },
     { label: '노래방 보기', value: UserPermission.VIEW_KARAOKE, description: '노래방 예약 목록을 열람할 수 있는 권한' },
@@ -62,6 +58,8 @@ const permissionList = [
     { label: '스티커 관리', value: UserPermission._MANAGE_STICKER, description: '스티커 지급·회수, 기록 조회·취소, 수동 초기화 등 전반적으로 관리할 수 있는 권한' },
     { label: '학급에 스티커 전달', value: UserPermission.GIVE_CLASS_STICKER, description: '받은 스티커를 원하는 학급에 전달할 수 있는 권한 (교사용)' },
     { label: '알림 보내기', value: UserPermission._SEND_NOTIFICATION, description: '대상을 골라 앱 알림을 보낼 수 있는 권한 (대상 검색에 유저 검색 권한 필요)' },
+    { label: '급식 보기', value: UserPermission.VIEW_MEAL, description: '학교 급식(아침·점심·저녁) 식단을 열람할 수 있는 권한' },
+    { label: '이벤트 방명록 관리', value: UserPermission._MANAGE_EVENT, description: '이벤트 방명록을 만들고 지우며, 학생의 참여 여부를 확인하고 기록할 수 있는 권한' },
 ]
 
 const presetPermissions = [

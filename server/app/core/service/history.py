@@ -55,10 +55,7 @@ class History(ServiceCore[PointHistory], _Type):
             # User Point 관련 데이터 Revert 처리
             if revert or (total_revert and self.changed_amount > 0):
                 # User Session 로드
-                if self.user:
-                    user = await session.merge(self.user)
-                else:
-                    user = await session.get(Users, self.user_id)
+                user = await session.get(Users, self.user_id)
 
                 if user is None:
                     raise NotFound("PointHistory.User Not Found")

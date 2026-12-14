@@ -13,6 +13,7 @@ from sqlalchemy.pool import NullPool
 
 from .config import settings
 from .loggers import LoggerCore
+from .timezone import DB_TIME_ZONE
 
 
 class DatabaseCore:
@@ -54,16 +55,20 @@ class DatabaseCore:
     async def initialize(cls) -> None:
         if cls.async_engine is None:
             LoggerCore.database.info("데이터베이스 초기화 중...")
+            # DB 서버의 시간대 설정과 관계없이 NOW() 등 DB가 만드는 시각도 KST가 되도록 접속 세션마다 시간대를 지정합니다.
+            connect_args = {"init_command": f"SET time_zone = '{DB_TIME_ZONE}'"}
             if settings.debug:
                 _engine = create_async_engine(
                     str(settings.database.url),
                     echo=False,
                     poolclass=NullPool,
+                    connect_args=connect_args,
                 )
             else:
                 _engine = create_async_engine(
                     str(settings.database.url),
                     echo=False,
+                    connect_args=connect_args,
                     pool_size=settings.database.pool_size,
                     max_overflow=settings.database.max_overflow,
                     pool_timeout=settings.database.pool_timeout,

@@ -1,9 +1,10 @@
+from .event import Event
 from .history import History
+from .meal import Meal
 from .post import Post
-from .quest import Quest
 from .sticker import Sticker
 from .user import User
 from .karaoke import Karaoke
 from .notification import Notification
 
-__all__ = ["History", "Post", "Quest", "Sticker", "User", "Karaoke", "Notification"]
+__all__ = ["Event", "History", "Meal", "Notification", "Post", "Sticker", "User", "Karaoke"]

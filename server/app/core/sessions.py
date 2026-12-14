@@ -21,9 +21,13 @@ async def create_session(user_id: int) -> str:
         str: 생성된 세션 ID
     """
     session_id = str(uuid4())
+    session_key = Keys.Auth.SESSION(session_id=session_id)
+    index_key = Keys.Auth.USER_SESSIONS(user_id=user_id)
     async with RedisCore().pipeline() as pipe:
-        pipe.set(Keys.Auth.SESSION(session_id=session_id), user_id)
-        pipe.sadd(Keys.Auth.USER_SESSIONS(user_id=user_id), session_id)
+        # TTL 없이 저장하면 `get_current_user`의 연장 조건(TTL >= 0)에 걸리지 않아 쿠키가 갱신되지 않습니다.
+        pipe.set(session_key, user_id, ex=session_key.ttl)
+        pipe.sadd(index_key, session_id)
+        pipe.expire(index_key, index_key.ttl)
         await pipe.execute()
     return session_id
 

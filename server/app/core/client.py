@@ -1,8 +1,10 @@
-from app.schemas import Posts, Quests
+from datetime import date
+
+from app.schemas import MealInfo, Posts
 
 from .core import BaseCore
 from .redis_keys import Keys
-from .service import History, Karaoke, Post, Quest, Sticker, User
+from .service import Event, History, Karaoke, Meal, Post, Sticker, User
 
 
 class ServiceClient(BaseCore):
@@ -36,6 +38,35 @@ class ServiceClient(BaseCore):
         """
         return await User.get_by_id(user_id=_id, cache=cache, save_cache=save_cache, lock=lock)
 
+    @staticmethod
+    async def get_event(_id: int, /) -> Event | None:
+        """
+        ID를 이용해 이벤트를 가져옵니다. 이벤트는 캐시하지 않으므로 항상 DB에서 읽습니다.
+
+        Args:
+            _id: 이벤트 ID
+
+        Returns:
+            Event | None
+        """
+        return await Event.get_by_id(_id)
+
+    @staticmethod
+    async def get_meals(day: date | None = None, /) -> list[MealInfo]:
+        """
+        해당 날짜의 급식(조식 · 중식 · 석식)을 가져옵니다. 날짜별로 캐시됩니다.
+
+        Args:
+            day: 조회할 날짜. 생략하면 학교 기준(KST) 오늘
+
+        Returns:
+            list[MealInfo]: 조식 → 중식 → 석식 순서. 급식이 없는 날은 빈 목록
+
+        Raises:
+            ExternalServiceError: NEIS API 호출 또는 응답 처리에 실패했을 경우 발생합니다.
+        """
+        return await Meal().get_by_date(day or Meal.today())
+
     async def get_post(
         self,
         /,
@@ -62,37 +93,6 @@ class ServiceClient(BaseCore):
             wrapper_cls=Post,
             model_cls=Posts,
             key=Keys.Post.ITEM(post_id=_id),
-            cache=cache,
-            save_cache=save_cache,
-            lock=lock,
-        )
-
-    async def get_quest(
-        self,
-        /,
-        _id: int,
-        *,
-        cache: bool = False,
-        save_cache: bool = True,
-        lock: bool = False,
-    ) -> Quest | None:
-        """
-        ID를 이용해 퀘스트를 가져옵니다.
-
-        Args:
-            _id: 퀘스트 ID
-            cache: 캐시 사용 여부 (lock이 True 일경우 무시됨)
-            save_cache: 가져온 후 캐시를 저장 여부
-            lock: 조회후 Row-level Lock를 설정 여부
-
-        Returns:
-            Quest | None
-        """
-        return await self._get_item(
-            _id=_id,
-            wrapper_cls=Quest,
-            model_cls=Quests,
-            key=Keys.Quest.ITEM(quest_id=_id),
             cache=cache,
             save_cache=save_cache,
             lock=lock,

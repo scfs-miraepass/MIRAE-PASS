@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from math import ceil
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
@@ -19,8 +18,8 @@ client = ServiceClient()
 TEACHER_POINT_LIMIT = 1000
 STUDENT_POINT_LIMIT = 1000
 MAX_PAGE_LIMIT = 100
-WEEKLY_RANKING_TIMEZONE = ZoneInfo("Asia/Seoul")
-POINT_LIMIT_TIMEZONE = ZoneInfo("Asia/Seoul")
+WEEKLY_RANKING_TIMEZONE = SchemaCore.timezone
+POINT_LIMIT_TIMEZONE = SchemaCore.timezone
 
 
 class RankingPeriod(StrEnum):
@@ -113,12 +112,6 @@ async def _release_limits(reservations: list[LimitReservation]):
 async def get_limit(auth_data: LoginDep, target_user_id: int):
     user, _ = auth_data
     student_limit = await _remaining_limit(_student_limit_key(target_user_id)[0], STUDENT_POINT_LIMIT)
-    if user.has_permission(UserPermission.NO_LIMIT_POINT):
-        return ResponseModel[GetLimitResponse](
-            success=True,
-            data=GetLimitResponse(limit=TEACHER_POINT_LIMIT, target_limit=student_limit),
-        )
-
     limit = await _remaining_limit(_grant_limit_key(user.id)[0], TEACHER_POINT_LIMIT)
 
     return ResponseModel[GetLimitResponse](success=True, data=GetLimitResponse(limit=limit, target_limit=student_limit))
@@ -142,10 +135,7 @@ async def get_limit_session(
     auth_data: LoginDep,
 ):
     user, _ = auth_data
-    if user.has_permission(UserPermission.NO_LIMIT_POINT):
-        return ResponseModel[int](success=True, data=TEACHER_POINT_LIMIT)
     limit = await _remaining_limit(_grant_limit_key(user.id)[0], TEACHER_POINT_LIMIT)
-
     return ResponseModel[int](success=True, data=limit)
 
 
@@ -162,31 +152,37 @@ async def get_limit_session(
     ),
     status_code=status.HTTP_204_NO_CONTENT,
     summary="포인트 지급",
-    description="특정 유저에게 포인트를 지급합니다. (교사 또는 관리자 전용)",
+    description="특정 유저에게 포인트를 지급합니다.",
 )
-async def grant_points(
-    operation: PointOperation,
-    auth_data: LoginDep,
-):
+async def grant_points(operation: PointOperation, auth_data: LoginDep, manage: bool = False):
     user, _ = auth_data
 
     if not user.has_permission(UserPermission.GRANT_POINT):
         client.logs.service_point.warning(
-            f"Unauthorized grant attempt. UserID: {user.id}, Role: {user.type}, Admin: {user.is_admin}"
+            f"Unauthorized grant attempt. UserID: {user.id}, Role: {user.type}, Permissions: {user.permissions}"
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Permission denied.",
         )
 
-    no_limit = user.has_permission(UserPermission.NO_LIMIT_POINT)
+    if manage and not user.has_permission(UserPermission.MANAGE_POINT):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Permission denied.",
+        )
+
+    # 서비스 사용자가 지급하는 경우, 학생 하루 지급 한도 제한에 영향받지 않습니다. (이슈 #34)
+    if user.type == UserType.service:
+        manage = True
+
     grant_key, grant_expire = _grant_limit_key(user.id)
     student_key, student_expire = _student_limit_key(operation.target_user_id)
 
     # 한도는 지급 전에 원자적으로 먼저 사용 처리하고, 이후 처리에 실패하면 되돌립니다.
     # (조회 후 저장하는 방식은 동시 요청시 한도를 초과해 지급될 수 있음)
     reservations: list[LimitReservation] = []
-    if not no_limit:
+    if not manage:
         if not await _reserve_limit(grant_key, grant_expire, TEACHER_POINT_LIMIT, operation.amount):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -194,8 +190,6 @@ async def grant_points(
             )
         reservations.append((grant_key, grant_expire, operation.amount))
 
-    # 서비스 사용자가 지급하는 경우, 학생 하루 지급 한도 제한에 영향받지 않습니다. (이슈 #34)
-    if user.type != UserType.service:
         if not await _reserve_limit(student_key, student_expire, STUDENT_POINT_LIMIT, operation.amount):
             await _release_limits(reservations)
             raise HTTPException(
@@ -221,16 +215,9 @@ async def grant_points(
             )
 
             # 교사가 포인트를 지급하는 경우, 교사에게도 지급
-            # 한도가 있는 교사는 위에서 이미 주간 한도를 사용했으므로 그대로 지급하고,
-            # 한도가 없는 교사는 지급은 무제한이지만 본인 보상은 주간 한도 내에서만 받습니다.
-            if user.type == UserType.teacher:
+            # 한도가 있는 교사는 위에서 이미 주간 한도를 사용했으므로 그대로 지급
+            if user.type == UserType.teacher and not manage:
                 back_amount = operation.amount
-                if no_limit:
-                    back_amount = await _reserve_limit(
-                        grant_key, grant_expire, TEACHER_POINT_LIMIT, operation.amount, partial=True
-                    )
-                    reservations.append((grant_key, grant_expire, back_amount))
-
                 if back_amount > 0:
                     await user.point_grant(
                         amount=back_amount,
@@ -257,7 +244,7 @@ async def grant_points(
     ),
     status_code=status.HTTP_200_OK,
     summary="포인트 차감",
-    description="특정 유저의 포인트를 차감합니다. (서비스 유저 또는 관리자 전용)",
+    description="특정 유저의 포인트를 차감합니다.",
 )
 async def deduct_points(
     operation: PointOperation,
@@ -342,7 +329,7 @@ async def get_history_list(
         cached_history = await client.redis.get(history_cache_key)
 
         if cached_history is not None:
-            historys = [PointHistory(**item) for item in cached_history]
+            historys = [PointHistory.model_validate(item) for item in cached_history]
             response.headers["X-CACHED"] = "true"
         else:
             response.headers["X-CACHED"] = "false"
@@ -422,7 +409,7 @@ async def _get_ranking(
 
     conditions: Any = [Users.type == user_type]
     if user_type == UserType.teacher:
-        conditions.append(col(Users.permissions).op("&")(UserPermission.NO_LIMIT_POINT.value) == 0)
+        conditions.append(col(Users.permissions).op("&")(UserPermission._MANAGE_POINT.value) == 0)
 
     async with client.session as session:
         cached_count = await client.redis.get(count_cache_key)

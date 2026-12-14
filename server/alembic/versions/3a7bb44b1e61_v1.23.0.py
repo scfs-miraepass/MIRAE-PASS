@@ -1,7 +1,7 @@
-"""v1.18.0 (앱 알림 구독 테이블 추가, 알림 보내기 권한 부여)
+"""v1.23.0 (앱 알림 구독 테이블 추가, 알림 보내기 권한 부여)
 
 Revision ID: 3a7bb44b1e61
-Revises: a7d5de15630f
+Revises: 6ce17d6e146f
 Create Date: 2026-11-27 02:10:00.000000
 
 """
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = "3a7bb44b1e61"
-down_revision: str | Sequence[str] | None = "a7d5de15630f"
+down_revision: str | Sequence[str] | None = "6ce17d6e146f"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
