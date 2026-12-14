@@ -44,7 +44,8 @@ import { Callout } from 'nextra/components'
     "event_id": 3,
     "user_id": 1101,
     "participated": true,
-    "participated_at": "2026-12-04T10:12:00+09:00"
+    "participated_at": "2026-12-04T10:12:00+09:00",
+    "memo": "부스 2번 체험"
 }
 ```
 
@@ -52,6 +53,7 @@ import { Callout } from 'nextra/components'
 | --- | --- |
 | `participated` | 방명록에 기록되어 있으면 `true`입니다. |
 | `participated_at` | 참여를 기록한 시각입니다. 기록이 없으면 `null`입니다. |
+| `memo` | 담당자가 기록할 때 남긴 메모입니다. 없으면 `null`입니다. |
 
 ## 이벤트 목록
 
@@ -134,7 +136,8 @@ await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
         {
             "user": { "id": 1101, "type": "student", "name": "홍길동", "grade": 1, "number": 1 },
             "user_id": 1101,
-            "participated_at": "2026-12-04T10:12:00+09:00"
+            "participated_at": "2026-12-04T10:12:00+09:00",
+            "memo": "부스 2번 체험"
         }
     ]
 }
@@ -145,6 +148,7 @@ await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
 | `user` | 참여한 학생의 요약 정보입니다. 유저가 삭제되었으면 `null`입니다. |
 | `user_id` | 참여한 학생의 ID입니다. |
 | `participated_at` | 참여를 기록한 시각입니다. |
+| `memo` | 담당자가 기록할 때 남긴 메모입니다. 없으면 `null`입니다. |
 
 | 오류 | 이유 |
 | --- | --- |
@@ -184,6 +188,7 @@ if (req.data?.data.participated) console.log("이미 참여한 학생입니다."
 | 위치 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- | --- |
 | 본문 | `user_id` | 숫자 | ○ | 참여를 기록할 학생의 ID |
+| 본문 | `memo` | 문자 | | 기록에 남길 메모 (최대 100자). 기록할 때만 넣을 수 있고 나중에 고치는 API는 없습니다. |
 
 **응답** `201` — 기록 뒤의 [참여 여부](#참여-여부)
 
@@ -195,7 +200,7 @@ if (req.data?.data.participated) console.log("이미 참여한 학생입니다."
 | `409` | 이미 방명록에 기록된 학생입니다. |
 
 ```ts
-const req = await $API.recordEventParticipation({ path: { event_id: 3 }, body: { user_id: 1101 } })
+const req = await $API.recordEventParticipation({ path: { event_id: 3 }, body: { user_id: 1101, memo: "부스 2번 체험" } })
 if (req.error && req.response?.status === 409) {
     console.log("이미 참여한 학생입니다.")
 }

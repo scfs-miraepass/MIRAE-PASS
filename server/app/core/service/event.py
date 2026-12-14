@@ -40,6 +40,7 @@ class Event(ServiceCore[Events], _Type):
             user_id=user.id,
             participated=row is not None,
             participated_at=row.created_at if row is not None else None,
+            memo=row.memo if row is not None else None,
         )
 
     @classmethod
@@ -138,6 +139,7 @@ class Event(ServiceCore[Events], _Type):
                 user=UserSummary.model_validate(user) if user is not None else None,
                 user_id=row.user_id,
                 participated_at=row.created_at,
+                memo=row.memo,
             )
             for row, user in rows
         ]
@@ -159,13 +161,14 @@ class Event(ServiceCore[Events], _Type):
             raise ValueError("학생만 방명록에 기록할 수 있습니다.")
         return self._to_status(user, await self.get_participation(user))
 
-    async def record_participation(self, user: User, actor: User) -> EventParticipationStatus:
+    async def record_participation(self, user: User, actor: User, memo: str | None = None) -> EventParticipationStatus:
         """
         학생의 참여를 방명록에 기록합니다. 한 학생은 이벤트마다 한 번만 기록할 수 있습니다.
 
         Args:
             user: 참여한 학생
             actor: 기록하는 담당자
+            memo: 기록에 남길 메모 (선택)
 
         Raises:
             ServiceError.Conflict: 이미 방명록에 기록된 학생일 경우 발생합니다.
@@ -177,7 +180,7 @@ class Event(ServiceCore[Events], _Type):
             if await self.get_participation(user) is not None:
                 raise Conflict("이미 방명록에 기록된 학생입니다.")
 
-            row = EventParticipations(event_id=self.id, user_id=user.id, actor_id=actor.id)
+            row = EventParticipations(event_id=self.id, user_id=user.id, actor_id=actor.id, memo=memo)
             session.add(row)
             try:
                 await session.flush()

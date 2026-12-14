@@ -615,13 +615,16 @@ class User(ServiceCore[Users], _Type):
         self.logs.service_event.info(f"이벤트 생성 - ID {obj.id}({name}) By. {self.name}({self.id})")
         return Event(payload=obj)
 
-    async def record_event_participation(self, event: Event, student: User) -> EventParticipationStatus:
+    async def record_event_participation(
+        self, event: Event, student: User, memo: str | None = None
+    ) -> EventParticipationStatus:
         """
         학생의 이벤트 참여를 방명록에 기록합니다. 한 학생은 이벤트마다 한 번만 기록할 수 있습니다.
 
         Args:
             event: 이벤트
             student: 참여한 학생
+            memo: 기록에 남길 메모 (선택)
 
         Raises:
             ValueError: 대상 유저가 학생이 아닌 경우 발생합니다.
@@ -632,7 +635,7 @@ class User(ServiceCore[Users], _Type):
         """
         if student.type != UserType.student:
             raise ValueError("학생만 방명록에 기록할 수 있습니다.")
-        return await event.record_participation(student, actor=self)
+        return await event.record_participation(student, actor=self, memo=memo)
 
     def has_permission(self, perm: UserPermission | int) -> bool:
         """
