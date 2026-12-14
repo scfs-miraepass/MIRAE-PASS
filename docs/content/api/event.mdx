@@ -86,6 +86,7 @@ if (req.data) {
 | --- | --- |
 | `403` | `MANAGE_EVENT` 권한이 없습니다. |
 | `409` | 같은 이름의 이벤트가 이미 있습니다. |
+| `422` | `name`이 앞뒤 공백을 뺀 뒤 비어 있거나 50자를 넘습니다. |
 
 ```ts
 await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
@@ -198,6 +199,7 @@ if (req.data?.data.participated) console.log("이미 참여한 학생입니다."
 | `403` | `MANAGE_EVENT` 권한이 없습니다. |
 | `404` | 이벤트 또는 유저가 없습니다. |
 | `409` | 이미 방명록에 기록된 학생입니다. |
+| `422` | `memo`가 앞뒤 공백을 뺀 뒤에도 100자를 넘습니다. |
 
 ```ts
 const req = await $API.recordEventParticipation({ path: { event_id: 3 }, body: { user_id: 1101, memo: "부스 2번 체험" } })
