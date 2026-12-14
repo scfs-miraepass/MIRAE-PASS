@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import ConfigDict, StringConstraints
+from pydantic import AfterValidator, ConfigDict, StringConstraints
 from sqlalchemy import Column, String, func
 from sqlmodel import Field, SQLModel
 
@@ -11,8 +11,24 @@ from .users import UserSummary
 EVENT_NAME_MAX_LENGTH = 50
 """이벤트 이름의 최대 길이"""
 
+EVENT_MEMO_MAX_LENGTH = 100
+"""참여 기록 메모의 최대 길이"""
+
 EventNameText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=EVENT_NAME_MAX_LENGTH)]
 """이벤트 이름 입력 타입. 앞뒤 공백을 지운 뒤 길이를 검사한다."""
+
+
+def _empty_to_none(value: str | None) -> str | None:
+    """공백만 있는 메모는 저장하지 않도록 None으로 바꾼다. (앞뒤 공백은 StringConstraints가 먼저 지운다)"""
+    return value or None
+
+
+EventMemoText = Annotated[
+    str | None,
+    StringConstraints(strip_whitespace=True, max_length=EVENT_MEMO_MAX_LENGTH),
+    AfterValidator(_empty_to_none),
+]
+"""참여 기록 메모 입력 타입. 앞뒤 공백을 지우고, 비어 있으면 None으로 저장한다."""
 
 
 class EventBase(SQLModel):
@@ -74,6 +90,11 @@ class EventParticipations(SQLModel, table=True):
         ondelete="SET NULL",
         description="참여를 기록한 담당자의 고유 ID (삭제된 유저면 null)",
     )
+    memo: str | None = Field(
+        default=None,
+        sa_column=Column(String(EVENT_MEMO_MAX_LENGTH)),
+        description="담당자가 기록할 때 남긴 메모 (선택)",
+    )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(SchemaCore.timezone),
         sa_column=Column(KSTDateTime(timezone=True), server_default=func.now()),
@@ -98,6 +119,7 @@ class EventParticipant(SQLModel):
     user: UserSummary | None = Field(None, description="참여한 학생 (삭제된 유저면 null)")
     user_id: int = Field(..., description="참여한 학생의 고유 ID")
     participated_at: datetime = Field(..., description="참여 기록 시각")
+    memo: str | None = Field(None, description="담당자가 기록할 때 남긴 메모 (없으면 null)")
 
 
 class EventParticipationStatus(SQLModel):
@@ -109,3 +131,4 @@ class EventParticipationStatus(SQLModel):
     user_id: int = Field(..., description="학생의 고유 ID")
     participated: bool = Field(..., description="방명록에 기록되어 있으면 true")
     participated_at: datetime | None = Field(None, description="참여 기록 시각 (기록이 없으면 null)")
+    memo: str | None = Field(None, description="담당자가 기록할 때 남긴 메모 (없으면 null)")

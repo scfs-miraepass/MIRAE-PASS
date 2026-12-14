@@ -1,3 +1,17 @@
+# [1.22.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.1-dev.1...v1.22.0-dev.1) (2026-12-14)
+
+
+### Features
+
+* 이벤트 방명록 참여 기록에 메모 추가 ([#75](https://github.com/scfs-miraepass/MIRAE-PASS/issues/75)) ([caa7746](https://github.com/scfs-miraepass/MIRAE-PASS/commit/caa77460112b753f125fa4ff1c922f1336b0339c))
+
+## [1.21.1-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.0...v1.21.1-dev.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **server:** 로그인 세션 TTL이 적용되지 않는 문제 해결 및 기본 유지 기간 30일로 변경 ([#74](https://github.com/scfs-miraepass/MIRAE-PASS/issues/74)) ([bb4dfcb](https://github.com/scfs-miraepass/MIRAE-PASS/commit/bb4dfcb9647942dafb6bddd6c3e38810ab9c8ea5))
+
 # [1.21.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.20.0...v1.21.0) (2026-12-14)
 
 

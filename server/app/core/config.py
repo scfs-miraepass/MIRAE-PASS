@@ -23,7 +23,7 @@ class Redis(BaseModel):
 
 class Session(BaseModel):
     cookie_name: str = Field("session_id", alias="COOKIE_NAME")
-    expire_seconds: int = Field(3600 * 24 * 7, alias="EXPIRE_SECONDS")  # 기본 7일
+    expire_seconds: int = Field(3600 * 24 * 30, alias="EXPIRE_SECONDS")  # 기본 30일
 
 
 class Service(BaseModel):

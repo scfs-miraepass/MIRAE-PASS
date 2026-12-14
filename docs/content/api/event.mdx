@@ -5,7 +5,7 @@ import { Callout } from 'nextra/components'
 **이벤트 방명록**은 교내 행사(이벤트)에 학생이 **한 번만** 참여하도록 담당자가 확인하고 기록하는 기능입니다.
 이벤트 하나가 방명록 하나이며, 담당자가 학생을 검색해 참여 여부를 보고 참여를 기록합니다.
 
-- 포인트는 지급하지 않습니다. 참여 사실만 기록합니다.
+- 포인트는 지급하지 않습니다. 참여 사실만 기록하며, 기록할 때 **메모**(최대 100자)를 함께 남길 수 있습니다.
 - 이벤트는 권한이 있는 **모든 담당자에게 공유**됩니다. 누가 만들었든 함께 운영하고 초기화 · 삭제할 수 있습니다.
 - 모든 API에 `MANAGE_EVENT` 권한이 필요합니다. (기본: 교사, 관리자)
 
@@ -44,7 +44,8 @@ import { Callout } from 'nextra/components'
     "event_id": 3,
     "user_id": 1101,
     "participated": true,
-    "participated_at": "2026-12-04T10:12:00+09:00"
+    "participated_at": "2026-12-04T10:12:00+09:00",
+    "memo": "부스 2번 체험"
 }
 ```
 
@@ -52,6 +53,7 @@ import { Callout } from 'nextra/components'
 | --- | --- |
 | `participated` | 방명록에 기록되어 있으면 `true`입니다. |
 | `participated_at` | 참여를 기록한 시각입니다. 기록이 없으면 `null`입니다. |
+| `memo` | 담당자가 기록할 때 남긴 메모입니다. 없으면 `null`입니다. |
 
 ## 이벤트 목록
 
@@ -84,6 +86,7 @@ if (req.data) {
 | --- | --- |
 | `403` | `MANAGE_EVENT` 권한이 없습니다. |
 | `409` | 같은 이름의 이벤트가 이미 있습니다. |
+| `422` | `name`이 앞뒤 공백을 뺀 뒤 비어 있거나 50자를 넘습니다. |
 
 ```ts
 await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
@@ -134,7 +137,8 @@ await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
         {
             "user": { "id": 1101, "type": "student", "name": "홍길동", "grade": 1, "number": 1 },
             "user_id": 1101,
-            "participated_at": "2026-12-04T10:12:00+09:00"
+            "participated_at": "2026-12-04T10:12:00+09:00",
+            "memo": "부스 2번 체험"
         }
     ]
 }
@@ -145,6 +149,7 @@ await $API.createEvent({ body: { name: "2026 과학의 날 부스" } })
 | `user` | 참여한 학생의 요약 정보입니다. 유저가 삭제되었으면 `null`입니다. |
 | `user_id` | 참여한 학생의 ID입니다. |
 | `participated_at` | 참여를 기록한 시각입니다. |
+| `memo` | 담당자가 기록할 때 남긴 메모입니다. 없으면 `null`입니다. |
 
 | 오류 | 이유 |
 | --- | --- |
@@ -184,6 +189,7 @@ if (req.data?.data.participated) console.log("이미 참여한 학생입니다."
 | 위치 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- | --- |
 | 본문 | `user_id` | 숫자 | ○ | 참여를 기록할 학생의 ID |
+| 본문 | `memo` | 문자 | | 기록에 남길 메모 (앞뒤 공백 제외 최대 100자). 공백만 보내면 저장하지 않고 `null`이 됩니다. 기록할 때만 넣을 수 있고 나중에 고치는 API는 없습니다. |
 
 **응답** `201` — 기록 뒤의 [참여 여부](#참여-여부)
 
@@ -193,9 +199,10 @@ if (req.data?.data.participated) console.log("이미 참여한 학생입니다."
 | `403` | `MANAGE_EVENT` 권한이 없습니다. |
 | `404` | 이벤트 또는 유저가 없습니다. |
 | `409` | 이미 방명록에 기록된 학생입니다. |
+| `422` | `memo`가 앞뒤 공백을 뺀 뒤에도 100자를 넘습니다. |
 
 ```ts
-const req = await $API.recordEventParticipation({ path: { event_id: 3 }, body: { user_id: 1101 } })
+const req = await $API.recordEventParticipation({ path: { event_id: 3 }, body: { user_id: 1101, memo: "부스 2번 체험" } })
 if (req.error && req.response?.status === 409) {
     console.log("이미 참여한 학생입니다.")
 }
