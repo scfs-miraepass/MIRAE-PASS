@@ -14,6 +14,7 @@ export default {
     stamp: "스탬프",
     sticker: "스티커",
     karaoke: "노래방 경매",
+    notification: "앱 알림",
     meal: "급식",
     event: "이벤트 방명록",
     admin: "관리자",

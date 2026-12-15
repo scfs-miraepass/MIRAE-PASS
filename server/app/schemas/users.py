@@ -129,7 +129,10 @@ class UserPermission(IntFlag):
     VIEW_MEAL = 2**25
     """학교 급식(조식 · 중식 · 석식) 식단을 확인할 수 있는 권한 (기본: 학생, 교사)"""
 
-    # 2**26은 열려 있는 알림 기능 PR(#47, _SEND_NOTIFICATION)에서 사용합니다.
+    _SEND_NOTIFICATION = 2**26
+    SEND_NOTIFICATION = _SEND_NOTIFICATION | SEARCH_USER
+    """관리자가 대상을 골라 앱 알림(웹 푸시)을 보낼 수 있는 권한 (대상 유저 검색 포함)"""
+
     _MANAGE_EVENT = 2**27
     MANAGE_EVENT = _MANAGE_EVENT | SEARCH_USER
     """
@@ -164,6 +167,7 @@ class UserPermission(IntFlag):
         | VIEW_KARAOKE
         | MANAGE_STICKER
         | VIEW_STICKER
+        | SEND_NOTIFICATION
         | MANAGE_EVENT
     )
     # 클래스 본문의 locals()에는 `__firstlineno__`(클래스 정의 줄 번호, int) 같은 dunder 값도 들어 있어,

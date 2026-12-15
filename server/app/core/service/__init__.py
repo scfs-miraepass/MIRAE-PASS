@@ -5,5 +5,6 @@ from .post import Post
 from .sticker import Sticker
 from .user import User
 from .karaoke import Karaoke
+from .notification import Notification
 
-__all__ = ["Event", "History", "Meal", "Post", "Sticker", "User", "Karaoke"]
+__all__ = ["Event", "History", "Meal", "Notification", "Post", "Sticker", "User", "Karaoke"]

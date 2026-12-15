@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from .endpoints import admin, auth, event, point, posts, search, stamp, sticker, karaoke, meal
+from .endpoints import admin, auth, event, point, posts, search, stamp, sticker, karaoke, meal, notification
 
 router = APIRouter()
 
@@ -12,5 +12,6 @@ router.include_router(posts.router)
 router.include_router(stamp.router)
 router.include_router(sticker.router)
 router.include_router(karaoke.router)
+router.include_router(notification.router)
 router.include_router(meal.router)
 router.include_router(event.router)
