@@ -27,7 +27,7 @@ import { Callout } from 'nextra/components'
 이런 방식을 **비트 플래그(Bit Flag)** 라고 하며, 숫자 하나만 저장하면 되어 효율적입니다.
 
 <Callout type="info">
-    권한을 직접 계산할 필요는 없습니다. SDK가 제공하는 `UserPermission` 값을 더하거나(`|`) 확인(`&`)하면 됩니다.
+    권한을 직접 계산할 필요는 없습니다. SDK가 제공하는 `UserPermission` 값을 `hasPermission`(확인), `addPermission`(더하기), `removePermission`(빼기) 헬퍼에 넘기면 됩니다.
     자세한 방법은 [SDK 사용하기 - 권한 확인하기](/api/sdk#권한-확인하기)를 참고합니다.
 </Callout>
 
@@ -76,6 +76,13 @@ import { Callout } from 'nextra/components'
     새 권한이 더 필요하면 권한 저장 방식을 먼저 바꿔야 합니다.
 </Callout>
 
+<Callout type="warning">
+    권한 비트는 **2⁰부터 2⁵²까지** 쓸 수 있습니다. DB(`users.permissions`)는 BIGINT로 저장하지만, 권한 값이 JSON 숫자로 프런트엔드에 전달되므로
+    JS가 정확히 표현할 수 있는 범위(`Number.MAX_SAFE_INTEGER` = 2⁵³ − 1)를 넘을 수 없습니다. 서버는 이 범위를 넘는 비트가 정의되면 시작하지 않습니다.
+
+    JS의 `&`, `|`, `~`는 32비트 정수 연산이라 2³¹ 이상 비트를 잘못 판정합니다. 프런트엔드에서는 비트 연산자를 직접 쓰지 않고
+    `hasPermission`, `addPermission`, `removePermission`(BigInt 기반, `client`·`admin`의 `utils/permission.ts`)만 사용합니다.
+</Callout>
 <Callout type="warning">
 `MANAGE_POINT`와 `MANAGE_USER`의 포인트 처리는 다르게 동작합니다.
 - `MANAGE_POINT`는 Client에서 접근이 가능하며, 기본적인 동작은 [포인트 지급](/api/point#포인트-지급)과 동일하며 제한이 적용되지 않습니다.
