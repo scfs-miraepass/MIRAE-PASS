@@ -10,6 +10,8 @@ import { Callout } from 'nextra/components'
 | `GET` | `/point/limit/{target_user_id}` | [지급 한도 조회](#지급-한도-조회) | 로그인 |
 | `POST` | `/point/grant` | [포인트 지급](#포인트-지급) | `GRANT_POINT`, `MANAGE_POINT` |
 | `POST` | `/point/deduct` | [포인트 차감](#포인트-차감) | `DEDUCT_POINT` |
+| `GET` | `/point/once/{target_user_id}` | [1회 한정 포인트 지급 여부](#1회-한정-포인트-지급-여부) | `GRANT_ONCE_POINT` |
+| `POST` | `/point/once` | [1회 한정 포인트 지급](#1회-한정-포인트-지급) | `GRANT_ONCE_POINT` |
 | `GET` | `/point/{target_user_id}` | [다른 유저의 포인트 조회](#다른-유저의-포인트-조회) | `VIEW_USER_POINT` |
 | `GET` | `/point/history` | [내 포인트 기록](#내-포인트-기록) | `VIEW_POINT_HISTORY` |
 | `GET` | `/point/history/{target_id}` | [포인트 기록 하나 보기](#포인트-기록-하나-보기) | `VIEW_POINT_HISTORY` |
@@ -124,6 +126,79 @@ await $API.deductPointsPointDeductPost({
     body: { target_user_id: 1101, amount: 30, memo: "아이스티" },
 })
 ```
+
+## 1회 한정 포인트 지급
+
+유저마다 **평생 한 번만** 받을 수 있는 포인트입니다. 금액은 **3,000점 또는 5,000점**으로 고정되어 있습니다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 지급 횟수 | 유저(학생 · 교사)마다 1회. 이미 받은 유저에게 다시 지급하면 `409`로 실패합니다. |
+| 지급 한도 | [교사의 주간 지급 한도 · 학생의 일일 수령 한도](#지급-한도)를 **사용하지도, 확인하지도 않습니다.** |
+| 지급자 보상 | 일반 지급과 달리 지급한 교사는 포인트를 받지 않습니다. |
+| 누적 포인트 | 받은 유저의 누적 포인트(`total_point`)에 더해져 **랭킹에 반영**됩니다. |
+| 기록 종류 | `once_grant` |
+| 권한 | `GRANT_ONCE_POINT` (기본 부여되지 않으며, 관리자가 [사용자 정보 수정](/api/admin#사용자-정보-수정)으로 부여합니다) |
+
+### 1회 한정 포인트 지급 여부
+
+`GET /point/once/{target_user_id}` · SDK `getPointOnceGrant`
+
+특정 유저가 1회 한정 포인트를 이미 받았는지 확인합니다. 지급 화면에서 금액을 고르기 전에 사용합니다.
+
+| 위치 | 이름 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- | --- |
+| 경로 | `target_user_id` | 숫자 | ○ | 확인할 유저의 ID |
+
+**응답** `200`
+
+```json
+{
+    "success": true,
+    "data": { "user_id": 1101, "granted": true, "amount": 3000, "granted_at": "2026-12-27T18:10:00+09:00", "memo": "입학 축하" }
+}
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| `granted` | 이미 받았으면 `true` |
+| `amount` | 받은 포인트. 받기 전이면 `null` |
+| `granted_at` | 지급 시각. 받기 전이면 `null` |
+| `memo` | 지급할 때 남긴 메모. 없으면 `null` |
+
+| 오류 | 이유 |
+| --- | --- |
+| `403` | `GRANT_ONCE_POINT` 권한이 없습니다. |
+| `404` | 유저가 없습니다. |
+
+### 1회 한정 포인트 지급
+
+`POST /point/once` · SDK `createPointOnceGrant`
+
+| 위치 | 이름 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- | --- |
+| 본문 | `target_user_id` | 숫자 | ○ | 포인트를 받을 유저의 ID |
+| 본문 | `amount` | `3000` \| `5000` | ○ | 지급할 포인트. 다른 값은 `422`로 거부됩니다. |
+| 본문 | `memo` | 문자 | | 기록에 남길 메모 (최대 100자, 비어 있으면 저장하지 않음) |
+
+**응답** `201` — 지급 후의 [지급 여부](#1회-한정-포인트-지급-여부)와 같은 형태를 돌려줍니다.
+
+| 오류 | 이유 |
+| --- | --- |
+| `403` | `GRANT_ONCE_POINT` 권한이 없습니다. |
+| `404` | 받을 유저가 없습니다. |
+| `409` | 이미 1회 한정 포인트를 받은 유저입니다. |
+
+```ts
+const req = await $API.createPointOnceGrant({
+    body: { target_user_id: 1101, amount: 3000, memo: "입학 축하" },
+})
+if (req.response?.status === 409) {
+    alert("이미 받은 유저예요.")
+}
+```
+
+같은 유저에게 동시에 두 번 요청해도 한 번만 지급됩니다. (대상 유저 행을 잠그고, 기록 테이블의 기본 키로 중복을 막습니다)
 
 ## 다른 유저의 포인트 조회
 
@@ -250,3 +325,4 @@ await $API.getRankingPointRankingGet({
 | `stamp_bonus` | 스탬프 보너스 |
 | `karaoke_bid` | 노래방 경매 입찰에 사용 |
 | `karaoke_cancel` | 노래방 경매 입찰 취소로 돌려받음 |
+| `once_grant` | [1회 한정 포인트 지급](#1회-한정-포인트-지급)으로 받음 |

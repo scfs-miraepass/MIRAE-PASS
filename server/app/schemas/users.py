@@ -4,7 +4,7 @@ from typing import Any, cast
 from hangulpy import get_chosung_string, split_hangul_string
 from pydantic import ConfigDict, GetJsonSchemaHandler, field_serializer
 from pydantic_core import core_schema
-from sqlalchemy import Connection, event, insert
+from sqlalchemy import BigInteger, Connection, event, insert
 from sqlmodel import Field, Relationship, SQLModel, delete
 from functools import reduce
 from operator import or_
@@ -27,6 +27,12 @@ class UserPermission(IntFlag):
     유저 권한 IntFlag.
     작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.
     예) 포인트 관리 -> MANAGE_POINT
+
+    사용할 수 있는 비트는 2**0 ~ 2**52 입니다.
+    - DB 컬럼(`users.permissions`)은 BIGINT이지만, 권한 값은 JSON 숫자로 프런트엔드에 전달되므로
+      JS `Number.MAX_SAFE_INTEGER`(2**53 - 1)를 넘으면 정확하게 표현되지 않습니다.
+    - 프런트엔드는 32비트 비트 연산(`&`, `|`) 대신 BigInt 기반 헬퍼(`hasPermission` 등)로 판정합니다.
+    - 2**53 이상 비트를 정의하면 모듈 끝의 검사에서 import 시점에 실패합니다.
     """
 
     NONE = 0
@@ -129,7 +135,10 @@ class UserPermission(IntFlag):
     VIEW_MEAL = 2**25
     """학교 급식(조식 · 중식 · 석식) 식단을 확인할 수 있는 권한 (기본: 학생, 교사)"""
 
-    # 2**26은 열려 있는 알림 기능 PR(#47, _SEND_NOTIFICATION)에서 사용합니다.
+    _SEND_NOTIFICATION = 2**26
+    SEND_NOTIFICATION = _SEND_NOTIFICATION | SEARCH_USER
+    """관리자가 대상을 골라 앱 알림(웹 푸시)을 보낼 수 있는 권한 (대상 유저 검색 포함)"""
+
     _MANAGE_EVENT = 2**27
     MANAGE_EVENT = _MANAGE_EVENT | SEARCH_USER
     """
@@ -138,8 +147,38 @@ class UserPermission(IntFlag):
     - 학생의 이벤트 참여 여부 확인 · 참여 기록
     """
 
+    VIEW_AUCTION = 2**28
+    """포인트 경매 물품 목록 · 실시간 순위 · 중계 화면을 볼 수 있는 권한 (기본: 학생, 교사, 관리자)"""
+
+    _JOIN_AUCTION = 2**29
+    JOIN_AUCTION = _JOIN_AUCTION | VIEW_AUCTION
+    """포인트 경매에 입찰할 수 있는 권한 (보기 포함, 기본: 학생, 교사)"""
+
+    MANAGE_AUCTION = 2**30
+    """
+    포인트 경매 관리 권한 (기본: 관리자)
+    - 물품 등록 · 설정 변경 · 삭제
+    - 경매 시작 · 종료(낙찰) · 취소
+    """
+
+    _GRANT_ONCE_POINT = 2**31
+    GRANT_ONCE_POINT = _GRANT_ONCE_POINT | SEARCH_USER
+    """
+    유저에게 1회 한정 포인트(3,000 · 5,000)를 지급할 권한
+    - 유저마다 평생 한 번만 지급되며, 지급 한도 · 지급자 보상 없이 처리됨
+    - 기본 부여 없음 (관리자가 admin에서 수동으로 부여)
+    """
+
     STUDENT = (
-        VIEW_RANK | VIEW_POINT | VIEW_POINT_HISTORY | VIEW_POST | VIEW_KARAOKE | JOIN_KARAOKE | VIEW_STICKER | VIEW_MEAL
+        VIEW_RANK
+        | VIEW_POINT
+        | VIEW_POINT_HISTORY
+        | VIEW_POST
+        | VIEW_KARAOKE
+        | JOIN_KARAOKE
+        | VIEW_STICKER
+        | VIEW_MEAL
+        | JOIN_AUCTION
     )
     TEACHER = (
         GRANT_POINT
@@ -155,6 +194,7 @@ class UserPermission(IntFlag):
         | GIVE_CLASS_STICKER
         | VIEW_MEAL
         | MANAGE_EVENT
+        | JOIN_AUCTION
     )
     ADMIN = (
         MANAGE_USER
@@ -164,7 +204,10 @@ class UserPermission(IntFlag):
         | VIEW_KARAOKE
         | MANAGE_STICKER
         | VIEW_STICKER
+        | SEND_NOTIFICATION
         | MANAGE_EVENT
+        | MANAGE_AUCTION
+        | VIEW_AUCTION
     )
     # 클래스 본문의 locals()에는 `__firstlineno__`(클래스 정의 줄 번호, int) 같은 dunder 값도 들어 있어,
     # 그대로 합치면 줄 번호의 비트가 권한으로 섞이므로 제외합니다.
@@ -214,7 +257,8 @@ class User(SQLModel):
     point: int = Field(0, description="보유 포인트")
     total_point: int = Field(0, description="누적 포인트")
 
-    permissions: int = Field(UserPermission.NONE.value, description="사용자 권한")
+    # 2**31 이상 비트도 저장할 수 있도록 BIGINT를 사용합니다. (MySQL INT는 32비트 부호 있는 정수)
+    permissions: int = Field(UserPermission.NONE.value, sa_type=BigInteger, description="사용자 권한")
 
     history_type: PointHistoryType | None = Field(None, description="해당 유저가 포인트 지급/차감시 포인트 기록 타입")
 
@@ -312,6 +356,5 @@ def user_search_update(mapper, connection: Connection, target: Users):
         )
 
 
-a = 0
-for i in UserPermission.__members__.values():
-    a |= i
+# 권한 값은 JSON 숫자로 프런트엔드에 전달되므로 JS가 정확히 표현할 수 있는 범위(2**53 미만)를 넘는 비트는 정의할 수 없습니다.
+assert UserPermission.ALL < 2**53, "UserPermission 비트는 2**52까지만 사용할 수 있습니다. (JS Number.MAX_SAFE_INTEGER)"

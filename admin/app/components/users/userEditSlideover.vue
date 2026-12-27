@@ -57,14 +57,17 @@ const permissionList = [
     { label: '스티커 보기', value: UserPermission.VIEW_STICKER, description: '자신의 스티커 보유 수와 스티커 랭킹(개인·학급)을 열람할 수 있는 권한' },
     { label: '스티커 관리', value: UserPermission._MANAGE_STICKER, description: '스티커 지급·회수, 기록 조회·취소, 수동 초기화 등 전반적으로 관리할 수 있는 권한' },
     { label: '학급에 스티커 전달', value: UserPermission.GIVE_CLASS_STICKER, description: '받은 스티커를 원하는 학급에 전달할 수 있는 권한 (교사용)' },
+    { label: '알림 보내기', value: UserPermission._SEND_NOTIFICATION, description: '대상을 골라 앱 알림을 보낼 수 있는 권한 (대상 검색에 유저 검색 권한 필요)' },
     { label: '급식 보기', value: UserPermission.VIEW_MEAL, description: '학교 급식(아침·점심·저녁) 식단을 열람할 수 있는 권한' },
     { label: '이벤트 방명록 관리', value: UserPermission._MANAGE_EVENT, description: '이벤트 방명록을 만들고 지우며, 학생의 참여 여부를 확인하고 기록할 수 있는 권한' },
+    { label: '포인트 1회 지급', value: UserPermission._GRANT_ONCE_POINT, description: '유저마다 평생 한 번만 받을 수 있는 1회 한정 포인트(3,000 · 5,000)를 지급할 수 있는 권한. 지급 한도와 무관하며 기본 부여되지 않습니다. (대상 검색에 유저 검색 권한 필요)' },
 ]
 
 const presetPermissions = [
     { label: '학생 (기본)', value: UserPermission.STUDENT },
     { label: '교사 (기본)', value: UserPermission.TEACHER },
-    { label: '관리자 (기본)', value: UserPermission.ADMIN | UserPermission.TEACHER },
+    // 두 묶음에 2**31 이상 비트가 들어가도 잘리지 않도록 32비트 `|` 대신 BigInt 헬퍼로 합칩니다.
+    { label: '관리자 (기본)', value: addPermission(UserPermission.ADMIN, UserPermission.TEACHER) },
     { label: '권한 없음', value: UserPermission.NONE }
 ]
 
@@ -152,11 +155,12 @@ const onSubmit = async () => {
                             <div>
                                 <UCheckbox
                                     :label="perm.label"
-                                    :model-value="(form.permissions & perm.value) === perm.value"
+                                    :model-value="hasPermission(form.permissions, perm.value)"
                                     @update:model-value="(checked: boolean | 'indeterminate') => {
                                         if (typeof checked != 'boolean') return
-                                        if (checked) form.permissions |= perm.value
-                                        else form.permissions &= ~perm.value
+                                        // 2**31 이상 비트가 있어 32비트 `|=`, `&= ~` 대신 BigInt 헬퍼를 사용합니다.
+                                        if (checked) form.permissions = addPermission(form.permissions, perm.value)
+                                        else form.permissions = removePermission(form.permissions, perm.value)
                                     }"
                                     :ui="{
                                         root: 'cursor-pointer',

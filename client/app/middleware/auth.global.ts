@@ -25,9 +25,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
             if (now - lastFetched.value > LOGIN_CACHE_TTL) {
                 authLog("캐시 만료, 갱신 시작");
                 const req = await fetchSession();
-                if (req.error && !to.path.startsWith("/login")) {
-                    authLog("갱신 실패, 로그인 페이지으로 이동시킵니다.");
-                    return navigateTo("/login", { replace: true });
+                if (req.response?.status === 401 && !to.path.startsWith("/login")) {
+                    authLog("세션 만료, 로그인 페이지으로 이동시킵니다.");
+                    return navigateTo(loginPathFor(to.path), { replace: true });
+                }
+                if (req.error) {
+                    authLog("일시적 오류로 갱신 실패, 기존 세션을 유지합니다.");
                 }
             } else {
                 authLog("캐시와 세션이 유효함.");
@@ -37,7 +40,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 authLog(
                     "이미 세션이 존재합니다. 메인 페이지으로 이동시킵니다.",
                 );
-                return navigateTo("/");
+                return navigateTo(loginRedirectTarget(to.query.redirect));
             }
             authLog(
                 `통과. ${(LOGIN_CACHE_TTL - (now - lastFetched.value)) / 1000}초 후 만료됨.`,
@@ -65,15 +68,32 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 authLog(
                     "이미 세션이 존재합니다. 메인 페이지으로 이동시킵니다.",
                 );
-                return navigateTo("/");
+                return navigateTo(loginRedirectTarget(to.query.redirect));
             }
             authLog("로그인 페이지 통과");
             return;
         }
 
-        if (req.error) {
+        if (req.response?.status === 401) {
             authLog("세션 없습니다. 로그인 페이지으로 이동시킵니다.");
-            return navigateTo("/login", { replace: true });
+            // 포인트 경매 중계 화면은 데스크탑에서 로그인 후 다시 돌아와야 하므로 경로를 남긴다.
+            return navigateTo(loginPathFor(to.path), { replace: true });
+        }
+
+        if (req.error) {
+            authLog("일시적 오류로 세션을 확인하지 못했습니다. 오류 화면을 보여줍니다.");
+            // 로그인 여부를 알 수 없으므로 로그인 페이지 대신 다시 시도할 수 있는 오류 화면(app/error.vue)을 띄운다.
+            const error = createError({
+                status: 503,
+                statusText: "Service Unavailable",
+                fatal: true,
+            });
+            // 첫 화면 hydration 중에 오류 화면으로 바꾸면 서버가 그린 HTML과 어긋나 기존 화면 일부가 남으므로, 끝난 뒤에 띄운다.
+            if (useNuxtApp().isHydrating) {
+                onNuxtReady(() => showError(error));
+                return abortNavigation();
+            }
+            throw error;
         }
 
         authLog("세션 확인 완료");

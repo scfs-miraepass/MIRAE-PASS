@@ -101,7 +101,8 @@ console.log(req.data?.data.id) // 2307
 | `400` | 잘못된 값을 보냈습니다. |
 | `404` | 유저가 없습니다. |
 
-권한은 **덮어쓰기** 방식이므로, 권한 하나를 추가하려면 기존 권한에 `|`로 더해서 보내야 합니다.
+권한은 **덮어쓰기** 방식이므로, 권한 하나를 추가하려면 기존 권한에 더해서 보내야 합니다.
+이때 JS의 `|` 연산자는 32비트까지만 동작하므로 `addPermission`(`utils/permission.ts`)을 사용합니다. ([권한 확인하기](/api/sdk#권한-확인하기) 참고)
 
 ```ts
 import { UserPermission } from "@miraepass/api-client"
@@ -115,7 +116,7 @@ await $API.updateUserAdminUsersUserIdPatch({
 // 기존 권한에 스탬프 발급 권한 추가
 await $API.updateUserAdminUsersUserIdPatch({
     path: { user_id: 4001 },
-    body: { permissions: user.permissions | UserPermission.GIVE_STAMP },
+    body: { permissions: addPermission(user.permissions, UserPermission.GIVE_STAMP) },
 })
 ```
 
