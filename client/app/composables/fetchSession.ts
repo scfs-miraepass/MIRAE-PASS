@@ -26,9 +26,13 @@ export const fetchSession = async () => {
         session.value = req.data.data;
         lastFetched.value = Date.now();
         useServerVersion().value = req.response.headers.get("X-Server-Version");
-    } else {
+    } else if (req.response?.status === 401) {
+        authLog("미인증 (session 초기화)");
         session.value = undefined;
         lastFetched.value = Date.now(); // 미인증 상태도 캐싱하기 위해 업데이트
+    } else {
+        // 5xx·네트워크 오류는 일시적일 수 있으므로 세션과 캐시 시각을 그대로 두고 다음 이동 때 다시 확인한다.
+        authLog("일시적 오류 (session 유지)", req.response?.status);
     }
     return req;
 };
