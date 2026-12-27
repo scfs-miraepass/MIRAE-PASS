@@ -3285,7 +3285,7 @@ export const UserPermissionSchema = {
         268365799
     ],
     title: 'UserPermission',
-    description: '유저 권한 IntFlag.\n작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.\n예) 포인트 관리 -> MANAGE_POINT',
+    description: '유저 권한 IntFlag.\n작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.\n예) 포인트 관리 -> MANAGE_POINT\n\n사용할 수 있는 비트는 2**0 ~ 2**52 입니다.\n- DB 컬럼(`users.permissions`)은 BIGINT이지만, 권한 값은 JSON 숫자로 프런트엔드에 전달되므로\n  JS `Number.MAX_SAFE_INTEGER`(2**53 - 1)를 넘으면 정확하게 표현되지 않습니다.\n- 프런트엔드는 32비트 비트 연산(`&`, `|`) 대신 BigInt 기반 헬퍼(`hasPermission` 등)로 판정합니다.\n- 2**53 이상 비트를 정의하면 모듈 끝의 검사에서 import 시점에 실패합니다.',
     'x-enum-varnames': [
         'NONE',
         'SEARCH_USER',
