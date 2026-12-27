@@ -1,6 +1,6 @@
 from .event import EventParticipant, EventParticipations, EventParticipationStatus, EventResponse, Events
 from .meal import MealDish, MealInfo, MealType
-from .point import PointHistory, PointHistoryType
+from .point import PointHistory, PointHistoryType, PointOnceGrants, PointOnceGrantStatus
 from .post import (
     PollOperation,
     PollOptionResponse,
@@ -54,6 +54,8 @@ __all__ = [
     "MealType",
     "PointHistory",
     "PointHistoryType",
+    "PointOnceGrantStatus",
+    "PointOnceGrants",
     "PollOperation",
     "PollOptionResponse",
     "PollResponse",

@@ -1608,9 +1608,113 @@ export const PointHistoryTypeSchema = {
         'stamp_bonus',
         'karaoke_bid',
         'karaoke_cancel',
-        'auction_win'
+        'auction_win',
+        'once_grant'
     ],
     title: 'PointHistoryType'
+} as const;
+
+export const PointOnceAmountSchema = {
+    type: 'integer',
+    enum: [
+        3000,
+        5000
+    ]
+} as const;
+
+export const PointOnceGrantCreateSchema = {
+    properties: {
+        target_user_id: {
+            type: 'integer',
+            title: 'Target User Id',
+            description: '포인트를 받을 유저의 고유 ID'
+        },
+        amount: {
+            $ref: '#/components/schemas/PointOnceAmount',
+            description: '지급할 포인트 (3000 또는 5000만 가능)'
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '기록에 남길 메모 (선택, 앞뒤 공백 제외 최대 100자. 비어 있으면 저장하지 않음)'
+        }
+    },
+    type: 'object',
+    required: [
+        'target_user_id',
+        'amount'
+    ],
+    title: 'PointOnceGrantCreate'
+} as const;
+
+export const PointOnceGrantStatusSchema = {
+    properties: {
+        user_id: {
+            type: 'integer',
+            title: 'User Id',
+            description: '유저의 고유 ID'
+        },
+        granted: {
+            type: 'boolean',
+            title: 'Granted',
+            description: '이미 지급받았으면 true'
+        },
+        amount: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Amount',
+            description: '지급받은 포인트 (지급 전이면 null)'
+        },
+        granted_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Granted At',
+            description: '지급 시각 (지급 전이면 null)'
+        },
+        memo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Memo',
+            description: '지급할 때 남긴 메모 (없으면 null)'
+        }
+    },
+    type: 'object',
+    required: [
+        'user_id',
+        'granted',
+        'amount',
+        'granted_at',
+        'memo'
+    ],
+    title: 'PointOnceGrantStatus',
+    description: '특정 유저의 1회 한정 포인트 지급 여부'
 } as const;
 
 export const PointOperationSchema = {
@@ -2445,6 +2549,25 @@ export const ResponseModel_PointHistory_Schema = {
         'data'
     ],
     title: 'ResponseModel[PointHistory]'
+} as const;
+
+export const ResponseModel_PointOnceGrantStatus_Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            $ref: '#/components/schemas/PointOnceGrantStatus',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[PointOnceGrantStatus]'
 } as const;
 
 export const ResponseModel_PollResponse_Schema = {
@@ -3789,10 +3912,12 @@ export const UserPermissionSchema = {
         536870912,
         805306368,
         1073741824,
+        2147483648,
+        2147614720,
         844513728,
         995543490,
         1557800448,
-        2147413991
+        4294897639
     ],
     title: 'UserPermission',
     description: '유저 권한 IntFlag.\n작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.\n예) 포인트 관리 -> MANAGE_POINT\n\n사용할 수 있는 비트는 2**0 ~ 2**52 입니다.\n- DB 컬럼(`users.permissions`)은 BIGINT이지만, 권한 값은 JSON 숫자로 프런트엔드에 전달되므로\n  JS `Number.MAX_SAFE_INTEGER`(2**53 - 1)를 넘으면 정확하게 표현되지 않습니다.\n- 프런트엔드는 32비트 비트 연산(`&`, `|`) 대신 BigInt 기반 헬퍼(`hasPermission` 등)로 판정합니다.\n- 2**53 이상 비트를 정의하면 모듈 끝의 검사에서 import 시점에 실패합니다.',
@@ -3837,6 +3962,8 @@ export const UserPermissionSchema = {
         '_JOIN_AUCTION',
         'JOIN_AUCTION',
         'MANAGE_AUCTION',
+        '_GRANT_ONCE_POINT',
+        'GRANT_ONCE_POINT',
         'STUDENT',
         'TEACHER',
         'ADMIN',
@@ -3883,6 +4010,8 @@ export const UserPermissionSchema = {
         '_JOIN_AUCTION',
         'JOIN_AUCTION',
         'MANAGE_AUCTION',
+        '_GRANT_ONCE_POINT',
+        'GRANT_ONCE_POINT',
         'STUDENT',
         'TEACHER',
         'ADMIN',

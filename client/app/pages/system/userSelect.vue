@@ -55,6 +55,12 @@ const actionList = computed<{
             searchTarget: ["student", "teacher"],
             permissions: [ UserPermission.MANAGE_POINT ]
         },
+        "grant-point-once": {
+            title: "포인트 1회 지급",
+            selectUrl: "/system/pointOnce",
+            searchTarget: ["student", "teacher"],
+            permissions: [ UserPermission.GRANT_ONCE_POINT ]
+        },
         "event-guestbook": {
             title: "이벤트 방명록",
             selectUrl: "/service/event",

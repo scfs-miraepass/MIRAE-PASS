@@ -1138,13 +1138,78 @@ export const PointHistoryType = {
     STAMP_BONUS: 'stamp_bonus',
     KARAOKE_BID: 'karaoke_bid',
     KARAOKE_CANCEL: 'karaoke_cancel',
-    AUCTION_WIN: 'auction_win'
+    AUCTION_WIN: 'auction_win',
+    ONCE_GRANT: 'once_grant'
 } as const;
 
 /**
  * PointHistoryType
  */
 export type PointHistoryType = typeof PointHistoryType[keyof typeof PointHistoryType];
+
+export const PointOnceAmount = { 3000: 3000, 5000: 5000 } as const;
+
+export type PointOnceAmount = typeof PointOnceAmount[keyof typeof PointOnceAmount];
+
+/**
+ * PointOnceGrantCreate
+ */
+export type PointOnceGrantCreate = {
+    /**
+     * Target User Id
+     *
+     * 포인트를 받을 유저의 고유 ID
+     */
+    target_user_id: number;
+    /**
+     * 지급할 포인트 (3000 또는 5000만 가능)
+     */
+    amount: PointOnceAmount;
+    /**
+     * Memo
+     *
+     * 기록에 남길 메모 (선택, 앞뒤 공백 제외 최대 100자. 비어 있으면 저장하지 않음)
+     */
+    memo?: string | null;
+};
+
+/**
+ * PointOnceGrantStatus
+ *
+ * 특정 유저의 1회 한정 포인트 지급 여부
+ */
+export type PointOnceGrantStatus = {
+    /**
+     * User Id
+     *
+     * 유저의 고유 ID
+     */
+    user_id: number;
+    /**
+     * Granted
+     *
+     * 이미 지급받았으면 true
+     */
+    granted: boolean;
+    /**
+     * Amount
+     *
+     * 지급받은 포인트 (지급 전이면 null)
+     */
+    amount: number | null;
+    /**
+     * Granted At
+     *
+     * 지급 시각 (지급 전이면 null)
+     */
+    granted_at: Date | null;
+    /**
+     * Memo
+     *
+     * 지급할 때 남긴 메모 (없으면 null)
+     */
+    memo: string | null;
+};
 
 /**
  * PointOperation
@@ -1744,6 +1809,20 @@ export type ResponseModelPointHistory = {
      * 응답 데이터
      */
     data: PointHistory;
+};
+
+/**
+ * ResponseModel[PointOnceGrantStatus]
+ */
+export type ResponseModelPointOnceGrantStatus = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: PointOnceGrantStatus;
 };
 
 /**
@@ -2868,6 +2947,14 @@ export const UserPermission = {
      */
     MANAGE_AUCTION: 1073741824,
     /**
+     * _GRANT_ONCE_POINT
+     */
+    _GRANT_ONCE_POINT: 2147483648,
+    /**
+     * GRANT_ONCE_POINT
+     */
+    GRANT_ONCE_POINT: 2147614720,
+    /**
      * STUDENT
      */
     STUDENT: 844513728,
@@ -2882,7 +2969,7 @@ export const UserPermission = {
     /**
      * ALL
      */
-    ALL: 2147413991
+    ALL: 4294897639
 } as const;
 
 /**
@@ -3679,6 +3766,93 @@ export type GetTeacherRankingPointRankingTeacherGetResponses = {
 };
 
 export type GetTeacherRankingPointRankingTeacherGetResponse = GetTeacherRankingPointRankingTeacherGetResponses[keyof GetTeacherRankingPointRankingTeacherGetResponses];
+
+export type GetPointOnceGrantData = {
+    body?: never;
+    path: {
+        /**
+         * Target User Id
+         */
+        target_user_id: number;
+    };
+    query?: never;
+    url: '/point/once/{target_user_id}';
+};
+
+export type GetPointOnceGrantErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPointOnceGrantError = GetPointOnceGrantErrors[keyof GetPointOnceGrantErrors];
+
+export type GetPointOnceGrantResponses = {
+    /**
+     * 지급 여부 조회 성공
+     */
+    200: ResponseModelPointOnceGrantStatus;
+};
+
+export type GetPointOnceGrantResponse = GetPointOnceGrantResponses[keyof GetPointOnceGrantResponses];
+
+export type CreatePointOnceGrantData = {
+    body: PointOnceGrantCreate;
+    path?: never;
+    query?: never;
+    url: '/point/once';
+};
+
+export type CreatePointOnceGrantErrors = {
+    /**
+     * 지급할 수 없는 금액
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * 이미 1회 한정 포인트를 받은 유저
+     */
+    409: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreatePointOnceGrantError = CreatePointOnceGrantErrors[keyof CreatePointOnceGrantErrors];
+
+export type CreatePointOnceGrantResponses = {
+    /**
+     * 지급 성공
+     */
+    201: ResponseModelPointOnceGrantStatus;
+};
+
+export type CreatePointOnceGrantResponse = CreatePointOnceGrantResponses[keyof CreatePointOnceGrantResponses];
 
 export type GetPointBalancePointTargetUserIdGetData = {
     body?: never;

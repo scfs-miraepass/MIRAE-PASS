@@ -66,23 +66,12 @@ import { Callout } from 'nextra/components'
 | `VIEW_AUCTION`       | 2²⁸        | 포인트 경매 물품 목록 · 실시간 순위 · 중계 화면을 봅니다. (학생, 교사, 관리자)                          |
 | `JOIN_AUCTION`       | 2²⁹ + 보기 | 포인트 경매에 입찰합니다. `VIEW_AUCTION`을 함께 포함합니다. (학생, 교사)                                |
 | `MANAGE_AUCTION`     | 2³⁰        | 포인트 경매 물품을 등록 · 설정 · 삭제하고, 경매를 시작 · 종료 · 취소합니다. (관리자)                    |
+| `GRANT_ONCE_POINT`   | 2³¹ + 검색 | 유저마다 평생 한 번만 받는 [1회 한정 포인트](/api/point#1회-한정-포인트-지급)(3,000 · 5,000)를 지급합니다. 기본 부여되지 않습니다. |
 
 **"+ 검색"** 이 붙은 권한은 `SEARCH_USER` 권한을 **자동으로 함께 포함**합니다.
 포인트를 지급하려면 먼저 대상 학생을 검색해야 하기 때문입니다.
 **"+ 보기"** 가 붙은 `JOIN_AUCTION`은 같은 방식으로 `VIEW_AUCTION`을 함께 포함합니다.
 
-<Callout type="error">
-    **2³⁰이 마지막으로 쓸 수 있는 비트입니다.** 프런트엔드가 권한을 32비트 정수의 비트 연산(`&`)으로 확인하므로 2³¹ 이상은 부호 비트와 겹쳐 올바르게 판정되지 않습니다.
-    새 권한이 더 필요하면 권한 저장 방식을 먼저 바꿔야 합니다.
-</Callout>
-
-<Callout type="warning">
-    권한 비트는 **2⁰부터 2⁵²까지** 쓸 수 있습니다. DB(`users.permissions`)는 BIGINT로 저장하지만, 권한 값이 JSON 숫자로 프런트엔드에 전달되므로
-    JS가 정확히 표현할 수 있는 범위(`Number.MAX_SAFE_INTEGER` = 2⁵³ − 1)를 넘을 수 없습니다. 서버는 이 범위를 넘는 비트가 정의되면 시작하지 않습니다.
-
-    JS의 `&`, `|`, `~`는 32비트 정수 연산이라 2³¹ 이상 비트를 잘못 판정합니다. 프런트엔드에서는 비트 연산자를 직접 쓰지 않고
-    `hasPermission`, `addPermission`, `removePermission`(BigInt 기반, `client`·`admin`의 `utils/permission.ts`)만 사용합니다.
-</Callout>
 <Callout type="warning">
     권한 비트는 **2⁰부터 2⁵²까지** 쓸 수 있습니다. DB(`users.permissions`)는 BIGINT로 저장하지만, 권한 값이 JSON 숫자로 프런트엔드에 전달되므로
     JS가 정확히 표현할 수 있는 범위(`Number.MAX_SAFE_INTEGER` = 2⁵³ − 1)를 넘을 수 없습니다. 서버는 이 범위를 넘는 비트가 정의되면 시작하지 않습니다.

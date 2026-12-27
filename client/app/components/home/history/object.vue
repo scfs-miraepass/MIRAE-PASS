@@ -89,6 +89,10 @@ const icon = computed(() => {
             icon: "🔨",
             color: "#f2a154",
         },
+        once_grant: {
+            icon: "🎁",
+            color: "#f2a154",
+        },
     }[props.type];
 });
 </script>

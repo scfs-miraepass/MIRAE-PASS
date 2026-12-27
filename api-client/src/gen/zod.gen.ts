@@ -323,7 +323,8 @@ export const zPointHistoryType = z.enum([
     'stamp_bonus',
     'karaoke_bid',
     'karaoke_cancel',
-    'auction_win'
+    'auction_win',
+    'once_grant'
 ]);
 
 /**
@@ -337,6 +338,30 @@ export const zPointHistory = z.object({
     memo: z.string().nullish(),
     type: zPointHistoryType.nullish(),
     created_at: z.iso.datetime({ offset: true }).optional()
+});
+
+export const zPointOnceAmount = z.union([z.literal(3000), z.literal(5000)]);
+
+/**
+ * PointOnceGrantCreate
+ */
+export const zPointOnceGrantCreate = z.object({
+    target_user_id: z.int(),
+    amount: zPointOnceAmount,
+    memo: z.string().max(100).nullish()
+});
+
+/**
+ * PointOnceGrantStatus
+ *
+ * 특정 유저의 1회 한정 포인트 지급 여부
+ */
+export const zPointOnceGrantStatus = z.object({
+    user_id: z.int(),
+    granted: z.boolean(),
+    amount: z.int().nullable(),
+    granted_at: z.iso.datetime({ offset: true }).nullable(),
+    memo: z.string().nullable()
 });
 
 /**
@@ -559,6 +584,14 @@ export const zResponseModelNotificationSendResult = z.object({
 export const zResponseModelPointHistory = z.object({
     success: z.boolean(),
     data: zPointHistory
+});
+
+/**
+ * ResponseModel[PointOnceGrantStatus]
+ */
+export const zResponseModelPointOnceGrantStatus = z.object({
+    success: z.boolean(),
+    data: zPointOnceGrantStatus
 });
 
 /**
@@ -930,10 +963,12 @@ export const zUserPermission = z.union([
     z.literal(536870912),
     z.literal(805306368),
     z.literal(1073741824),
+    z.literal(2147483648),
+    z.literal(2147614720),
     z.literal(844513728),
     z.literal(995543490),
     z.literal(1557800448),
-    z.literal(2147413991)
+    z.literal(4294897639)
 ]);
 
 /**
@@ -1350,6 +1385,22 @@ export const zGetTeacherRankingPointRankingTeacherGetQuery = z.object({
  * 정상 처리
  */
 export const zGetTeacherRankingPointRankingTeacherGetResponse = zResponseModelListRankingResponse;
+
+export const zGetPointOnceGrantPath = z.object({
+    target_user_id: z.int()
+});
+
+/**
+ * 지급 여부 조회 성공
+ */
+export const zGetPointOnceGrantResponse = zResponseModelPointOnceGrantStatus;
+
+export const zCreatePointOnceGrantBody = zPointOnceGrantCreate;
+
+/**
+ * 지급 성공
+ */
+export const zCreatePointOnceGrantResponse = zResponseModelPointOnceGrantStatus;
 
 export const zGetPointBalancePointTargetUserIdGetPath = z.object({
     target_user_id: z.int()

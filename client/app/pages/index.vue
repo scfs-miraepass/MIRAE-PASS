@@ -15,6 +15,7 @@ import Notice from "~/components/home/section/notice.vue";
 import MangePoint from "~/components/home/section/mangePoint.vue";
 import EventGuestbook from "~/components/home/section/eventGuestbook.vue";
 import Auction from "~/components/home/section/auction.vue";
+import OncePoint from "~/components/home/section/oncePoint.vue";
 
 const session = useSession()
 const sectionItem = computed(() => {
@@ -32,6 +33,7 @@ const sectionItem = computed(() => {
     if (hasPermission(permissions, UserPermission.VIEW_STICKER)) items.push(Sticker)
     if (hasPermission(permissions, UserPermission.VIEW_MEAL)) items.push(Meal)
     if (hasPermission(permissions, UserPermission.MANAGE_POINT)) items.push(MangePoint)
+    if (hasPermission(permissions, UserPermission.GRANT_ONCE_POINT)) items.push(OncePoint)
     if (hasPermission(permissions, UserPermission.MANAGE_EVENT)) items.push(EventGuestbook)
 
     return items
