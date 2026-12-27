@@ -182,6 +182,7 @@ class LoggerCore:
     service_notification: logging.Logger = ...
     service_meal: logging.Logger = ...
     service_event: logging.Logger = ...
+    service_auction: logging.Logger = ...
 
     def __new__(cls, *args, **kwargs):
         if cls.instance is None:
@@ -222,6 +223,7 @@ class LoggerCore:
         cls.service_notification = self.get_logger("service.notification", filename="service", debug=settings.debug)
         cls.service_meal = self.get_logger("service.meal", filename="service", debug=settings.debug)
         cls.service_event = self.get_logger("service.event", filename="service", debug=settings.debug)
+        cls.service_auction = self.get_logger("service.auction", filename="service", debug=settings.debug)
 
         cls.initialized = True
 

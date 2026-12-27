@@ -27,8 +27,15 @@ from .notification import (
     PushSubscriptions,
 )
 from .karaokes import Karaokes, KaraokeBids, KaraokeMembers, KaraokePartis, KaraokeStatus
+from .auction import AuctionBids, AuctionRanking, AuctionRankingItem, AuctionResponse, Auctions, AuctionStatus
 
 __all__ = [
+    "AuctionBids",
+    "AuctionRanking",
+    "AuctionRankingItem",
+    "AuctionResponse",
+    "AuctionStatus",
+    "Auctions",
     "NotificationKey",
     "NotificationSend",
     "NotificationSendResult",

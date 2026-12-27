@@ -259,6 +259,27 @@ class Keys:
         )
         CHANNEL = RedisKey("karaoke:channel:{karaoke_id}", ttl=None, description="경매 이벤트 Pub/Sub 채널")
 
+    class Auction:
+        ITEM = RedisKey("auction:item:{auction_id}", ttl=5 * MINUTE, description="포인트 경매(auction_id) 물품 데이터")
+        VERSION = RedisKey("auction:ver", ttl=HOUR, description="포인트 경매 목록 페이지 캐시 버전")
+        PAGE = RedisKey(
+            "auction:page:{ver}:{limit}:{offset}",
+            ttl=5 * MINUTE,
+            description="""
+                포인트 경매 목록 페이지
+                - ver: 버전
+                - limit: 한 페이지당 최대 데이터 개수
+                - offset: 현재 페이지 위치
+            """,
+        )
+        COUNT = RedisKey("auction:count", ttl=5 * MINUTE, description="포인트 경매 물품 총 개수")
+        RANKING = RedisKey(
+            "auction:ranking:{auction_id}",
+            ttl=5 * MINUTE,
+            description="포인트 경매(auction_id) 실시간 순위 (유저별 마지막 입찰, 금액 내림차순)",
+        )
+        CHANNEL = RedisKey("auction:channel:{auction_id}", ttl=None, description="포인트 경매 이벤트 Pub/Sub 채널")
+
     @classmethod
     def all(cls) -> dict[str, RedisKey]:
         """`{도메인}.{이름}` 형태의 이름으로 모든 Key를 반환합니다."""

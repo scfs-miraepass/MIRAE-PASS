@@ -1,7 +1,7 @@
-"""v1.23.0 (1회 한정 포인트 지급 기록 테이블 추가, 포인트 기록 종류 once_grant 추가)
+"""v1.23.0 #4 (1회 한정 포인트 지급 기록 테이블 추가, 포인트 기록 종류 once_grant 추가)
 
 Revision ID: 32bf1d02fe03
-Revises: 8c4484aea718
+Revises: 4a1484f7762e
 Create Date: 2026-12-27 18:04:08.189024
 
 """
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import mysql
 
 # revision identifiers, used by Alembic.
 revision: str = "32bf1d02fe03"
-down_revision: str | Sequence[str] | None = "8c4484aea718"
+down_revision: str | Sequence[str] | None = "4a1484f7762e"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -31,6 +31,7 @@ HISTORY_TYPES_BEFORE = (
     "stamp_bonus",
     "karaoke_bid",
     "karaoke_cancel",
+    "auction_win",
 )
 HISTORY_TYPES_AFTER = (*HISTORY_TYPES_BEFORE, "once_grant")
 

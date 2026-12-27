@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// 중계 화면에서 넘어온 로그인이면 로그인 후 그 경로로 돌아간다. (redirect 쿼리)
+const loginRoute = useRoute();
 import { Motion } from "motion-v";
 
 definePageMeta({
@@ -105,7 +107,7 @@ const login = async () => {
 
     // 로그인 성공 시 lastFetched 초기화하여 미들웨어에서 새로 세션을 검증하도록 함
     resetLastFetched();
-    await navigateTo("/", { replace: true });
+    await navigateTo(loginRedirectTarget(loginRoute.query.redirect), { replace: true });
 };
 </script>
 

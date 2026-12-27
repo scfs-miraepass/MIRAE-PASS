@@ -117,6 +117,431 @@ export const AdminUserUpdateRequestSchema = {
     title: 'AdminUserUpdateRequest'
 } as const;
 
+export const AuctionBidCreateSchema = {
+    properties: {
+        amount: {
+            type: 'integer',
+            exclusiveMinimum: 0,
+            title: 'Amount',
+            description: '입찰 금액'
+        }
+    },
+    type: 'object',
+    required: [
+        'amount'
+    ],
+    title: 'AuctionBidCreate'
+} as const;
+
+export const AuctionBidsSchema = {
+    properties: {
+        id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Id',
+            description: '고유 ID'
+        },
+        auction_id: {
+            type: 'integer',
+            title: 'Auction Id',
+            description: '경매의 고유 ID'
+        },
+        bidder_id: {
+            type: 'integer',
+            title: 'Bidder Id',
+            description: '입찰한 유저의 고유 ID'
+        },
+        amount: {
+            type: 'integer',
+            title: 'Amount',
+            description: '입찰 금액'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At',
+            description: '입찰 시각'
+        }
+    },
+    type: 'object',
+    required: [
+        'auction_id',
+        'bidder_id',
+        'amount'
+    ],
+    title: 'AuctionBids',
+    description: '경매 입찰 기록 (추가 전용).\n\n입찰은 항상 현재 최고가보다 높아야 하므로, 유저별 마지막 행이 그 유저의 최고 입찰이다.'
+} as const;
+
+export const AuctionCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 50,
+            minLength: 1,
+            title: 'Name',
+            description: '물품 이름 (앞뒤 공백 제외 1~50자)'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 200
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description',
+            description: '물품 설명 (선택, 앞뒤 공백 제외 최대 200자)'
+        },
+        start_price: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Start Price',
+            description: '시작 가격 (첫 입찰은 이 금액 이상)',
+            default: 0
+        },
+        min_increment: {
+            type: 'integer',
+            minimum: 1,
+            title: 'Min Increment',
+            description: '최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)',
+            default: 100
+        }
+    },
+    type: 'object',
+    required: [
+        'name'
+    ],
+    title: 'AuctionCreate'
+} as const;
+
+export const AuctionRankingSchema = {
+    properties: {
+        auction_id: {
+            type: 'integer',
+            title: 'Auction Id',
+            description: '경매의 고유 ID'
+        },
+        highest_bid: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Highest Bid',
+            description: '현재 최고 입찰가 (입찰이 없으면 null)'
+        },
+        bid_count: {
+            type: 'integer',
+            title: 'Bid Count',
+            description: '입찰에 참여한 유저 수',
+            default: 0
+        },
+        ranking: {
+            items: {
+                $ref: '#/components/schemas/AuctionRankingItem'
+            },
+            type: 'array',
+            title: 'Ranking',
+            description: '금액 내림차순 순위'
+        }
+    },
+    type: 'object',
+    required: [
+        'auction_id',
+        'highest_bid',
+        'bid_count',
+        'ranking'
+    ],
+    title: 'AuctionRanking',
+    description: '경매 실시간 순위. 입찰한 모든 유저를 금액 내림차순으로 담는다.'
+} as const;
+
+export const AuctionRankingItemSchema = {
+    properties: {
+        rank: {
+            type: 'integer',
+            title: 'Rank',
+            description: '순위 (1부터)'
+        },
+        amount: {
+            type: 'integer',
+            title: 'Amount',
+            description: '입찰 금액'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At',
+            description: '입찰 시각'
+        },
+        bidder_id: {
+            type: 'integer',
+            title: 'Bidder Id',
+            description: '입찰한 유저의 고유 ID'
+        },
+        bidder: {
+            anyOf: [
+                {
+                    $ref: '#/components/schemas/UserSummary'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            description: '입찰한 유저 요약 (삭제된 유저면 null)'
+        }
+    },
+    type: 'object',
+    required: [
+        'rank',
+        'amount',
+        'created_at',
+        'bidder_id',
+        'bidder'
+    ],
+    title: 'AuctionRankingItem',
+    description: '순위 한 줄. 유저별 마지막(최고) 입찰 하나를 나타낸다.'
+} as const;
+
+export const AuctionResponseSchema = {
+    properties: {
+        id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Id',
+            description: '고유 ID'
+        },
+        name: {
+            type: 'string',
+            title: 'Name',
+            description: '물품 이름'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description',
+            description: '물품 설명'
+        },
+        status: {
+            $ref: '#/components/schemas/AuctionStatus',
+            description: '경매 상태',
+            default: 'Pending'
+        },
+        start_price: {
+            type: 'integer',
+            title: 'Start Price',
+            description: '시작 가격 (첫 입찰은 이 금액 이상)',
+            default: 0
+        },
+        min_increment: {
+            type: 'integer',
+            title: 'Min Increment',
+            description: '최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)',
+            default: 100
+        },
+        winner_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Winner Id',
+            description: '낙찰자의 고유 ID (유찰이거나 종료 전이면 null)'
+        },
+        winning_amount: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Winning Amount',
+            description: '낙찰 금액 (유찰이거나 종료 전이면 null)'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At',
+            description: '등록 시각'
+        },
+        started_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Started At',
+            description: '경매 시작 시각'
+        },
+        closed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Closed At',
+            description: '경매 종료·취소 시각'
+        },
+        highest_bid: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Highest Bid',
+            description: '현재 최고 입찰가 (입찰이 없으면 null)'
+        },
+        bid_count: {
+            type: 'integer',
+            title: 'Bid Count',
+            description: '입찰에 참여한 유저 수',
+            default: 0
+        },
+        winner: {
+            anyOf: [
+                {
+                    $ref: '#/components/schemas/UserSummary'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            description: '낙찰자 요약 (유찰이거나 종료 전이면 null)'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'name',
+        'description',
+        'status',
+        'start_price',
+        'min_increment',
+        'winner_id',
+        'winning_amount',
+        'created_at',
+        'started_at',
+        'closed_at',
+        'highest_bid',
+        'bid_count',
+        'winner'
+    ],
+    title: 'AuctionResponse',
+    description: '경매 조회 응답. 테이블 필드에 현재 최고가·입찰 수·낙찰자 요약을 더한다.'
+} as const;
+
+export const AuctionStatusSchema = {
+    type: 'string',
+    enum: [
+        'Pending',
+        'In_Progress',
+        'Closed',
+        'Cancelled'
+    ],
+    title: 'AuctionStatus'
+} as const;
+
+export const AuctionUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 50,
+                    minLength: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name',
+            description: '물품 이름 (앞뒤 공백 제외 1~50자, 생략하면 유지)'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 200
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description',
+            description: '물품 설명 (최대 200자, 생략하면 유지, 빈 문자열이면 지움)'
+        },
+        start_price: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    minimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Start Price',
+            description: '시작 가격 (생략하면 유지)'
+        },
+        min_increment: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    minimum: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Min Increment',
+            description: '최소 변동 가격 (생략하면 유지)'
+        }
+    },
+    type: 'object',
+    title: 'AuctionUpdate',
+    description: '설정 변경 요청. 보낸 필드만 바뀝니다. `description`에 빈 문자열을 보내면 설명을 지웁니다.'
+} as const;
+
 export const ChangePasswordFormSchema = {
     properties: {
         old_password: {
@@ -1183,6 +1608,7 @@ export const PointHistoryTypeSchema = {
         'stamp_bonus',
         'karaoke_bid',
         'karaoke_cancel',
+        'auction_win',
         'once_grant'
     ],
     title: 'PointHistoryType'
@@ -1840,6 +2266,63 @@ export const RankingResponseSchema = {
     title: 'RankingResponse'
 } as const;
 
+export const ResponseModel_AuctionBids_Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            $ref: '#/components/schemas/AuctionBids',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[AuctionBids]'
+} as const;
+
+export const ResponseModel_AuctionRanking_Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            $ref: '#/components/schemas/AuctionRanking',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[AuctionRanking]'
+} as const;
+
+export const ResponseModel_AuctionResponse_Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            $ref: '#/components/schemas/AuctionResponse',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[AuctionResponse]'
+} as const;
+
 export const ResponseModel_EventParticipationStatus_Schema = {
     properties: {
         success: {
@@ -2277,6 +2760,29 @@ export const ResponseModel_int_Schema = {
         'data'
     ],
     title: 'ResponseModel[int]'
+} as const;
+
+export const ResponseModel_list_AuctionResponse__Schema = {
+    properties: {
+        success: {
+            type: 'boolean',
+            title: 'Success'
+        },
+        data: {
+            items: {
+                $ref: '#/components/schemas/AuctionResponse'
+            },
+            type: 'array',
+            title: 'Data',
+            description: '응답 데이터'
+        }
+    },
+    type: 'object',
+    required: [
+        'success',
+        'data'
+    ],
+    title: 'ResponseModel[list[AuctionResponse]]'
 } as const;
 
 export const ResponseModel_list_EventParticipant__Schema = {
@@ -3402,12 +3908,16 @@ export const UserPermissionSchema = {
         67239936,
         134217728,
         134348800,
+        268435456,
+        536870912,
+        805306368,
+        1073741824,
         2147483648,
         2147614720,
-        39207360,
-        190237122,
-        215623168,
-        2415849447
+        844513728,
+        995543490,
+        1557800448,
+        4294897639
     ],
     title: 'UserPermission',
     description: '유저 권한 IntFlag.\n작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.\n예) 포인트 관리 -> MANAGE_POINT\n\n사용할 수 있는 비트는 2**0 ~ 2**52 입니다.\n- DB 컬럼(`users.permissions`)은 BIGINT이지만, 권한 값은 JSON 숫자로 프런트엔드에 전달되므로\n  JS `Number.MAX_SAFE_INTEGER`(2**53 - 1)를 넘으면 정확하게 표현되지 않습니다.\n- 프런트엔드는 32비트 비트 연산(`&`, `|`) 대신 BigInt 기반 헬퍼(`hasPermission` 등)로 판정합니다.\n- 2**53 이상 비트를 정의하면 모듈 끝의 검사에서 import 시점에 실패합니다.',
@@ -3448,6 +3958,10 @@ export const UserPermissionSchema = {
         'SEND_NOTIFICATION',
         '_MANAGE_EVENT',
         'MANAGE_EVENT',
+        'VIEW_AUCTION',
+        '_JOIN_AUCTION',
+        'JOIN_AUCTION',
+        'MANAGE_AUCTION',
         '_GRANT_ONCE_POINT',
         'GRANT_ONCE_POINT',
         'STUDENT',
@@ -3492,6 +4006,10 @@ export const UserPermissionSchema = {
         'SEND_NOTIFICATION',
         '_MANAGE_EVENT',
         'MANAGE_EVENT',
+        'VIEW_AUCTION',
+        '_JOIN_AUCTION',
+        'JOIN_AUCTION',
+        'MANAGE_AUCTION',
         '_GRANT_ONCE_POINT',
         'GRANT_ONCE_POINT',
         'STUDENT',

@@ -85,6 +85,10 @@ const icon = computed(() => {
             icon: "🎤",
             color: "#586475",
         },
+        auction_win: {
+            icon: "🔨",
+            color: "#f2a154",
+        },
         once_grant: {
             icon: "🎁",
             color: "#f2a154",

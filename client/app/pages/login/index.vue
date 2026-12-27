@@ -20,7 +20,9 @@ const typeSelect = (type: UserType) => {
         Number(window.getComputedStyle(scope.value).opacity) < 0.8
     )
         return;
-    navigateTo(`/login/${type}`, { replace: true });
+    // 중계 화면에서 넘어온 경우 로그인 후 돌아갈 수 있도록 redirect를 유지한다.
+    const redirect = isAuctionLivePath(route.query.redirect) ? { redirect: route.query.redirect } : undefined;
+    navigateTo({ path: `/login/${type}`, query: redirect }, { replace: true });
 };
 </script>
 
