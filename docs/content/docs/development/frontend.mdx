@@ -140,8 +140,8 @@ toast.add({ title: "초대를 수락했어요.", color: "success" });
 
 ### WebSocket
 
-노래방 실시간 경매(`/karaoke/{id}/ws`)는 SDK에 포함되지 않습니다. `client`의 `useKaraokeSocket`을 사용하세요.<br />
-Nitro의 `routeRules` 프록시는 WebSocket을 중계하지 못하므로, `client/server/api/karaoke/[id]/ws.ts`가 백엔드로 직접 연결을 넘겨줍니다.
+노래방 실시간 경매(`/karaoke/{id}/ws`)와 포인트 경매 실시간 순위(`/auction/{id}/ws`)는 SDK에 포함되지 않습니다. `client`의 `useKaraokeSocket`, `useAuctionSocket`을 사용하세요.<br />
+Nitro의 `routeRules` 프록시는 WebSocket을 중계하지 못하므로, `client/server/api/karaoke/[id]/ws.ts`와 `client/server/api/auction/[id]/ws.ts`가 백엔드로 직접 연결을 넘겨줍니다.
 
 ## 로그인과 세션
 
