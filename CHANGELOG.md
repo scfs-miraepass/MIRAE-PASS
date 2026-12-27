@@ -1,3 +1,10 @@
+# [1.23.0-dev.3](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.23.0-dev.2...v1.23.0-dev.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **client:** 일시적 서버 오류(5xx·네트워크)에도 로그아웃되던 문제 해결 ([#82](https://github.com/scfs-miraepass/MIRAE-PASS/issues/82)) ([1023692](https://github.com/scfs-miraepass/MIRAE-PASS/commit/10236921df60d254a424a9ed793ea16b6a3e6f1b)), closes [#76](https://github.com/scfs-miraepass/MIRAE-PASS/issues/76)
+
 # [1.23.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-27)
 
 
