@@ -55,6 +55,9 @@ watch(highest, (value, old) => {
 });
 onUnmounted(() => clearTimeout(flashTimeout));
 
+// 강조할 행: 종료 후에는 실제 낙찰자(포인트 부족으로 1위가 아닐 수 있음), 진행 중에는 1위
+const highlightId = computed(() => (finished.value ? (auction.value?.winner_id ?? null) : (leader.value?.bidder_id ?? null)));
+
 const rankIcon = (rank: number) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null);
 </script>
 
@@ -66,102 +69,88 @@ const rankIcon = (rank: number) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : 
         불러오는 중..
     </div>
 
-    <div class="flex-1 flex flex-col p-[4vw] gap-[3vh]" v-else>
-        <!-- 상단: 상태 + 물품 -->
-        <header class="flex items-start justify-between gap-6">
+    <div class="flex-1 flex flex-col px-[3vw] py-[3vh] gap-[2.5vh] min-h-0" v-else>
+        <!-- 상단 한 줄: 물품(좌) + 현재가 · 결과(우) -->
+        <header class="flex items-end justify-between gap-[3vw] shrink-0">
             <div class="min-w-0">
-                <UBadge :color="auctionStatusColor(auction.status)" variant="subtle" size="xl" class="rounded-full mb-3 text-[1.2vw]">
-                    {{ auctionStatusLabel(auction.status) }}
-                </UBadge>
-                <h1 class="text-[4.2vw] leading-tight font-bold break-keep">{{ auction.name }}</h1>
-                <p class="text-[1.6vw] text-white/60 mt-2 whitespace-pre-line break-keep" v-if="auction.description">
-                    {{ auction.description }}
-                </p>
+                <div class="flex items-center gap-[1vw] mb-[1vh]">
+                    <UBadge :color="auctionStatusColor(auction.status)" variant="subtle" size="xl" class="rounded-full text-[1.1vw]">
+                        {{ auctionStatusLabel(auction.status) }}
+                    </UBadge>
+                    <span class="flex items-center gap-[0.5vw] text-[1vw] text-white/50">
+                        <span class="size-[0.7vw] rounded-full" :class="isConnected ? 'bg-success' : 'bg-error animate-pulse'" />
+                        {{ isConnected ? "실시간" : "다시 연결 중" }}
+                    </span>
+                </div>
+                <h1 class="text-[3.4vw] leading-tight font-bold break-keep truncate">{{ auction.name }}</h1>
+                <p class="text-[1.3vw] text-white/60 mt-[0.6vh] truncate" v-if="auction.description">{{ auction.description }}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0 text-[1.1vw] text-white/50">
-                <span class="size-[0.8vw] rounded-full" :class="isConnected ? 'bg-success' : 'bg-error animate-pulse'" />
-                {{ isConnected ? "실시간 연결됨" : "다시 연결 중" }}
-            </div>
-        </header>
 
-        <!-- 본문: 현재가(좌) + 순위(우) -->
-        <main class="flex-1 grid grid-cols-5 gap-[3vw] min-h-0">
-            <section class="col-span-2 flex flex-col justify-center">
+            <div class="shrink-0 text-right">
                 <template v-if="auction.status === 'Cancelled'">
-                    <p class="text-[1.8vw] text-white/60">경매가 취소되었어요</p>
-                    <p class="text-[2.2vw] text-white/40 mt-2">포인트는 차감되지 않아요</p>
+                    <p class="text-[1.3vw] text-white/60">경매 취소</p>
+                    <p class="text-[2.6vw] font-bold text-white/70 leading-tight">포인트 차감 없이 끝났어요</p>
                 </template>
                 <template v-else-if="finished">
-                    <p class="text-[1.8vw] text-white/60">낙찰</p>
+                    <p class="text-[1.3vw] text-white/60">낙찰</p>
                     <template v-if="auction.winner">
-                        <p class="text-[4.5vw] font-bold leading-tight mt-2 break-keep">
-                            <span class="tossface">🏆</span> {{ auctionUserLabel(auction.winner) }}
+                        <p class="text-[4.6vw] font-bold text-warning leading-none">
+                            {{ (auction.winning_amount ?? 0).toLocaleString() }}<span class="text-[2vw] ml-1">P</span>
                         </p>
-                        <p class="text-[6.5vw] font-bold text-warning leading-none mt-4">
-                            {{ (auction.winning_amount ?? 0).toLocaleString() }}<span class="text-[3vw] ml-1">P</span>
-                        </p>
+                        <p class="text-[1.8vw] mt-[0.8vh] break-keep"><span class="tossface">🏆</span> {{ auctionUserLabel(auction.winner) }}</p>
                     </template>
-                    <p class="text-[3.5vw] font-bold text-white/70 mt-2" v-else>유찰 (낙찰자 없음)</p>
+                    <p class="text-[2.6vw] font-bold text-white/70 leading-tight" v-else>유찰 (낙찰자 없음)</p>
                 </template>
                 <template v-else-if="auction.status === 'Pending'">
-                    <p class="text-[1.8vw] text-white/60">시작 가격</p>
-                    <p class="text-[7vw] font-bold leading-none mt-2">
-                        {{ auction.start_price.toLocaleString() }}<span class="text-[3vw] ml-1">P</span>
+                    <p class="text-[1.3vw] text-white/60">시작 가격 · 곧 시작합니다</p>
+                    <p class="text-[4.6vw] font-bold leading-none">
+                        {{ auction.start_price.toLocaleString() }}<span class="text-[2vw] ml-1">P</span>
                     </p>
-                    <p class="text-[1.8vw] text-white/50 mt-6">곧 시작합니다</p>
                 </template>
                 <template v-else>
-                    <p class="text-[1.8vw] text-white/60">현재 최고가</p>
+                    <p class="text-[1.3vw] text-white/60">현재 최고가</p>
                     <p
-                        class="text-[7vw] font-bold leading-none mt-2 transition-all duration-300"
-                        :class="flash ? 'text-warning scale-105 origin-left' : 'text-white'"
+                        class="text-[4.6vw] font-bold leading-none transition-all duration-300 origin-right"
+                        :class="flash ? 'text-warning scale-105' : 'text-white'"
                     >
                         <template v-if="highest != null">
-                            {{ highest.toLocaleString() }}<span class="text-[3vw] ml-1">P</span>
+                            {{ highest.toLocaleString() }}<span class="text-[2vw] ml-1">P</span>
                         </template>
                         <span class="text-white/40" v-else>입찰 없음</span>
                     </p>
-                    <p class="text-[2.2vw] mt-4 text-white/80 break-keep" v-if="leader">
-                        <span class="tossface">👑</span> {{ auctionUserLabel(leader.bidder) }}
+                    <p class="text-[1.2vw] text-white/60 mt-[0.8vh]">
+                        다음 입찰 <span class="text-white font-semibold">{{ nextMinBid.toLocaleString() }}P</span> 이상
+                        · 최소 변동 <span class="text-white font-semibold">{{ auction.min_increment.toLocaleString() }}P</span>
                     </p>
-                    <div class="mt-[4vh] grid grid-cols-2 gap-4 text-white/60">
-                        <div>
-                            <p class="text-[1.2vw]">다음 입찰 최소</p>
-                            <p class="text-[2.4vw] font-semibold text-white">{{ nextMinBid.toLocaleString() }}P</p>
-                        </div>
-                        <div>
-                            <p class="text-[1.2vw]">최소 변동 가격</p>
-                            <p class="text-[2.4vw] font-semibold text-white">{{ auction.min_increment.toLocaleString() }}P</p>
-                        </div>
-                    </div>
                 </template>
-            </section>
+            </div>
+        </header>
 
-            <section class="col-span-3 rounded-[2vw] bg-white/5 p-[2vw] flex flex-col min-h-0">
-                <div class="flex items-center justify-between mb-[1.5vh]">
-                    <p class="text-[1.8vw] font-bold">실시간 순위</p>
-                    <p class="text-[1.3vw] text-white/50">{{ rankingItems.length }}명 참여</p>
-                </div>
-                <p class="flex-1 flex items-center justify-center text-[1.8vw] text-white/40" v-if="visibleRanking.length <= 0">
-                    아직 입찰이 없어요
-                </p>
-                <TransitionGroup v-else tag="ol" name="rank" class="relative flex flex-col gap-[1.2vh] overflow-hidden">
-                    <li
-                        v-for="item in visibleRanking"
-                        :key="item.bidder_id"
-                        class="flex items-center justify-between rounded-[1vw] px-[1.5vw] py-[1vh]"
-                        :class="item.rank === 1 ? 'bg-warning/20' : 'bg-white/5'"
-                    >
-                        <div class="flex items-center gap-[1vw] min-w-0">
-                            <p class="w-[3vw] text-center shrink-0" :class="rankIcon(item.rank) ? 'text-[2.2vw] tossface' : 'text-[1.6vw] text-white/50 font-semibold'">
-                                {{ rankIcon(item.rank) ?? item.rank }}
-                            </p>
-                            <p class="text-[1.8vw] truncate">{{ auctionUserLabel(item.bidder) }}</p>
-                        </div>
-                        <p class="text-[2vw] font-bold shrink-0">{{ item.amount.toLocaleString() }}P</p>
-                    </li>
-                </TransitionGroup>
-            </section>
+        <!-- 순위: 남은 높이를 전부 차지하고, 행 높이는 화면에 맞춰 늘어난다 -->
+        <main class="flex-1 flex flex-col min-h-0">
+            <div class="flex items-center justify-between mb-[1vh] shrink-0">
+                <p class="text-[1.5vw] font-bold">실시간 순위</p>
+                <p class="text-[1.2vw] text-white/50">{{ rankingItems.length }}명 참여</p>
+            </div>
+            <p class="flex-1 flex items-center justify-center text-[2vw] text-white/40 rounded-[1.5vw] bg-white/5" v-if="visibleRanking.length <= 0">
+                아직 입찰이 없어요
+            </p>
+            <TransitionGroup v-else tag="ol" name="rank" class="relative flex-1 flex flex-col gap-[1vh] min-h-0">
+                <li
+                    v-for="item in visibleRanking"
+                    :key="item.bidder_id"
+                    class="flex-1 min-h-0 flex items-center justify-between rounded-[1vw] px-[1.5vw]"
+                    :class="item.bidder_id === highlightId ? 'bg-warning/20' : 'bg-white/5'"
+                >
+                    <div class="flex items-center gap-[1.2vw] min-w-0">
+                        <p class="w-[3vw] text-center shrink-0 leading-none" :class="rankIcon(item.rank) ? 'text-[2.4vw] tossface' : 'text-[1.8vw] text-white/50 font-semibold'">
+                            {{ rankIcon(item.rank) ?? item.rank }}
+                        </p>
+                        <p class="text-[2vw] truncate leading-none" :class="{ 'font-bold': item.bidder_id === highlightId }">{{ auctionUserLabel(item.bidder) }}</p>
+                    </div>
+                    <p class="text-[2.2vw] font-bold shrink-0 leading-none" :class="{ 'text-warning': item.bidder_id === highlightId }">{{ item.amount.toLocaleString() }}P</p>
+                </li>
+            </TransitionGroup>
         </main>
     </div>
 </template>
