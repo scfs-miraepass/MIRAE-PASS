@@ -65,7 +65,8 @@ const permissionList = [
 const presetPermissions = [
     { label: '학생 (기본)', value: UserPermission.STUDENT },
     { label: '교사 (기본)', value: UserPermission.TEACHER },
-    { label: '관리자 (기본)', value: UserPermission.ADMIN | UserPermission.TEACHER },
+    // 두 묶음에 2**31 이상 비트가 들어가도 잘리지 않도록 32비트 `|` 대신 BigInt 헬퍼로 합칩니다.
+    { label: '관리자 (기본)', value: addPermission(UserPermission.ADMIN, UserPermission.TEACHER) },
     { label: '권한 없음', value: UserPermission.NONE }
 ]
 
