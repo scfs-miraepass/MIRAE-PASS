@@ -50,6 +50,14 @@ const links = computed(() => {
         })
     }
 
+    if (hasPermission(session.value?.permissions, UserPermission.MANAGE_AUCTION)) {
+        items.push({
+            label: "포인트 경매 관리",
+            icon: 'i-lucide-gavel',
+            to: '/auction'
+        })
+    }
+
     return items
 })
 </script>
