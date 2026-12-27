@@ -1,3 +1,11 @@
+# [1.23.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-27)
+
+
+### Features
+
+* 유저당 1회 한정 포인트 지급 기능 추가 (3,000 · 5,000 고정, GRANT_ONCE_POINT 권한) ([#81](https://github.com/scfs-miraepass/MIRAE-PASS/issues/81)) ([1fb3669](https://github.com/scfs-miraepass/MIRAE-PASS/commit/1fb36693eb00f8a04d2ebe2a38ca74c834fdd483))
+* 포인트 경매(물품 입찰·실시간 순위·데스크탑 중계) 기능 추가 ([#78](https://github.com/scfs-miraepass/MIRAE-PASS/issues/78)) ([531af48](https://github.com/scfs-miraepass/MIRAE-PASS/commit/531af485df8400665a4fcc3889a45708441be4ac)), closes [#80](https://github.com/scfs-miraepass/MIRAE-PASS/issues/80) [#79](https://github.com/scfs-miraepass/MIRAE-PASS/issues/79)
+
 # [1.23.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.22.0...v1.23.0-dev.1) (2026-12-27)
 
 
