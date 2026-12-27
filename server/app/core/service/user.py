@@ -6,6 +6,8 @@ from app.schemas import (
     Events,
     PointHistory,
     PointHistoryType,
+    PointOnceGrants,
+    PointOnceGrantStatus,
     PollOperation,
     PostContent,
     Posts,
@@ -19,6 +21,8 @@ from app.schemas import (
     Karaokes,
 )
 
+from app.schemas.point import POINT_ONCE_AMOUNTS
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, exists, func, select
 
 from ..cache_events import (
@@ -29,7 +33,7 @@ from ..cache_events import (
     on_user_profile_changed,
 )
 from ..core import ServiceCore
-from ..error import Conflict, LimitExceeded
+from ..error import Conflict, LimitExceeded, NotFound
 from ..redis_keys import Keys
 from ..security import get_password_hash
 from ..sessions import revoke_user_sessions
@@ -245,6 +249,83 @@ class User(ServiceCore[Users], _Type):
 
         self.logs.service_point.info(f"포인트 차감 - {self.name}({self.id}) +{amount} (기록 ID {history.id})")
         self._payload = user
+
+    async def get_point_once_grant(self) -> PointOnceGrants | None:
+        """
+        이 유저의 1회 한정 포인트 지급 기록을 가져옵니다.
+
+        Returns:
+            PointOnceGrants | None: 아직 받지 않았으면 None
+        """
+        async with self.session as session:
+            return await session.get(PointOnceGrants, self.id)
+
+    def _point_once_status(self, row: PointOnceGrants | None) -> PointOnceGrantStatus:
+        """1회 한정 지급 기록 행을 응답 모델로 바꿉니다. 기록이 없으면 미지급으로 표시합니다."""
+        return PointOnceGrantStatus(
+            user_id=self.id,
+            granted=row is not None,
+            amount=row.amount if row is not None else None,
+            granted_at=row.created_at if row is not None else None,
+            memo=row.memo if row is not None else None,
+        )
+
+    async def get_point_once_status(self) -> PointOnceGrantStatus:
+        """
+        이 유저의 1회 한정 포인트 지급 여부를 응답 모델로 가져옵니다.
+
+        Returns:
+            PointOnceGrantStatus
+        """
+        return self._point_once_status(await self.get_point_once_grant())
+
+    async def point_grant_once(self, target: User, amount: int, *, memo: str | None = None) -> PointOnceGrantStatus:
+        """
+        대상 유저에게 1회 한정 포인트를 지급합니다. 유저마다 평생 한 번만 지급할 수 있습니다.
+        교사 주간 한도 · 학생 일일 한도 · 지급자 보상은 적용하지 않으며, 누적 포인트(랭킹)에는 반영합니다.
+
+        Args:
+            target: 포인트를 받을 유저
+            amount: 지급할 포인트 (`POINT_ONCE_AMOUNTS` 중 하나)
+            memo: 기록에 남길 메모 (선택)
+
+        Raises:
+            ValueError: 금액이 `POINT_ONCE_AMOUNTS`에 없는 경우 발생합니다.
+            ServiceError.NotFound: 대상 유저가 없는 경우 발생합니다.
+            ServiceError.Conflict: 대상 유저가 이미 지급받은 경우 발생합니다.
+
+        Returns:
+            PointOnceGrantStatus: 지급 후 상태
+        """
+        if amount not in POINT_ONCE_AMOUNTS:
+            raise ValueError(f"1회 한정 지급은 {' · '.join(f'{a:,}' for a in POINT_ONCE_AMOUNTS)} 포인트만 가능합니다.")
+
+        async with self.session as session:
+            # 지급 여부 확인과 기록 추가 사이에 다른 요청이 끼어들지 않도록 대상 유저 행을 잠급니다.
+            # (캐시에서 온 target 대신 잠근 최신 행으로 포인트를 올립니다)
+            locked = await User.get_by_id(target.id, lock=True)
+            if locked is None:
+                raise NotFound("유저를 찾을 수 없습니다.")
+            if await locked.get_point_once_grant() is not None:
+                raise Conflict("이미 1회 한정 포인트를 받은 유저입니다.")
+
+            row = PointOnceGrants(user_id=locked.id, amount=amount, actor_id=self.id, memo=memo)
+            session.add(row)
+            try:
+                await session.flush()
+            except IntegrityError:
+                # 두 요청이 동시에 같은 유저를 처리하면 위의 조회를 둘 다 통과할 수 있다.
+                # 기본 키가 두 번째 INSERT를 막으므로 같은 충돌로 돌려준다.
+                raise Conflict("이미 1회 한정 포인트를 받은 유저입니다.")
+
+            reason = f"{self.name} 선생님" if self.type == UserType.teacher else self.name
+            # 기록 추가와 포인트 지급이 같은 트랜잭션에 묶여, 하나라도 실패하면 모두 롤백됩니다.
+            await locked.point_grant(amount, reason=reason, memo=memo, type=PointHistoryType.once_grant)
+
+        self.logs.service_point.info(
+            f"포인트 1회 지급 - {locked.name}({locked.id}) +{amount} (처리 {self.name}({self.id}))"
+        )
+        return locked._point_once_status(row)
 
     async def get_sticker_count(self, period_start: datetime) -> int:
         """

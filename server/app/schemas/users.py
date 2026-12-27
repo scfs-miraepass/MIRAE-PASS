@@ -147,6 +147,14 @@ class UserPermission(IntFlag):
     - 학생의 이벤트 참여 여부 확인 · 참여 기록
     """
 
+    _GRANT_ONCE_POINT = 2**31
+    GRANT_ONCE_POINT = _GRANT_ONCE_POINT | SEARCH_USER
+    """
+    유저에게 1회 한정 포인트(3,000 · 5,000)를 지급할 권한
+    - 유저마다 평생 한 번만 지급되며, 지급 한도 · 지급자 보상 없이 처리됨
+    - 기본 부여 없음 (관리자가 admin에서 수동으로 부여)
+    """
+
     STUDENT = (
         VIEW_RANK | VIEW_POINT | VIEW_POINT_HISTORY | VIEW_POST | VIEW_KARAOKE | JOIN_KARAOKE | VIEW_STICKER | VIEW_MEAL
     )

@@ -8,9 +8,11 @@ from pydantic import BaseModel, Field
 from sqlmodel import col, func, select
 
 from app.core import LoginDep, ServiceClient
+from app.core.error import Conflict, NotFound
 from app.core.redis_keys import BoundKey, Keys
 from app.schemas.core import SchemaCore
-from app.schemas import PointHistory, PointHistoryType, UserPermission, Users, UserType
+from app.schemas import PointHistory, PointHistoryType, PointOnceGrantStatus, UserPermission, Users, UserType
+from app.schemas.point import POINT_ONCE_AMOUNTS, POINT_ONCE_MEMO_MAX_LENGTH, PointOnceAmount, PointOnceMemoText
 from app.schemas.response import ResponseModel, api_responses
 
 router = APIRouter(prefix="/point", tags=["users", "point"])
@@ -32,6 +34,17 @@ class PointOperation(BaseModel):
     amount: int = Field(..., gt=0, description="처리할 포인트")
     change_type: PointHistoryType | None = Field(None, description="포인트를 처리하는 이유의 종류")
     memo: str | None = Field(None, description="포인트를 처리하는 이유")
+
+
+class PointOnceGrantCreate(BaseModel):
+    target_user_id: int = Field(..., description="포인트를 받을 유저의 고유 ID")
+    amount: PointOnceAmount = Field(
+        ..., description=f"지급할 포인트 ({' 또는 '.join(str(a) for a in POINT_ONCE_AMOUNTS)}만 가능)"
+    )
+    memo: PointOnceMemoText = Field(
+        None,
+        description=f"기록에 남길 메모 (선택, 앞뒤 공백 제외 최대 {POINT_ONCE_MEMO_MAX_LENGTH}자. 비어 있으면 저장하지 않음)",
+    )
 
 
 class GetLimitResponse(BaseModel):
@@ -578,6 +591,78 @@ async def get_teacher_ranking(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission denied.")
 
     return await _get_ranking(UserType.teacher, RankingPeriod.total, response, limit, offset)
+
+
+@router.get(
+    "/once/{target_user_id}",
+    operation_id="get_point_once_grant",
+    response_model=ResponseModel[PointOnceGrantStatus],
+    responses=api_responses(
+        {
+            200: "지급 여부 조회 성공",
+            401: "세션이 만료되었거나 유효하지 않음",
+            403: "권한이 없음",
+            404: "유저를 찾을 수 없음",
+        }
+    ),
+    status_code=status.HTTP_200_OK,
+    summary="1회 한정 포인트 지급 여부",
+    description="특정 유저가 1회 한정 포인트를 이미 받았는지 확인합니다.",
+)
+async def get_point_once_grant(target_user_id: int, auth_data: LoginDep):
+    user, _ = auth_data
+    if not user.has_permission(UserPermission.GRANT_ONCE_POINT):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="1회 한정 포인트를 지급할 권한이 없습니다.")
+
+    target = await client.get_user(target_user_id, cache=True)
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="유저를 찾을 수 없습니다.")
+
+    return ResponseModel(success=True, data=await target.get_point_once_status())
+
+
+@router.post(
+    "/once",
+    operation_id="create_point_once_grant",
+    response_model=ResponseModel[PointOnceGrantStatus],
+    responses=api_responses(
+        {
+            201: "지급 성공",
+            400: "지급할 수 없는 금액",
+            401: "세션이 만료되었거나 유효하지 않음",
+            403: "권한이 없음",
+            404: "유저를 찾을 수 없음",
+            409: "이미 1회 한정 포인트를 받은 유저",
+        }
+    ),
+    status_code=status.HTTP_201_CREATED,
+    summary="1회 한정 포인트 지급",
+    description=(
+        "특정 유저에게 1회 한정 포인트를 지급합니다. 유저마다 평생 한 번만 지급할 수 있으며, "
+        f"금액은 {' 또는 '.join(f'{a:,}' for a in POINT_ONCE_AMOUNTS)} 포인트로 고정됩니다. "
+        "교사 주간 한도 · 학생 일일 한도 · 지급자 보상은 적용되지 않고, 누적 포인트(랭킹)에는 반영됩니다."
+    ),
+)
+async def create_point_once_grant(operation: PointOnceGrantCreate, auth_data: LoginDep):
+    user, _ = auth_data
+    if not user.has_permission(UserPermission.GRANT_ONCE_POINT):
+        client.logs.service_point.warning(f"Unauthorized once-grant attempt. UserID: {user.id}, Role: {user.type}")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="1회 한정 포인트를 지급할 권한이 없습니다.")
+
+    target = await client.get_user(operation.target_user_id, cache=True)
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="유저를 찾을 수 없습니다.")
+
+    try:
+        result = await user.point_grant_once(target, operation.amount, memo=operation.memo)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except NotFound as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except Conflict as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+
+    return ResponseModel(success=True, data=result)
 
 
 @router.get(
