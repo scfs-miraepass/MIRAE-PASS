@@ -65,7 +65,8 @@ const permissionList = [
 const presetPermissions = [
     { label: '학생 (기본)', value: UserPermission.STUDENT },
     { label: '교사 (기본)', value: UserPermission.TEACHER },
-    { label: '관리자 (기본)', value: UserPermission.ADMIN | UserPermission.TEACHER },
+    // 두 묶음에 2**31 이상 비트가 들어가도 잘리지 않도록 32비트 `|` 대신 BigInt 헬퍼로 합칩니다.
+    { label: '관리자 (기본)', value: addPermission(UserPermission.ADMIN, UserPermission.TEACHER) },
     { label: '권한 없음', value: UserPermission.NONE }
 ]
 
@@ -153,11 +154,12 @@ const onSubmit = async () => {
                             <div>
                                 <UCheckbox
                                     :label="perm.label"
-                                    :model-value="(form.permissions & perm.value) === perm.value"
+                                    :model-value="hasPermission(form.permissions, perm.value)"
                                     @update:model-value="(checked: boolean | 'indeterminate') => {
                                         if (typeof checked != 'boolean') return
-                                        if (checked) form.permissions |= perm.value
-                                        else form.permissions &= ~perm.value
+                                        // 2**31 이상 비트가 있어 32비트 `|=`, `&= ~` 대신 BigInt 헬퍼를 사용합니다.
+                                        if (checked) form.permissions = addPermission(form.permissions, perm.value)
+                                        else form.permissions = removePermission(form.permissions, perm.value)
                                     }"
                                     :ui="{
                                         root: 'cursor-pointer',
