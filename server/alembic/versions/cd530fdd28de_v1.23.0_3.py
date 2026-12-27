@@ -1,4 +1,4 @@
-"""v1.23.0 (포인트 경매 테이블 추가, 경매 보기 · 입찰 · 관리 권한 부여)
+"""v1.23.0 #3 (포인트 경매 테이블 추가, 경매 보기 · 입찰 · 관리 권한 부여)
 
 Revision ID: cd530fdd28de
 Revises: 3a7bb44b1e61
@@ -66,7 +66,13 @@ OLD_HISTORY_TYPES = (
 NEW_HISTORY_TYPES = (*OLD_HISTORY_TYPES, "auction_win")
 
 
-def _update_permissions(conn, where, *, grant: UserPermission | None = None, revoke: UserPermission | None = None):
+def _update_permissions(
+    conn,
+    where,
+    *,
+    grant: UserPermission | None = None,
+    revoke: UserPermission | None = None,
+):
     rows = conn.execute(sa.select(users.c.id, users.c.permissions).where(where)).all()
     for user_id, permissions in rows:
         perm = UserPermission(permissions)
@@ -94,7 +100,9 @@ def _migrate_auction_permissions(*, grant: bool):
     if grant:
         n_member = _update_permissions(conn, member_where, grant=UserPermission.JOIN_AUCTION)
         n_admin = _update_permissions(
-            conn, admin_where, grant=UserPermission.MANAGE_AUCTION | UserPermission.VIEW_AUCTION
+            conn,
+            admin_where,
+            grant=UserPermission.MANAGE_AUCTION | UserPermission.VIEW_AUCTION,
         )
     else:
         revoke = UserPermission.JOIN_AUCTION | UserPermission.MANAGE_AUCTION
@@ -117,7 +125,12 @@ def upgrade() -> None:
         sa.Column("min_increment", sa.Integer(), nullable=False),
         sa.Column("winner_id", sa.Integer(), nullable=True),
         sa.Column("winning_amount", sa.Integer(), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=True,
+        ),
         sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("closed_at", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(["winner_id"], ["users.id"], ondelete="SET NULL"),
@@ -130,13 +143,23 @@ def upgrade() -> None:
         sa.Column("auction_id", sa.Integer(), nullable=False),
         sa.Column("bidder_id", sa.Integer(), nullable=False),
         sa.Column("amount", sa.Integer(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=True,
+        ),
         sa.ForeignKeyConstraint(["auction_id"], ["auction.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["bidder_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(op.f("ix_auction_bid_auction_id"), "auction_bid", ["auction_id"], unique=False)
-    op.create_index("ix_auction_bid_auction_id_amount", "auction_bid", ["auction_id", "amount"], unique=False)
+    op.create_index(
+        "ix_auction_bid_auction_id_amount",
+        "auction_bid",
+        ["auction_id", "amount"],
+        unique=False,
+    )
     op.create_index(op.f("ix_auction_bid_bidder_id"), "auction_bid", ["bidder_id"], unique=False)
 
     # 포인트 기록 종류에 낙찰(auction_win) 추가
