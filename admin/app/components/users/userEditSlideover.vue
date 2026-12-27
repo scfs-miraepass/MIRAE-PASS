@@ -153,11 +153,12 @@ const onSubmit = async () => {
                             <div>
                                 <UCheckbox
                                     :label="perm.label"
-                                    :model-value="(form.permissions & perm.value) === perm.value"
+                                    :model-value="hasPermission(form.permissions, perm.value)"
                                     @update:model-value="(checked: boolean | 'indeterminate') => {
                                         if (typeof checked != 'boolean') return
-                                        if (checked) form.permissions |= perm.value
-                                        else form.permissions &= ~perm.value
+                                        // 2**31 이상 비트가 있어 32비트 `|=`, `&= ~` 대신 BigInt 헬퍼를 사용합니다.
+                                        if (checked) form.permissions = addPermission(form.permissions, perm.value)
+                                        else form.permissions = removePermission(form.permissions, perm.value)
                                     }"
                                     :ui="{
                                         root: 'cursor-pointer',

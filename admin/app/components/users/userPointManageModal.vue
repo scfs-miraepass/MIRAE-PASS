@@ -8,8 +8,8 @@ const props = defineProps<{
 
 const session = useSession()
 
-const canGrant = computed(() => ((session.value?.permissions || 0) & UserPermission._GRANT_POINT) === UserPermission._GRANT_POINT)
-const canDeduct = computed(() => ((session.value?.permissions || 0) & UserPermission._DEDUCT_POINT) === UserPermission._DEDUCT_POINT)
+const canGrant = computed(() => hasPermission(session.value?.permissions, UserPermission._GRANT_POINT))
+const canDeduct = computed(() => hasPermission(session.value?.permissions, UserPermission._DEDUCT_POINT))
 
 const typeOptions = computed(() => {
     const options = []

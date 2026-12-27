@@ -34,8 +34,8 @@ const searchUsers = ref<User[] | undefined>(undefined)
 let searchTimeout: NodeJS.Timeout | null = null
 const isPointManageModalOpen = ref(false)
 
-const canGrantPoint = computed(() => ((session.value?.permissions || 0) & UserPermission._GRANT_POINT) === UserPermission._GRANT_POINT)
-const canDeductPoint = computed(() => ((session.value?.permissions || 0) & UserPermission._DEDUCT_POINT) === UserPermission._DEDUCT_POINT)
+const canGrantPoint = computed(() => hasPermission(session.value?.permissions, UserPermission._GRANT_POINT))
+const canDeductPoint = computed(() => hasPermission(session.value?.permissions, UserPermission._DEDUCT_POINT))
 const canManagePoint = computed(() => canGrantPoint.value || canDeductPoint.value)
 // admin의 hasPermission은 OR 조건이 없어 두 권한을 따로 확인
 const canGiveSticker = computed(() =>
