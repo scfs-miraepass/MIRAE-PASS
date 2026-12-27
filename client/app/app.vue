@@ -10,6 +10,13 @@ let showLoadingTimeout: ReturnType<typeof setTimeout> | undefined;
 const isKakao = computed<boolean>(() =>  /kakaotalk/i.test(userAgent || ''))
 
 const config = useRuntimeConfig()
+const route = useRoute()
+
+// 포인트 경매 중계(전광판) 화면과 거기서 넘어온 로그인 페이지는 데스크탑 브라우저 · PWA 미설치 상태에서도 열 수 있어야 한다.
+// (프로젝터에 띄우는 용도) 그 밖의 페이지는 기존대로 모바일 · PWA에서만 보여준다.
+const allowDesktop = computed(() =>
+    route.meta.allowDesktop === true || (route.path.startsWith('/login') && isAuctionLivePath(route.query.redirect))
+)
 
 useHead({
     script: [
@@ -84,7 +91,7 @@ const isMacIpad = computed<boolean>(() => {
         <div>
             <div
                 class="w-screen min-h-screen flex items-center justify-center"
-                v-if="!$device.isMobileOrTablet && !isMacIpad && !_load && !isDev"
+                v-if="!$device.isMobileOrTablet && !isMacIpad && !_load && !isDev && !allowDesktop"
             >
                 <p class="text-p1">모바일 전용 서비스입니다! 모바일 기기에서 접속해주세요.</p>
             </div>
@@ -95,7 +102,7 @@ const isMacIpad = computed<boolean>(() => {
                         새로고침
                     </UButton>
                 </div>
-                <div class="w-dvw h-dvh flex flex-col items-center justify-center pwa-only-error p-7" v-if="isPwaReady && !isDev">
+                <div class="w-dvw h-dvh flex flex-col items-center justify-center pwa-only-error p-7" v-if="isPwaReady && !isDev && !allowDesktop">
                     <div class="flex flex-col items-center justify-center">
                         <p class="text-p1">미래패스 앱 설치 안내</p>
 
@@ -167,7 +174,7 @@ const isMacIpad = computed<boolean>(() => {
                     </div>
                 </div>
                 <NuxtLoadingIndicator color="var(--ui-primary)" errorColor="var(--ui-error)" class="ease-[cubic-bezier(0,0.71,0.2,1.01)]" :class="{ 'opacity-0!': !showLoading }" />
-                <div :class="[isDev? 'block!':'pwa-only-content']" ref="scope">
+                <div :class="[isDev || allowDesktop ? 'block!' : 'pwa-only-content']" ref="scope">
                     <NuxtLayout>
                         <NuxtPage />
                     </NuxtLayout>

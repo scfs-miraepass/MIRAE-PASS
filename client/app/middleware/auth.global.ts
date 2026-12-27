@@ -27,7 +27,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 const req = await fetchSession();
                 if (req.error && !to.path.startsWith("/login")) {
                     authLog("갱신 실패, 로그인 페이지으로 이동시킵니다.");
-                    return navigateTo("/login", { replace: true });
+                    return navigateTo(loginPathFor(to.path), { replace: true });
                 }
             } else {
                 authLog("캐시와 세션이 유효함.");
@@ -37,7 +37,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 authLog(
                     "이미 세션이 존재합니다. 메인 페이지으로 이동시킵니다.",
                 );
-                return navigateTo("/");
+                return navigateTo(loginRedirectTarget(to.query.redirect));
             }
             authLog(
                 `통과. ${(LOGIN_CACHE_TTL - (now - lastFetched.value)) / 1000}초 후 만료됨.`,
@@ -65,7 +65,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 authLog(
                     "이미 세션이 존재합니다. 메인 페이지으로 이동시킵니다.",
                 );
-                return navigateTo("/");
+                return navigateTo(loginRedirectTarget(to.query.redirect));
             }
             authLog("로그인 페이지 통과");
             return;
@@ -73,7 +73,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
         if (req.error) {
             authLog("세션 없습니다. 로그인 페이지으로 이동시킵니다.");
-            return navigateTo("/login", { replace: true });
+            // 포인트 경매 중계 화면은 데스크탑에서 로그인 후 다시 돌아와야 하므로 경로를 남긴다.
+            return navigateTo(loginPathFor(to.path), { replace: true });
         }
 
         authLog("세션 확인 완료");
