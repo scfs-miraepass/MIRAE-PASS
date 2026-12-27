@@ -4,7 +4,7 @@ from typing import Any, cast
 from hangulpy import get_chosung_string, split_hangul_string
 from pydantic import ConfigDict, GetJsonSchemaHandler, field_serializer
 from pydantic_core import core_schema
-from sqlalchemy import Connection, event, insert
+from sqlalchemy import BigInteger, Connection, event, insert
 from sqlmodel import Field, Relationship, SQLModel, delete
 from functools import reduce
 from operator import or_
@@ -27,6 +27,12 @@ class UserPermission(IntFlag):
     유저 권한 IntFlag.
     작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.
     예) 포인트 관리 -> MANAGE_POINT
+
+    사용할 수 있는 비트는 2**0 ~ 2**52 입니다.
+    - DB 컬럼(`users.permissions`)은 BIGINT이지만, 권한 값은 JSON 숫자로 프런트엔드에 전달되므로
+      JS `Number.MAX_SAFE_INTEGER`(2**53 - 1)를 넘으면 정확하게 표현되지 않습니다.
+    - 프런트엔드는 32비트 비트 연산(`&`, `|`) 대신 BigInt 기반 헬퍼(`hasPermission` 등)로 판정합니다.
+    - 2**53 이상 비트를 정의하면 모듈 끝의 검사에서 import 시점에 실패합니다.
     """
 
     NONE = 0
@@ -218,7 +224,8 @@ class User(SQLModel):
     point: int = Field(0, description="보유 포인트")
     total_point: int = Field(0, description="누적 포인트")
 
-    permissions: int = Field(UserPermission.NONE.value, description="사용자 권한")
+    # 2**31 이상 비트도 저장할 수 있도록 BIGINT를 사용합니다. (MySQL INT는 32비트 부호 있는 정수)
+    permissions: int = Field(UserPermission.NONE.value, sa_type=BigInteger, description="사용자 권한")
 
     history_type: PointHistoryType | None = Field(None, description="해당 유저가 포인트 지급/차감시 포인트 기록 타입")
 
@@ -316,6 +323,5 @@ def user_search_update(mapper, connection: Connection, target: Users):
         )
 
 
-a = 0
-for i in UserPermission.__members__.values():
-    a |= i
+# 권한 값은 JSON 숫자로 프런트엔드에 전달되므로 JS가 정확히 표현할 수 있는 범위(2**53 미만)를 넘는 비트는 정의할 수 없습니다.
+assert UserPermission.ALL < 2**53, "UserPermission 비트는 2**52까지만 사용할 수 있습니다. (JS Number.MAX_SAFE_INTEGER)"
