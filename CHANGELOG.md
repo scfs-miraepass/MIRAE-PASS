@@ -1,3 +1,15 @@
+# [1.23.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.22.0...v1.23.0-dev.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* 권한 비트를 32비트 넘게 쓸 수 있도록 저장 타입(BIGINT)과 프런트 판정(BigInt) 변경 ([#80](https://github.com/scfs-miraepass/MIRAE-PASS/issues/80)) ([8713ced](https://github.com/scfs-miraepass/MIRAE-PASS/commit/8713ced9984436cc3981014ae4a7c3b2815eec6b)), closes [#79](https://github.com/scfs-miraepass/MIRAE-PASS/issues/79)
+
+
+### Features
+
+* 앱 알림 추가 ([#47](https://github.com/scfs-miraepass/MIRAE-PASS/issues/47)) ([9ab277c](https://github.com/scfs-miraepass/MIRAE-PASS/commit/9ab277caa124232f877e92ed63d3accee84ce0c7)), closes [#74](https://github.com/scfs-miraepass/MIRAE-PASS/issues/74) [#75](https://github.com/scfs-miraepass/MIRAE-PASS/issues/75)
+
 # [1.22.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.21.0...v1.22.0) (2026-12-14)
 
 
