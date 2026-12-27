@@ -167,6 +167,31 @@ async def on_karaoke_deleted(karaoke_id: int, _date: date):
     await RedisCore.bump_version(Keys.Karaoke.VERSION(date="all"))  # 전체 목록 캐시도 무효화
 
 
+# ---------- 포인트 경매 ----------
+
+
+async def on_auction_changed(auction_id: int):
+    """경매 물품의 설정 · 상태 · 낙찰자가 변경되거나 새로 등록된 경우 호출"""
+    await RedisCore.delete(Keys.Auction.ITEM(auction_id=auction_id), Keys.Auction.COUNT())
+    await RedisCore.bump_version(Keys.Auction.VERSION())
+
+
+async def on_auction_bid(auction_id: int):
+    """새 입찰로 최고가와 순위가 변경된 경우 호출"""
+    await RedisCore.delete(Keys.Auction.ITEM(auction_id=auction_id), Keys.Auction.RANKING(auction_id=auction_id))
+    await RedisCore.bump_version(Keys.Auction.VERSION())
+
+
+async def on_auction_deleted(auction_id: int):
+    """경매 물품이 삭제된 경우 호출"""
+    await RedisCore.delete(
+        Keys.Auction.ITEM(auction_id=auction_id),
+        Keys.Auction.RANKING(auction_id=auction_id),
+        Keys.Auction.COUNT(),
+    )
+    await RedisCore.bump_version(Keys.Auction.VERSION())
+
+
 async def on_party_changed(party_id: int):
     """파티 데이터(해산 여부 등)가 변경된 경우"""
     await RedisCore.delete(Keys.Karaoke.PARTY(party_id=party_id))

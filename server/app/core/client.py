@@ -4,7 +4,7 @@ from app.schemas import MealInfo, Posts
 
 from .core import BaseCore
 from .redis_keys import Keys
-from .service import Event, History, Karaoke, Meal, Post, Sticker, User
+from .service import Auction, Event, History, Karaoke, Meal, Post, Sticker, User
 
 
 class ServiceClient(BaseCore):
@@ -133,6 +133,24 @@ class ServiceClient(BaseCore):
             Karaoke | None
         """
         return await Karaoke.get_by_id(karaoke_id=_id, cache=cache, save_cache=save_cache, lock=lock)
+
+    @staticmethod
+    async def get_auction(
+        _id: int, /, *, cache: bool = False, save_cache: bool = True, lock: bool = False
+    ) -> Auction | None:
+        """
+        ID를 이용해 포인트 경매 물품을 가져옵니다.
+
+        Args:
+            _id: 경매 물품 ID
+            cache: 캐시 사용 여부 (lock이 True 일경우 무시됨)
+            save_cache: 가져온 후 캐시를 저장 여부
+            lock: 조회후 Row-level Lock를 설정 여부
+
+        Returns:
+            Auction | None
+        """
+        return await Auction.get_by_id(auction_id=_id, cache=cache, save_cache=save_cache, lock=lock)
 
     @staticmethod
     async def get_sticker(

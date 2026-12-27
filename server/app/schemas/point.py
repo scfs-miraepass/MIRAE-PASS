@@ -23,6 +23,7 @@ class PointHistoryType(StrEnum):
     stamp_bonus = "stamp_bonus"  # 스탬프 보너스
     karaoke_bid = "karaoke_bid"  # 노래방 예약 입찰
     karaoke_cancel = "karaoke_cancel"  # 노래방 예약 취소
+    auction_win = "auction_win"  # 포인트 경매 낙찰
 
 
 class PointHistory(SQLModel, table=True):

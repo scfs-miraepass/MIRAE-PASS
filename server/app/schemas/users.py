@@ -141,8 +141,32 @@ class UserPermission(IntFlag):
     - 학생의 이벤트 참여 여부 확인 · 참여 기록
     """
 
+    # 2**28 ~ 2**30이 마지막으로 쓸 수 있는 비트입니다. 프런트엔드가 권한을 32비트 정수 비트 연산(`&`)으로
+    # 확인하므로 2**31 이상은 부호 비트와 겹쳐 올바르게 판정되지 않습니다. 새 권한이 더 필요하면 저장 방식을 먼저 바꿔야 합니다.
+    VIEW_AUCTION = 2**28
+    """포인트 경매 물품 목록 · 실시간 순위 · 중계 화면을 볼 수 있는 권한 (기본: 학생, 교사, 관리자)"""
+
+    _JOIN_AUCTION = 2**29
+    JOIN_AUCTION = _JOIN_AUCTION | VIEW_AUCTION
+    """포인트 경매에 입찰할 수 있는 권한 (보기 포함, 기본: 학생, 교사)"""
+
+    MANAGE_AUCTION = 2**30
+    """
+    포인트 경매 관리 권한 (기본: 관리자)
+    - 물품 등록 · 설정 변경 · 삭제
+    - 경매 시작 · 종료(낙찰) · 취소
+    """
+
     STUDENT = (
-        VIEW_RANK | VIEW_POINT | VIEW_POINT_HISTORY | VIEW_POST | VIEW_KARAOKE | JOIN_KARAOKE | VIEW_STICKER | VIEW_MEAL
+        VIEW_RANK
+        | VIEW_POINT
+        | VIEW_POINT_HISTORY
+        | VIEW_POST
+        | VIEW_KARAOKE
+        | JOIN_KARAOKE
+        | VIEW_STICKER
+        | VIEW_MEAL
+        | JOIN_AUCTION
     )
     TEACHER = (
         GRANT_POINT
@@ -158,6 +182,7 @@ class UserPermission(IntFlag):
         | GIVE_CLASS_STICKER
         | VIEW_MEAL
         | MANAGE_EVENT
+        | JOIN_AUCTION
     )
     ADMIN = (
         MANAGE_USER
@@ -169,6 +194,8 @@ class UserPermission(IntFlag):
         | VIEW_STICKER
         | SEND_NOTIFICATION
         | MANAGE_EVENT
+        | MANAGE_AUCTION
+        | VIEW_AUCTION
     )
     # 클래스 본문의 locals()에는 `__firstlineno__`(클래스 정의 줄 번호, int) 같은 dunder 값도 들어 있어,
     # 그대로 합치면 줄 번호의 비트가 권한으로 섞이므로 제외합니다.
