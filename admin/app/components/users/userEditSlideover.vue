@@ -60,6 +60,7 @@ const permissionList = [
     { label: '알림 보내기', value: UserPermission._SEND_NOTIFICATION, description: '대상을 골라 앱 알림을 보낼 수 있는 권한 (대상 검색에 유저 검색 권한 필요)' },
     { label: '급식 보기', value: UserPermission.VIEW_MEAL, description: '학교 급식(아침·점심·저녁) 식단을 열람할 수 있는 권한' },
     { label: '이벤트 방명록 관리', value: UserPermission._MANAGE_EVENT, description: '이벤트 방명록을 만들고 지우며, 학생의 참여 여부를 확인하고 기록할 수 있는 권한' },
+    { label: '포인트 1회 지급', value: UserPermission._GRANT_ONCE_POINT, description: '유저마다 평생 한 번만 받을 수 있는 1회 한정 포인트(3,000 · 5,000)를 지급할 수 있는 권한. 지급 한도와 무관하며 기본 부여되지 않습니다. (대상 검색에 유저 검색 권한 필요)' },
 ]
 
 const presetPermissions = [
