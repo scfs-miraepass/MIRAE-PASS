@@ -360,10 +360,12 @@ class Auction(ServiceCore[Auctions], _Type):
         Raises:
             ValueError: 낙찰이 완료되어 포인트가 차감된 경매인 경우 발생합니다. (기록 보존)
         """
-        if self.status == AuctionStatus.CLOSED and self.winner_id is not None:
-            raise ValueError("낙찰이 완료된 경매는 삭제할 수 없습니다.")
-
         async with self.session as session:
+            # 확인과 삭제 사이에 종료(낙찰) 요청이 끼어들면 포인트는 차감됐는데 기록만 사라질 수 있으므로,
+            # 행을 잠근 뒤 최신 상태로 다시 확인하고 같은 트랜잭션 안에서 지운다.
+            auction = await self._lock_row()
+            if auction.status == AuctionStatus.CLOSED and auction.winner_id is not None:
+                raise ValueError("낙찰이 완료된 경매는 삭제할 수 없습니다.")
             await session.execute(delete(Auctions).where(col(Auctions.id) == self.id))
 
         await on_auction_deleted(self.id)

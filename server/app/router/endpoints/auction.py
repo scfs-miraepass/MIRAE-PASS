@@ -421,21 +421,38 @@ async def auction_websocket(websocket: WebSocket, auth_data: LoginDep, auction_i
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
-    # 연결 직후 현재 상태를 한 번 보내 화면이 바로 채워지도록 한다.
-    await websocket.send_json(
-        AuctionSubData(type="auction", data=(await auction.to_response()).model_dump(mode="json")).model_dump()
-    )
-    await websocket.send_json(
-        AuctionSubData(type="ranking", data=(await auction.get_ranking()).model_dump(mode="json")).model_dump()
-    )
+    # 초기 상태를 보내는 동안 들어온 입찰 · 설정 변경을 놓치지 않도록 구독을 먼저 열고,
+    # 초기 전송이 끝날 때까지 받은 메시지는 버퍼에 모아 두었다가 그 뒤에 순서대로 전달한다.
+    # (초기 상태보다 먼저 보내면 더 오래된 초기 상태가 최신 메시지를 덮어쓴다)
+    initial_sent = False
+    buffered: list[AuctionSubData] = []
 
     async def redis_callback(data: SubscribeObject[AuctionSubData]):
         if data.type != "message":
+            return
+        if not initial_sent:
+            buffered.append(data.data)
             return
         await websocket.send_json(data.data.model_dump(mode="json"))
 
     listener_task, pubsub = await auction.subscribe(redis_callback)
     try:
+        # 연결 직후 현재 상태를 한 번 보내 화면이 바로 채워지도록 한다. (캐시 대신 최신 값)
+        await websocket.send_json(
+            AuctionSubData(
+                type="auction", data=(await auction.to_response(cache=False)).model_dump(mode="json")
+            ).model_dump()
+        )
+        await websocket.send_json(
+            AuctionSubData(
+                type="ranking", data=(await auction.get_ranking(cache=False)).model_dump(mode="json")
+            ).model_dump()
+        )
+        initial_sent = True
+        for message in buffered:
+            await websocket.send_json(message.model_dump(mode="json"))
+        buffered.clear()
+
         while True:
             # 클라이언트가 보내는 메시지는 사용하지 않지만, 연결 종료를 감지하기 위해 계속 받는다.
             await websocket.receive_text()
