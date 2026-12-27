@@ -81,6 +81,291 @@ export type AdminUserUpdateRequest = {
 };
 
 /**
+ * AuctionBidCreate
+ */
+export type AuctionBidCreate = {
+    /**
+     * Amount
+     *
+     * 입찰 금액
+     */
+    amount: number;
+};
+
+/**
+ * AuctionBids
+ *
+ * 경매 입찰 기록 (추가 전용).
+ *
+ * 입찰은 항상 현재 최고가보다 높아야 하므로, 유저별 마지막 행이 그 유저의 최고 입찰이다.
+ */
+export type AuctionBids = {
+    /**
+     * Id
+     *
+     * 고유 ID
+     */
+    id?: number | null;
+    /**
+     * Auction Id
+     *
+     * 경매의 고유 ID
+     */
+    auction_id: number;
+    /**
+     * Bidder Id
+     *
+     * 입찰한 유저의 고유 ID
+     */
+    bidder_id: number;
+    /**
+     * Amount
+     *
+     * 입찰 금액
+     */
+    amount: number;
+    /**
+     * Created At
+     *
+     * 입찰 시각
+     */
+    created_at?: Date;
+};
+
+/**
+ * AuctionCreate
+ */
+export type AuctionCreate = {
+    /**
+     * Name
+     *
+     * 물품 이름 (앞뒤 공백 제외 1~50자)
+     */
+    name: string;
+    /**
+     * Description
+     *
+     * 물품 설명 (선택, 앞뒤 공백 제외 최대 200자)
+     */
+    description?: string | null;
+    /**
+     * Start Price
+     *
+     * 시작 가격 (첫 입찰은 이 금액 이상)
+     */
+    start_price?: number;
+    /**
+     * Min Increment
+     *
+     * 최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)
+     */
+    min_increment?: number;
+};
+
+/**
+ * AuctionRanking
+ *
+ * 경매 실시간 순위. 입찰한 모든 유저를 금액 내림차순으로 담는다.
+ */
+export type AuctionRanking = {
+    /**
+     * Auction Id
+     *
+     * 경매의 고유 ID
+     */
+    auction_id: number;
+    /**
+     * Highest Bid
+     *
+     * 현재 최고 입찰가 (입찰이 없으면 null)
+     */
+    highest_bid: number | null;
+    /**
+     * Bid Count
+     *
+     * 입찰에 참여한 유저 수
+     */
+    bid_count: number;
+    /**
+     * Ranking
+     *
+     * 금액 내림차순 순위
+     */
+    ranking: Array<AuctionRankingItem>;
+};
+
+/**
+ * AuctionRankingItem
+ *
+ * 순위 한 줄. 유저별 마지막(최고) 입찰 하나를 나타낸다.
+ */
+export type AuctionRankingItem = {
+    /**
+     * Rank
+     *
+     * 순위 (1부터)
+     */
+    rank: number;
+    /**
+     * Amount
+     *
+     * 입찰 금액
+     */
+    amount: number;
+    /**
+     * Created At
+     *
+     * 입찰 시각
+     */
+    created_at: Date;
+    /**
+     * Bidder Id
+     *
+     * 입찰한 유저의 고유 ID
+     */
+    bidder_id: number;
+    /**
+     * 입찰한 유저 요약 (삭제된 유저면 null)
+     */
+    bidder: UserSummary | null;
+};
+
+/**
+ * AuctionResponse
+ *
+ * 경매 조회 응답. 테이블 필드에 현재 최고가·입찰 수·낙찰자 요약을 더한다.
+ */
+export type AuctionResponse = {
+    /**
+     * Id
+     *
+     * 고유 ID
+     */
+    id: number | null;
+    /**
+     * Name
+     *
+     * 물품 이름
+     */
+    name: string;
+    /**
+     * Description
+     *
+     * 물품 설명
+     */
+    description: string | null;
+    /**
+     * 경매 상태
+     */
+    status: AuctionStatus;
+    /**
+     * Start Price
+     *
+     * 시작 가격 (첫 입찰은 이 금액 이상)
+     */
+    start_price: number;
+    /**
+     * Min Increment
+     *
+     * 최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)
+     */
+    min_increment: number;
+    /**
+     * Winner Id
+     *
+     * 낙찰자의 고유 ID (유찰이거나 종료 전이면 null)
+     */
+    winner_id: number | null;
+    /**
+     * Winning Amount
+     *
+     * 낙찰 금액 (유찰이거나 종료 전이면 null)
+     */
+    winning_amount: number | null;
+    /**
+     * Created At
+     *
+     * 등록 시각
+     */
+    created_at: Date;
+    /**
+     * Started At
+     *
+     * 경매 시작 시각
+     */
+    started_at: Date | null;
+    /**
+     * Closed At
+     *
+     * 경매 종료·취소 시각
+     */
+    closed_at: Date | null;
+    /**
+     * Highest Bid
+     *
+     * 현재 최고 입찰가 (입찰이 없으면 null)
+     */
+    highest_bid: number | null;
+    /**
+     * Bid Count
+     *
+     * 입찰에 참여한 유저 수
+     */
+    bid_count: number;
+    /**
+     * 낙찰자 요약 (유찰이거나 종료 전이면 null)
+     */
+    winner: UserSummary | null;
+};
+
+/**
+ * AuctionStatus
+ */
+export const AuctionStatus = {
+    PENDING: 'Pending',
+    IN_PROGRESS: 'In_Progress',
+    CLOSED: 'Closed',
+    CANCELLED: 'Cancelled'
+} as const;
+
+/**
+ * AuctionStatus
+ */
+export type AuctionStatus = typeof AuctionStatus[keyof typeof AuctionStatus];
+
+/**
+ * AuctionUpdate
+ *
+ * 설정 변경 요청. 보낸 필드만 바뀝니다. `description`에 빈 문자열을 보내면 설명을 지웁니다.
+ */
+export type AuctionUpdate = {
+    /**
+     * Name
+     *
+     * 물품 이름 (앞뒤 공백 제외 1~50자, 생략하면 유지)
+     */
+    name?: string | null;
+    /**
+     * Description
+     *
+     * 물품 설명 (최대 200자, 생략하면 유지, 빈 문자열이면 지움)
+     */
+    description?: string | null;
+    /**
+     * Start Price
+     *
+     * 시작 가격 (생략하면 유지)
+     */
+    start_price?: number | null;
+    /**
+     * Min Increment
+     *
+     * 최소 변동 가격 (생략하면 유지)
+     */
+    min_increment?: number | null;
+};
+
+/**
  * ChangePasswordForm
  */
 export type ChangePasswordForm = {
@@ -852,7 +1137,8 @@ export const PointHistoryType = {
     STAMP: 'stamp',
     STAMP_BONUS: 'stamp_bonus',
     KARAOKE_BID: 'karaoke_bid',
-    KARAOKE_CANCEL: 'karaoke_cancel'
+    KARAOKE_CANCEL: 'karaoke_cancel',
+    AUCTION_WIN: 'auction_win'
 } as const;
 
 /**
@@ -1251,6 +1537,48 @@ export type RankingResponse = {
 };
 
 /**
+ * ResponseModel[AuctionBids]
+ */
+export type ResponseModelAuctionBids = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: AuctionBids;
+};
+
+/**
+ * ResponseModel[AuctionRanking]
+ */
+export type ResponseModelAuctionRanking = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: AuctionRanking;
+};
+
+/**
+ * ResponseModel[AuctionResponse]
+ */
+export type ResponseModelAuctionResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: AuctionResponse;
+};
+
+/**
  * ResponseModel[EventParticipationStatus]
  */
 export type ResponseModelEventParticipationStatus = {
@@ -1560,6 +1888,22 @@ export type ResponseModelInt = {
      * 응답 데이터
      */
     data: number;
+};
+
+/**
+ * ResponseModel[list[AuctionResponse]]
+ */
+export type ResponseModelListAuctionResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * Data
+     *
+     * 응답 데이터
+     */
+    data: Array<AuctionResponse>;
 };
 
 /**
@@ -2502,21 +2846,37 @@ export const UserPermission = {
      */
     MANAGE_EVENT: 134348800,
     /**
+     * VIEW_AUCTION
+     */
+    VIEW_AUCTION: 268435456,
+    /**
+     * _JOIN_AUCTION
+     */
+    _JOIN_AUCTION: 536870912,
+    /**
+     * JOIN_AUCTION
+     */
+    JOIN_AUCTION: 805306368,
+    /**
+     * MANAGE_AUCTION
+     */
+    MANAGE_AUCTION: 1073741824,
+    /**
      * STUDENT
      */
-    STUDENT: 39207360,
+    STUDENT: 844513728,
     /**
      * TEACHER
      */
-    TEACHER: 190237122,
+    TEACHER: 995543490,
     /**
      * ADMIN
      */
-    ADMIN: 215623168,
+    ADMIN: 1557800448,
     /**
      * ALL
      */
-    ALL: 268365799
+    ALL: 2147413991
 } as const;
 
 /**
@@ -5647,3 +6007,446 @@ export type GetEventParticipationResponses = {
 };
 
 export type GetEventParticipationResponse = GetEventParticipationResponses[keyof GetEventParticipationResponses];
+
+export type GetAuctionListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         *
+         * 페이지 당 데이터 갯수 (최대 100)
+         */
+        limit?: number;
+        /**
+         * Offset
+         *
+         * 건너뛸 데이터 갯수
+         */
+        offset?: number;
+    };
+    url: '/auction';
+};
+
+export type GetAuctionListErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAuctionListError = GetAuctionListErrors[keyof GetAuctionListErrors];
+
+export type GetAuctionListResponses = {
+    /**
+     * 경매 목록 조회 성공
+     */
+    200: ResponseModelListAuctionResponse;
+};
+
+export type GetAuctionListResponse = GetAuctionListResponses[keyof GetAuctionListResponses];
+
+export type CreateAuctionData = {
+    body: AuctionCreate;
+    path?: never;
+    query?: never;
+    url: '/auction';
+};
+
+export type CreateAuctionErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateAuctionError = CreateAuctionErrors[keyof CreateAuctionErrors];
+
+export type CreateAuctionResponses = {
+    /**
+     * 경매 물품 등록 성공
+     */
+    201: ResponseModelAuctionResponse;
+};
+
+export type CreateAuctionResponse = CreateAuctionResponses[keyof CreateAuctionResponses];
+
+export type DeleteAuctionData = {
+    body?: never;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}';
+};
+
+export type DeleteAuctionErrors = {
+    /**
+     * 낙찰이 완료된 경매는 삭제할 수 없음
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteAuctionError = DeleteAuctionErrors[keyof DeleteAuctionErrors];
+
+export type DeleteAuctionResponses = {
+    /**
+     * 경매 삭제 성공
+     */
+    204: void;
+};
+
+export type DeleteAuctionResponse = DeleteAuctionResponses[keyof DeleteAuctionResponses];
+
+export type GetAuctionData = {
+    body?: never;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}';
+};
+
+export type GetAuctionErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAuctionError = GetAuctionErrors[keyof GetAuctionErrors];
+
+export type GetAuctionResponses = {
+    /**
+     * 경매 조회 성공
+     */
+    200: ResponseModelAuctionResponse;
+};
+
+export type GetAuctionResponse = GetAuctionResponses[keyof GetAuctionResponses];
+
+export type UpdateAuctionData = {
+    body: AuctionUpdate;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}';
+};
+
+export type UpdateAuctionErrors = {
+    /**
+     * 종료되거나 취소된 경매
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateAuctionError = UpdateAuctionErrors[keyof UpdateAuctionErrors];
+
+export type UpdateAuctionResponses = {
+    /**
+     * 설정 변경 성공
+     */
+    200: ResponseModelAuctionResponse;
+};
+
+export type UpdateAuctionResponse = UpdateAuctionResponses[keyof UpdateAuctionResponses];
+
+export type StartAuctionData = {
+    body?: never;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}/start';
+};
+
+export type StartAuctionErrors = {
+    /**
+     * 대기 중인 경매가 아님
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartAuctionError = StartAuctionErrors[keyof StartAuctionErrors];
+
+export type StartAuctionResponses = {
+    /**
+     * 경매 시작 성공
+     */
+    200: ResponseModelAuctionResponse;
+};
+
+export type StartAuctionResponse = StartAuctionResponses[keyof StartAuctionResponses];
+
+export type CloseAuctionData = {
+    body?: never;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}/close';
+};
+
+export type CloseAuctionErrors = {
+    /**
+     * 진행 중인 경매가 아님
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CloseAuctionError = CloseAuctionErrors[keyof CloseAuctionErrors];
+
+export type CloseAuctionResponses = {
+    /**
+     * 경매 종료 성공 (응답의 `winner`가 null이면 유찰)
+     */
+    200: ResponseModelAuctionResponse;
+};
+
+export type CloseAuctionResponse = CloseAuctionResponses[keyof CloseAuctionResponses];
+
+export type CancelAuctionData = {
+    body?: never;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}/cancel';
+};
+
+export type CancelAuctionErrors = {
+    /**
+     * 이미 종료되거나 취소된 경매
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CancelAuctionError = CancelAuctionErrors[keyof CancelAuctionErrors];
+
+export type CancelAuctionResponses = {
+    /**
+     * 경매 취소 성공
+     */
+    200: ResponseModelAuctionResponse;
+};
+
+export type CancelAuctionResponse = CancelAuctionResponses[keyof CancelAuctionResponses];
+
+export type CreateAuctionBidData = {
+    body: AuctionBidCreate;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}/bid';
+};
+
+export type CreateAuctionBidErrors = {
+    /**
+     * 진행 중이 아니거나 금액이 최소 입찰 금액 미만
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 보유 포인트 부족
+     */
+    402: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateAuctionBidError = CreateAuctionBidErrors[keyof CreateAuctionBidErrors];
+
+export type CreateAuctionBidResponses = {
+    /**
+     * 입찰 성공
+     */
+    201: ResponseModelAuctionBids;
+};
+
+export type CreateAuctionBidResponse = CreateAuctionBidResponses[keyof CreateAuctionBidResponses];
+
+export type GetAuctionRankingData = {
+    body?: never;
+    path: {
+        /**
+         * Auction Id
+         */
+        auction_id: number;
+    };
+    query?: never;
+    url: '/auction/{auction_id}/ranking';
+};
+
+export type GetAuctionRankingErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 경매 물품을 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAuctionRankingError = GetAuctionRankingErrors[keyof GetAuctionRankingErrors];
+
+export type GetAuctionRankingResponses = {
+    /**
+     * 순위 조회 성공
+     */
+    200: ResponseModelAuctionRanking;
+};
+
+export type GetAuctionRankingResponse = GetAuctionRankingResponses[keyof GetAuctionRankingResponses];
