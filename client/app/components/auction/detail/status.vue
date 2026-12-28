@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AuctionRankingItem, AuctionResponse } from "@miraepass/api-client";
-import { auctionNextMinBid, auctionStatusColor, auctionStatusLabel, auctionUserLabel } from "@/utils/auction";
+import { auctionNextMaxBid, auctionNextMinBid, auctionStatusColor, auctionStatusLabel, auctionUserLabel } from "@/utils/auction";
 
 const props = defineProps<{
     auction: AuctionResponse;
@@ -9,6 +9,7 @@ const props = defineProps<{
 
 const highest = computed(() => props.leader?.amount ?? props.auction.highest_bid ?? null);
 const nextMinBid = computed(() => auctionNextMinBid(props.auction, highest.value));
+const nextMaxBid = computed(() => auctionNextMaxBid(props.auction, highest.value));
 </script>
 
 <template>
@@ -38,6 +39,7 @@ const nextMinBid = computed(() => auctionNextMinBid(props.auction, highest.value
             </p>
             <p class="text-ui-p2 light:text-black/50 dark:text-white/50 mt-2" v-if="auction.status === 'In_Progress'">
                 다음 입찰은 {{ nextMinBid.toLocaleString() }}P 이상 · {{ auction.min_increment.toLocaleString() }}P 단위
+                <template v-if="nextMaxBid != null"><br />한 번에 {{ nextMaxBid.toLocaleString() }}P까지 입찰할 수 있어요</template>
             </p>
         </template>
     </div>

@@ -21,6 +21,7 @@ import { Callout, Steps } from 'nextra/components'
 | **물품(경매)** | 경매에 올라온 상품 하나입니다. 서버에서는 `Auction`이라고 부릅니다. |
 | **시작 가격** | 첫 입찰이 만족해야 하는 최소 금액입니다. (`start_price`) |
 | **최소 변동 가격** | 다음 입찰이 현재 최고가보다 최소 얼마나 높아야 하는지입니다. (`min_increment`) |
+| **최대 변동 가격** | 한 번의 입찰로 현재 최고가보다 최대 얼마까지 올릴 수 있는지입니다. 없으면 제한이 없습니다. (`max_increment`) |
 | **순위** | 입찰한 사람들을 금액이 높은 순으로 늘어놓은 것입니다. 한 사람은 마지막(최고) 입찰 하나로만 순위에 오릅니다. |
 | **낙찰** | 경매를 종료했을 때 물품을 가져가는 것입니다. 이때 포인트가 차감됩니다. |
 | **유찰** | 입찰이 없거나 모든 입찰자의 포인트가 부족해 낙찰자 없이 끝나는 것입니다. |
@@ -40,7 +41,7 @@ import { Callout, Steps } from 'nextra/components'
 
 ### 관리자가 물품을 등록합니다
 
-이름, 설명, 시작 가격, 최소 변동 가격을 정해 등록합니다. 이때 상태는 `Pending`입니다.
+이름, 설명, 시작 가격, 최소 변동 가격, 최대 변동 가격(선택)을 정해 등록합니다. 이때 상태는 `Pending`입니다.
 
 ### 관리자가 경매를 시작합니다
 
@@ -48,11 +49,12 @@ import { Callout, Steps } from 'nextra/components'
 
 ### 학생이 입찰합니다
 
-현재 최고가보다 최소 변동 가격 이상 높게 입찰합니다. **포인트는 빠져나가지 않습니다.** 다만 보유 포인트보다 많이 걸 수는 없습니다.
+현재 최고가보다 최소 변동 가격 이상, 최대 변동 가격 이하로 높게 입찰합니다. **포인트는 빠져나가지 않습니다.** 다만 보유 포인트보다 많이 걸 수는 없습니다.
+한 번 입찰하면 **다른 사람이 입찰하기 전까지는** 다시 입찰할 수 없습니다.
 
 ### 필요하면 설정을 바꿉니다
 
-진행 중에도 이름 · 설명 · 시작 가격 · 최소 변동 가격을 바꿀 수 있습니다. 바꾼 값은 보고 있는 모든 화면에 바로 전달됩니다.
+진행 중에도 이름 · 설명 · 시작 가격 · 최소 · 최대 변동 가격을 바꿀 수 있습니다. 바꾼 값은 보고 있는 모든 화면에 바로 전달됩니다.
 
 ### 관리자가 경매를 종료합니다
 
@@ -65,6 +67,10 @@ import { Callout, Steps } from 'nextra/components'
 
 - **첫 입찰**은 시작 가격 **이상**이어야 합니다.
 - **그 다음 입찰**은 `max(시작 가격, 현재 최고가 + 최소 변동 가격)` **이상**이어야 합니다. 같은 금액으로는 순위를 가져올 수 없습니다.
+- **최대 변동 가격**이 있으면 한 번에 `현재 최고가 + 최대 변동 가격`(첫 입찰은 `시작 가격 + 최대 변동 가격`) **이하**로만 입찰할 수 있습니다.
+  시작 가격을 크게 올려 최소 입찰 금액이 이 값을 넘는 경우에는 최소 입찰 금액이 그대로 상한이 되어 입찰이 막히지 않습니다.
+- **현재 1위**(마지막으로 입찰한 사람)는 다른 사람이 입찰하기 전까지 다시 입찰할 수 없습니다. (`409` 오류)
+  입찰은 항상 최고가보다 높아야 하므로 마지막 입찰자가 곧 1위입니다.
 - 보유 포인트보다 많은 금액은 입찰할 수 없습니다. (`402` 오류)
 - 입찰 뒤 다른 곳에 포인트를 써서 부족해지면, 종료 시 건너뛰고 다음 순위에게 낙찰됩니다.
 - 진행 중에 시작 가격을 올려도 이미 들어온 입찰은 그대로 남고, 다음 입찰의 최소 금액에만 반영됩니다.
@@ -78,7 +84,7 @@ import { Callout, Steps } from 'nextra/components'
 
 | 권한 | 할 수 있는 일 | 기본 |
 | --- | --- | --- |
-| `VIEW_AUCTION` | 물품 목록 · 순위 · 중계 화면 보기 | 학생, 교사, 관리자 |
+| `VIEW_AUCTION` | 물품 목록 · 경매 화면 보기 (중계 화면은 로그인 없이 열림) | 학생, 교사, 관리자 |
 | `JOIN_AUCTION` | 입찰 (보기 포함) | 학생, 교사 |
 | `MANAGE_AUCTION` | 물품 등록 · 설정 변경 · 삭제, 경매 시작 · 종료 · 취소 | 관리자 |
 
@@ -87,8 +93,8 @@ import { Callout, Steps } from 'nextra/components'
 | 방법 | 경로 | 설명 | 필요한 권한 |
 | --- | --- | --- | --- |
 | `GET` | `/auction` | [경매 목록](#경매-목록) | `VIEW_AUCTION` |
-| `GET` | `/auction/{auction_id}` | [경매 조회](#경매-조회) | `VIEW_AUCTION` |
-| `GET` | `/auction/{auction_id}/ranking` | [실시간 순위 조회](#실시간-순위-조회) | `VIEW_AUCTION` |
+| `GET` | `/auction/{auction_id}` | [경매 조회](#경매-조회) | 없음 (로그인 불필요) |
+| `GET` | `/auction/{auction_id}/ranking` | [실시간 순위 조회](#실시간-순위-조회) | 없음 (로그인 불필요) |
 | `POST` | `/auction/{auction_id}/bid` | [입찰](#입찰) | `JOIN_AUCTION` |
 | `POST` | `/auction` | [물품 등록](#물품-등록) | `MANAGE_AUCTION` |
 | `PATCH` | `/auction/{auction_id}` | [설정 변경](#설정-변경) | `MANAGE_AUCTION` |
@@ -96,7 +102,12 @@ import { Callout, Steps } from 'nextra/components'
 | `POST` | `/auction/{auction_id}/start` | [경매 시작](#경매-시작) | `MANAGE_AUCTION` |
 | `POST` | `/auction/{auction_id}/close` | [경매 종료 (낙찰)](#경매-종료-낙찰) | `MANAGE_AUCTION` |
 | `POST` | `/auction/{auction_id}/cancel` | [경매 취소](#경매-취소) | `MANAGE_AUCTION` |
-| `WS` | `/auction/{auction_id}/ws` | [실시간 정보](#실시간-정보-websocket) | `VIEW_AUCTION` |
+| `WS` | `/auction/{auction_id}/ws` | [실시간 정보](#실시간-정보-websocket) | 없음 (로그인 불필요) |
+
+<Callout type="warning">
+    경매 조회 · 실시간 순위 조회 · 실시간 정보는 [중계(전광판) 화면](#중계전광판-화면)을 로그인 없이 띄울 수 있도록 **로그인 없이 열려 있습니다.**
+    물품 번호만 알면 누구나 입찰자와 낙찰자의 이름 · 학년 · 반 · 유저 종류 · 고유 ID와 입찰 금액 · 시각을 볼 수 있습니다.
+</Callout>
 
 ---
 
@@ -110,6 +121,7 @@ import { Callout, Steps } from 'nextra/components'
     "status": "In_Progress",
     "start_price": 500,
     "min_increment": 100,
+    "max_increment": 1000,
     "winner_id": null,
     "winning_amount": null,
     "created_at": "2026-12-27T14:00:00+09:00",
@@ -125,6 +137,7 @@ import { Callout, Steps } from 'nextra/components'
 | --- | --- |
 | `status` | `Pending`(대기 중), `In_Progress`(진행 중), `Closed`(종료), `Cancelled`(취소됨) 중 하나입니다. |
 | `start_price`, `min_increment` | 시작 가격과 최소 변동 가격입니다. 진행 중에도 바뀔 수 있습니다. |
+| `max_increment` | 최대 변동 가격입니다. `null`이면 제한이 없습니다. 진행 중에도 바뀔 수 있습니다. |
 | `highest_bid` | 현재 최고 입찰가입니다. 입찰이 없으면 `null`입니다. |
 | `bid_count` | 입찰에 참여한 **사람 수**입니다. (같은 사람이 여러 번 입찰해도 1명) |
 | `winner`, `winner_id`, `winning_amount` | 낙찰자 요약과 낙찰 금액입니다. 종료 전이거나 유찰이면 `null`입니다. |
@@ -169,20 +182,19 @@ const req = await $API.getAuctionList({ query: { limit: 20, offset: 0 } })
 
 `GET /auction/{auction_id}` · SDK `getAuction`
 
-물품 하나의 정보를 현재 최고가 · 참여 수 · 낙찰자와 함께 가져옵니다.
+물품 하나의 정보를 현재 최고가 · 참여 수 · 낙찰자와 함께 가져옵니다. 로그인 없이 호출할 수 있습니다.
 
 **응답** `200` — [경매 정보](#경매-정보)
 
 | 오류 | 이유 |
 | --- | --- |
-| `403` | `VIEW_AUCTION` 권한이 없습니다. |
 | `404` | 물품이 없습니다. |
 
 ## 실시간 순위 조회
 
 `GET /auction/{auction_id}/ranking` · SDK `getAuctionRanking`
 
-[순위 정보](#순위-정보)를 가져옵니다. 화면을 처음 열 때나 WebSocket이 끊겼다 다시 연결되었을 때 사용합니다.
+[순위 정보](#순위-정보)를 가져옵니다. 화면을 처음 열 때나 WebSocket이 끊겼다 다시 연결되었을 때 사용합니다. 로그인 없이 호출할 수 있습니다.
 
 **응답** `200` — [순위 정보](#순위-정보)
 
@@ -190,7 +202,7 @@ const req = await $API.getAuctionList({ query: { limit: 20, offset: 0 } })
 
 `POST /auction/{auction_id}/bid` · SDK `createAuctionBid`
 
-진행 중인 경매에 입찰합니다. 포인트는 차감되지 않습니다.
+진행 중인 경매에 입찰합니다. 포인트는 차감되지 않습니다. 현재 1위인 사람은 다른 사람이 입찰할 때까지 다시 입찰할 수 없습니다.
 
 | 위치 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- | --- |
@@ -200,10 +212,11 @@ const req = await $API.getAuctionList({ query: { limit: 20, offset: 0 } })
 
 | 오류 | 이유 |
 | --- | --- |
-| `400` | 진행 중인 경매가 아니거나, 금액이 최소 입찰 금액보다 적습니다. 메시지에 최소 금액이 들어 있습니다. |
+| `400` | 진행 중인 경매가 아니거나, 금액이 최소 입찰 금액보다 적거나 최대 입찰 금액보다 많습니다. 메시지에 최소 · 최대 금액이 들어 있습니다. |
 | `402` | 보유 포인트가 입찰 금액보다 적습니다. |
 | `403` | `JOIN_AUCTION` 권한이 없습니다. |
 | `404` | 물품이 없습니다. |
+| `409` | 이미 현재 1위(마지막 입찰자)입니다. 다른 사람이 입찰한 뒤에 다시 입찰할 수 있습니다. |
 
 ```ts
 const req = await $API.createAuctionBid({ path: { auction_id: 10 }, body: { amount: 1900 } })
@@ -227,23 +240,24 @@ if (req.error) console.log(req.error.message) // "입찰 금액은 1,900 포인�
 | 본문 | `description` | 문자 | | 설명 (최대 200자, 비어 있으면 저장하지 않음) |
 | 본문 | `start_price` | 숫자 | | 시작 가격 (0 이상, 기본 0) |
 | 본문 | `min_increment` | 숫자 | | 최소 변동 가격 (1 이상, 기본 100) |
+| 본문 | `max_increment` | 숫자 | | 최대 변동 가격 (1 이상, 최소 변동 가격 이상). 생략하면 제한 없음 |
 
 **응답** `201` — 만들어진 [경매 정보](#경매-정보)
 
 | 오류 | 이유 |
 | --- | --- |
 | `403` | `MANAGE_AUCTION` 권한이 없습니다. |
-| `422` | 이름이 비어 있거나 길이 · 범위를 벗어났습니다. |
+| `422` | 이름이 비어 있거나 길이 · 범위를 벗어났거나, 최대 변동 가격이 최소 변동 가격보다 작습니다. |
 
 ```ts
-await $API.createAuction({ body: { name: "치킨 기프티콘", start_price: 500, min_increment: 100 } })
+await $API.createAuction({ body: { name: "치킨 기프티콘", start_price: 500, min_increment: 100, max_increment: 1000 } })
 ```
 
 ## 설정 변경
 
 `PATCH /auction/{auction_id}` · SDK `updateAuction`
 
-이름 · 설명 · 시작 가격 · 최소 변동 가격을 바꿉니다. **보낸 항목만** 바뀌며, 진행 중에도 바꿀 수 있습니다.
+이름 · 설명 · 시작 가격 · 최소 · 최대 변동 가격을 바꿉니다. **보낸 항목만** 바뀌며, 진행 중에도 바꿀 수 있습니다.
 바뀐 설정은 WebSocket의 `auction` 메시지로 모든 화면에 전달됩니다.
 
 | 위치 | 이름 | 타입 | 필수 | 설명 |
@@ -252,12 +266,13 @@ await $API.createAuction({ body: { name: "치킨 기프티콘", start_price: 500
 | 본문 | `description` | 문자 | | 설명 (최대 200자). **빈 문자열**을 보내면 설명을 지웁니다. |
 | 본문 | `start_price` | 숫자 | | 시작 가격 (0 이상) |
 | 본문 | `min_increment` | 숫자 | | 최소 변동 가격 (1 이상) |
+| 본문 | `max_increment` | 숫자 | | 최대 변동 가격 (1 이상). **`null`**을 보내면 제한을 없앱니다. |
 
 **응답** `200` — 바뀐 [경매 정보](#경매-정보)
 
 | 오류 | 이유 |
 | --- | --- |
-| `400` | 종료되거나 취소된 경매입니다. |
+| `400` | 종료되거나 취소된 경매이거나, 바뀐 뒤의 최대 변동 가격이 최소 변동 가격보다 작습니다. |
 | `403` | `MANAGE_AUCTION` 권한이 없습니다. |
 | `404` | 물품이 없습니다. |
 
@@ -333,7 +348,7 @@ WebSocket이 무엇인지는 [노래방 경매 문서](/api/karaoke#websocket이
 
 ### 연결하기
 
-로그인 쿠키가 있는 상태에서 연결하면 되며, SDK 함수는 없으므로 브라우저의 `WebSocket`을 직접 사용합니다.
+로그인 없이 연결할 수 있으며, SDK 함수는 없으므로 브라우저의 `WebSocket`을 직접 사용합니다.
 
 ```ts
 const protocol = location.protocol === "https:" ? "wss" : "ws"
@@ -353,7 +368,7 @@ ws.onmessage = (event) => {
 }
 ```
 
-권한이 없거나 물품이 없으면 서버가 연결을 끊습니다. (종료 코드 `1008`)
+물품이 없으면 서버가 연결을 끊습니다. (종료 코드 `1008`)
 
 ### 받는 메시지
 
@@ -375,5 +390,6 @@ ws.onmessage = (event) => {
 
 `client`의 `/auction/{auction_id}/live`는 데스크탑 · 프로젝터용 전광판 화면입니다. 현재 최고가, 1위, 상위 10명의 순위, 낙찰 결과를 큰 글씨로 보여줍니다.
 
-- `VIEW_AUCTION` 권한이 있는 계정(교사 등)으로 로그인해 엽니다. 관리자 화면의 물품 메뉴에서 **중계 화면 열기**로 바로 열 수 있습니다.
-- `client`는 원래 모바일 · PWA에서만 열리지만, 이 화면과 여기서 넘어온 로그인 페이지(`/login?redirect=/auction/{id}/live`)는 데스크탑 브라우저에서도 열립니다.
+- **로그인 없이** 주소만으로 열립니다. 관리자 화면의 물품 메뉴에서 **중계 화면 열기**로 주소를 바로 열 수 있습니다.
+- `client`는 원래 모바일 · PWA에서만 열리지만, 이 화면은 데스크탑 브라우저에서도 열립니다.
+- 주소로 바로 여는 화면이라 SSR을 끄고 브라우저에서만 그립니다. (`client/nuxt.config.ts`의 `routeRules`)

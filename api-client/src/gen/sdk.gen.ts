@@ -1682,7 +1682,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 경매 조회
      *
-     * 경매 물품 하나를 현재 최고가 · 입찰 수 · 낙찰자와 함께 가져옵니다.
+     * 경매 물품 하나를 현재 최고가 · 입찰 수 · 낙찰자와 함께 가져옵니다. 데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 볼 수 있습니다.
      */
     public getAuction<ThrowOnError extends boolean = false>(options: Options<GetAuctionData, ThrowOnError>): RequestResult<GetAuctionResponses, GetAuctionErrors, ThrowOnError> {
         return (options.client ?? this.client).get<GetAuctionResponses, GetAuctionErrors, ThrowOnError>({
@@ -1700,7 +1700,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 경매 설정 변경
      *
-     * 물품 이름 · 설명 · 시작 가격 · 최소 변동 가격을 바꿉니다. 진행 중에도 바꿀 수 있으며, 시작 가격을 올려도 이미 들어온 입찰은 유지되고 다음 입찰의 최소 금액에만 반영됩니다.
+     * 물품 이름 · 설명 · 시작 가격 · 최소 · 최대 변동 가격을 바꿉니다. 진행 중에도 바꿀 수 있으며, 시작 가격을 올려도 이미 들어온 입찰은 유지되고 다음 입찰의 최소 금액에만 반영됩니다. `max_increment`에 null을 보내면 최대 변동 가격을 없앱니다.
      */
     public updateAuction<ThrowOnError extends boolean = false>(options: Options<UpdateAuctionData, ThrowOnError>): RequestResult<UpdateAuctionResponses, UpdateAuctionErrors, ThrowOnError> {
         return (options.client ?? this.client).patch<UpdateAuctionResponses, UpdateAuctionErrors, ThrowOnError>({
@@ -1776,7 +1776,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 입찰
      *
-     * 진행 중인 경매에 입찰합니다. 첫 입찰은 시작 가격 이상, 이후 입찰은 현재 최고가 + 최소 변동 가격 이상이어야 합니다. 포인트는 입찰 시점에 차감하지 않고 보유 포인트가 입찰 금액 이상인지만 확인합니다.
+     * 진행 중인 경매에 입찰합니다. 첫 입찰은 시작 가격 이상, 이후 입찰은 현재 최고가 + 최소 변동 가격 이상이어야 하며, 최대 변동 가격이 있으면 현재 최고가 + 최대 변동 가격까지만 걸 수 있습니다. 현재 1위(마지막 입찰자)는 다른 사람이 입찰하기 전까지 다시 입찰할 수 없습니다. 포인트는 입찰 시점에 차감하지 않고 보유 포인트가 입찰 금액 이상인지만 확인합니다.
      */
     public createAuctionBid<ThrowOnError extends boolean = false>(options: Options<CreateAuctionBidData, ThrowOnError>): RequestResult<CreateAuctionBidResponses, CreateAuctionBidErrors, ThrowOnError> {
         return (options.client ?? this.client).post<CreateAuctionBidResponses, CreateAuctionBidErrors, ThrowOnError>({
@@ -1798,7 +1798,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 실시간 순위 조회
      *
-     * 입찰한 모든 유저를 금액 내림차순으로 가져옵니다. 유저마다 마지막(최고) 입찰 하나만 포함됩니다.
+     * 입찰한 모든 유저를 금액 내림차순으로 가져옵니다. 유저마다 마지막(최고) 입찰 하나만 포함됩니다. 데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 볼 수 있습니다.
      */
     public getAuctionRanking<ThrowOnError extends boolean = false>(options: Options<GetAuctionRankingData, ThrowOnError>): RequestResult<GetAuctionRankingResponses, GetAuctionRankingErrors, ThrowOnError> {
         return (options.client ?? this.client).get<GetAuctionRankingResponses, GetAuctionRankingErrors, ThrowOnError>({

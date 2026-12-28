@@ -12,7 +12,11 @@ const form = ref({
     description: "",
     startPrice: 0,
     minIncrement: 100,
+    // 비워 두면 최대 변동 가격 없음(제한 없음). 숫자 입력을 비우면 빈 문자열이 들어오므로 함께 허용한다.
+    maxIncrement: "" as number | "",
 });
+
+const maxIncrement = computed(() => (form.value.maxIncrement === "" ? null : form.value.maxIncrement));
 
 watch(open, (value) => {
     if (!value) setTimeout(() => emit("close"), 200);
@@ -31,6 +35,10 @@ const onSubmit = async () => {
         toast.add({ title: "최소 변동 가격을 확인해주세요.", description: "1 이상이어야 합니다.", color: "error" });
         return;
     }
+    if (maxIncrement.value != null && maxIncrement.value < form.value.minIncrement) {
+        toast.add({ title: "최대 변동 가격을 확인해주세요.", description: "최소 변동 가격 이상이어야 합니다.", color: "error" });
+        return;
+    }
 
     loading.value = true;
     const req = await $API.createAuction({
@@ -39,6 +47,7 @@ const onSubmit = async () => {
             description: form.value.description.trim() || null,
             start_price: form.value.startPrice,
             min_increment: form.value.minIncrement,
+            max_increment: maxIncrement.value,
         },
     });
 
@@ -78,6 +87,13 @@ const onSubmit = async () => {
                         <UInput v-model.number="form.minIncrement" type="number" min="1" step="100" class="w-full" />
                     </UFormField>
                 </div>
+                <UFormField
+                    label="최대 변동 가격"
+                    name="max_increment"
+                    description="한 번에 최고가 + 이 금액까지만 입찰할 수 있습니다. 비워 두면 제한이 없습니다."
+                >
+                    <UInput v-model.number="form.maxIncrement" type="number" min="1" step="100" placeholder="제한 없음" class="w-full" />
+                </UFormField>
             </form>
         </template>
         <template #footer>

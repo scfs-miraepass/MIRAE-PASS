@@ -160,6 +160,12 @@ export type AuctionCreate = {
      * 최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)
      */
     min_increment?: number;
+    /**
+     * Max Increment
+     *
+     * 최대 변동 가격 (한 번에 현재 최고가 + 이 금액까지만 입찰 가능, 생략하면 제한 없음)
+     */
+    max_increment?: number | null;
 };
 
 /**
@@ -271,6 +277,12 @@ export type AuctionResponse = {
      */
     min_increment: number;
     /**
+     * Max Increment
+     *
+     * 최대 변동 가격 (한 번에 현재 최고가 + 이 금액까지만 입찰 가능, null이면 제한 없음)
+     */
+    max_increment: number | null;
+    /**
      * Winner Id
      *
      * 낙찰자의 고유 ID (유찰이거나 종료 전이면 null)
@@ -336,7 +348,8 @@ export type AuctionStatus = typeof AuctionStatus[keyof typeof AuctionStatus];
 /**
  * AuctionUpdate
  *
- * 설정 변경 요청. 보낸 필드만 바뀝니다. `description`에 빈 문자열을 보내면 설명을 지웁니다.
+ * 설정 변경 요청. 보낸 필드만 바뀝니다.
+ * `description`에 빈 문자열을 보내면 설명을 지우고, `max_increment`에 null을 보내면 최대 변동 가격을 없앱니다.
  */
 export type AuctionUpdate = {
     /**
@@ -363,6 +376,12 @@ export type AuctionUpdate = {
      * 최소 변동 가격 (생략하면 유지)
      */
     min_increment?: number | null;
+    /**
+     * Max Increment
+     *
+     * 최대 변동 가격 (생략하면 유지, null을 보내면 제한 없음으로 바꿈)
+     */
+    max_increment?: number | null;
 };
 
 /**
@@ -6333,14 +6352,6 @@ export type GetAuctionData = {
 
 export type GetAuctionErrors = {
     /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
      * 경매 물품을 찾을 수 없음
      */
     404: ErrorResponse;
@@ -6375,7 +6386,7 @@ export type UpdateAuctionData = {
 
 export type UpdateAuctionErrors = {
     /**
-     * 종료되거나 취소된 경매
+     * 종료되거나 취소된 경매이거나, 최대 변동 가격이 최소 변동 가격보다 작음
      */
     400: ErrorResponse;
     /**
@@ -6559,7 +6570,7 @@ export type CreateAuctionBidData = {
 
 export type CreateAuctionBidErrors = {
     /**
-     * 진행 중이 아니거나 금액이 최소 입찰 금액 미만
+     * 진행 중이 아니거나 금액이 최소 입찰 금액 미만 · 최대 입찰 금액 초과
      */
     400: ErrorResponse;
     /**
@@ -6578,6 +6589,10 @@ export type CreateAuctionBidErrors = {
      * 경매 물품을 찾을 수 없음
      */
     404: ErrorResponse;
+    /**
+     * 이미 현재 1위(마지막 입찰자)라 다른 사람이 입찰하기 전까지 다시 입찰할 수 없음
+     */
+    409: ErrorResponse;
     /**
      * Validation Error
      */
@@ -6608,14 +6623,6 @@ export type GetAuctionRankingData = {
 };
 
 export type GetAuctionRankingErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
     /**
      * 경매 물품을 찾을 수 없음
      */

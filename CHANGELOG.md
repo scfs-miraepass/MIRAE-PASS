@@ -1,3 +1,17 @@
+# [1.24.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-28)
+
+
+### Features
+
+* 포인트 경매 중계 화면을 로그인 없이 열 수 있도록 변경 ([#85](https://github.com/scfs-miraepass/MIRAE-PASS/issues/85)) ([0841611](https://github.com/scfs-miraepass/MIRAE-PASS/commit/0841611ef26829082b68be9e6ae66acaccc50974))
+
+# [1.24.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.23.0...v1.24.0-dev.1) (2026-12-28)
+
+
+### Features
+
+* 포인트 경매에 최대 변동 가격(한 번에 올릴 수 있는 상한)과 현재 1위 재입찰 제한 추가 ([#86](https://github.com/scfs-miraepass/MIRAE-PASS/issues/86)) ([bc453b8](https://github.com/scfs-miraepass/MIRAE-PASS/commit/bc453b89cdd2e206f76fd6915dbb9985fcc54196))
+
 # [1.23.0](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.22.0...v1.23.0) (2026-12-27)
 
 

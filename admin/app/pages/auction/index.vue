@@ -77,6 +77,14 @@ const columns = computed<TableColumn<AuctionResponse>[]>(() => {
         { accessorKey: "start_price", header: "시작 가격", cell: ({ row }) => `${row.original.start_price.toLocaleString()} P` },
         { accessorKey: "min_increment", header: "최소 변동", cell: ({ row }) => `${row.original.min_increment.toLocaleString()} P` },
         {
+            accessorKey: "max_increment",
+            header: "최대 변동",
+            cell: ({ row }) =>
+                row.original.max_increment != null
+                    ? `${row.original.max_increment.toLocaleString()} P`
+                    : h("span", { class: "text-muted" }, "제한 없음"),
+        },
+        {
             accessorKey: "highest_bid",
             header: "현재 최고가",
             cell: ({ row }) => (row.original.highest_bid != null ? `${row.original.highest_bid.toLocaleString()} P` : "-"),
