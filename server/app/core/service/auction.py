@@ -3,7 +3,7 @@ from json import dumps, loads
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, overload
 
 from redis.asyncio.client import PubSub
-from sqlmodel import col, delete, func, select
+from sqlmodel import col, delete, select
 
 from app.schemas import (
     AuctionBids,
@@ -21,7 +21,7 @@ from app.schemas.object import AuctionPubType, AuctionSubData, SubscribeObject
 
 from ..cache_events import on_auction_bid, on_auction_changed, on_auction_deleted
 from ..core import ServiceCore
-from ..error import PointInsufficient
+from ..error import Conflict, PointInsufficient
 from ..redis_keys import BoundKey, Keys
 from .user import User
 
@@ -161,11 +161,35 @@ class Auction(ServiceCore[Auctions], _Type):
             return self.start_price
         return max(self.start_price, highest + self.min_increment)
 
-    async def _get_highest_amount(self) -> int | None:
-        """DB 기준 현재 최고 입찰가를 가져옵니다. (락을 잡은 상태에서 Redis 캐시 대신 사용)"""
+    def next_max_bid(self, highest: int | None) -> int | None:
+        """
+        다음 입찰이 넘을 수 없는 최대 금액을 계산합니다. (최대 변동 가격이 없으면 None)
+
+        첫 입찰은 시작 가격 + 최대 변동 가격, 이후 입찰은 현재 최고가 + 최대 변동 가격까지만 걸 수 있습니다.
+        진행 중에 시작 가격을 크게 올려 최소 입찰 금액이 이 값을 넘는 경우에는, 입찰이 아예 막히지 않도록
+        최소 입찰 금액을 그대로 상한으로 둡니다.
+
+        Args:
+            highest: 현재 최고 입찰가 (입찰이 없으면 None)
+
+        Returns:
+            int | None
+        """
+        if self.max_increment is None:
+            return None
+        base = self.start_price if highest is None else highest
+        return max(self.next_min_bid(highest), base + self.max_increment)
+
+    async def _get_highest_bid(self) -> AuctionBids | None:
+        """DB 기준 현재 최고 입찰 행을 가져옵니다. (락을 잡은 상태에서 Redis 캐시 대신 사용)"""
         async with self.session as session:
-            query = select(func.max(col(AuctionBids.amount))).where(col(AuctionBids.auction_id) == self.id)
-            return (await session.execute(query)).scalar()
+            query = (
+                select(AuctionBids)
+                .where(col(AuctionBids.auction_id) == self.id)
+                .order_by(col(AuctionBids.amount).desc(), col(AuctionBids.id).desc())
+                .limit(1)
+            )
+            return (await session.execute(query)).scalar_one_or_none()
 
     async def _lock_row(self) -> Auctions:
         """
@@ -191,9 +215,11 @@ class Auction(ServiceCore[Auctions], _Type):
         clear_description: bool = False,
         start_price: int | None = None,
         min_increment: int | None = None,
+        max_increment: int | None = None,
+        clear_max_increment: bool = False,
     ) -> AuctionResponse:
         """
-        물품 이름 · 설명 · 시작 가격 · 최소 변동 가격을 바꿉니다. 진행 중에도 바꿀 수 있습니다.
+        물품 이름 · 설명 · 시작 가격 · 최소 · 최대 변동 가격을 바꿉니다. 진행 중에도 바꿀 수 있습니다.
 
         시작 가격을 올려도 이미 들어온 입찰은 그대로 두고, 다음 입찰의 최소 금액에만 반영됩니다.
 
@@ -203,9 +229,11 @@ class Auction(ServiceCore[Auctions], _Type):
             clear_description: True면 설명을 지웁니다.
             start_price: 새 시작 가격 (None이면 유지)
             min_increment: 새 최소 변동 가격 (None이면 유지)
+            max_increment: 새 최대 변동 가격 (None이면 유지)
+            clear_max_increment: True면 최대 변동 가격을 없앱니다. (제한 없음)
 
         Raises:
-            ValueError: 종료 · 취소된 경매인 경우 발생합니다.
+            ValueError: 종료 · 취소된 경매이거나, 최대 변동 가격이 최소 변동 가격보다 작은 경우 발생합니다.
 
         Returns:
             AuctionResponse
@@ -214,6 +242,14 @@ class Auction(ServiceCore[Auctions], _Type):
             auction = await self._lock_row()
             if self.is_finished:
                 raise ValueError("종료되거나 취소된 경매는 설정을 바꿀 수 없습니다.")
+
+            # 바뀐 뒤의 값으로 최소 · 최대 변동 가격 관계를 확인한다. (한쪽만 보내도 DB 값과 함께 검사)
+            new_min = min_increment if min_increment is not None else auction.min_increment
+            new_max = (
+                None if clear_max_increment else (max_increment if max_increment is not None else auction.max_increment)
+            )
+            if new_max is not None and new_max < new_min:
+                raise ValueError("최대 변동 가격은 최소 변동 가격 이상이어야 합니다.")
 
             auction = await session.merge(auction)
             if name is not None:
@@ -224,8 +260,8 @@ class Auction(ServiceCore[Auctions], _Type):
                 auction.description = description
             if start_price is not None:
                 auction.start_price = start_price
-            if min_increment is not None:
-                auction.min_increment = min_increment
+            auction.min_increment = new_min
+            auction.max_increment = new_max
         self._payload = auction
 
         await on_auction_changed(self.id)
@@ -233,7 +269,8 @@ class Auction(ServiceCore[Auctions], _Type):
         await self.publish("auction", response.model_dump(mode="json"))
 
         self.logs.service_auction.info(
-            f"경매 설정 변경 - ID {self.id}({self.name}) 시작 가격 {self.start_price}, 최소 변동 {self.min_increment}"
+            f"경매 설정 변경 - ID {self.id}({self.name}) 시작 가격 {self.start_price}, "
+            f"최소 변동 {self.min_increment}, 최대 변동 {self.max_increment}"
         )
         return response
 
@@ -377,12 +414,16 @@ class Auction(ServiceCore[Auctions], _Type):
         """
         경매에 입찰합니다. 포인트는 차감하지 않고 보유 포인트가 입찰 금액 이상인지만 확인합니다.
 
+        입찰은 항상 현재 최고가보다 높아야 하므로 마지막으로 입찰한 사람이 곧 현재 1위입니다.
+        따라서 현재 1위인 유저는 다른 유저가 입찰하기 전까지 다시 입찰할 수 없습니다.
+
         Args:
             bidder: 입찰하는 유저
             amount: 입찰 금액
 
         Raises:
-            ValueError: 진행 중이 아니거나 금액이 최소 입찰 금액에 미치지 못하는 경우 발생합니다.
+            ValueError: 진행 중이 아니거나 금액이 최소 입찰 금액 미만 · 최대 입찰 금액 초과인 경우 발생합니다.
+            Conflict: 입찰자가 이미 현재 1위(마지막 입찰자)인 경우 발생합니다.
             ServiceError.PointInsufficient: 보유 포인트가 입찰 금액보다 적은 경우 발생합니다.
 
         Returns:
@@ -393,10 +434,18 @@ class Auction(ServiceCore[Auctions], _Type):
             if auction.status != AuctionStatus.IN_PROGRESS:
                 raise ValueError("진행 중인 경매가 아닙니다.")
 
-            # 락을 잡은 상태에서 DB 기준 최고가를 다시 읽는다. (Redis 캐시는 동시 요청 사이에 어긋날 수 있음)
-            min_bid = self.next_min_bid(await self._get_highest_amount())
+            # 락을 잡은 상태에서 DB 기준 최고 입찰을 다시 읽는다. (Redis 캐시는 동시 요청 사이에 어긋날 수 있음)
+            highest_bid = await self._get_highest_bid()
+            if highest_bid is not None and highest_bid.bidder_id == bidder.id:
+                raise Conflict("지금 1위예요. 다른 사람이 입찰한 뒤에 다시 입찰할 수 있어요.")
+
+            highest = highest_bid.amount if highest_bid is not None else None
+            min_bid = self.next_min_bid(highest)
             if amount < min_bid:
                 raise ValueError(f"입찰 금액은 {min_bid:,} 포인트 이상이어야 합니다.")
+            max_bid = self.next_max_bid(highest)
+            if max_bid is not None and amount > max_bid:
+                raise ValueError(f"한 번에 {max_bid:,} 포인트까지만 입찰할 수 있습니다.")
 
             # 보유 포인트도 최신 값으로 확인한다. (차감은 하지 않으므로 락은 걸지 않음)
             latest = await User.get_by_id(bidder.id, save_cache=False)

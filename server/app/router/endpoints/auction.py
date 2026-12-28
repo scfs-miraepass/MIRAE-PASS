@@ -1,12 +1,12 @@
 from math import ceil
 
 from fastapi import APIRouter, HTTPException, Query, Response, WebSocket, WebSocketDisconnect, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlmodel import case, col, func, select
 
 from app.core import LoginDep, ServiceClient
 from app.core.cache_events import on_auction_changed
-from app.core.error import PointInsufficient
+from app.core.error import Conflict, PointInsufficient
 from app.core.redis_keys import Keys
 from app.core.service.auction import Auction
 from app.schemas import AuctionBids, AuctionRanking, AuctionResponse, Auctions, AuctionStatus, UserPermission
@@ -40,10 +40,22 @@ class AuctionCreate(BaseModel):
     )
     start_price: int = Field(0, ge=0, description="시작 가격 (첫 입찰은 이 금액 이상)")
     min_increment: int = Field(100, ge=1, description="최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)")
+    max_increment: int | None = Field(
+        None, ge=1, description="최대 변동 가격 (한 번에 현재 최고가 + 이 금액까지만 입찰 가능, 생략하면 제한 없음)"
+    )
+
+    @model_validator(mode="after")
+    def _check_increments(self):
+        if self.max_increment is not None and self.max_increment < self.min_increment:
+            raise ValueError("최대 변동 가격은 최소 변동 가격 이상이어야 합니다.")
+        return self
 
 
 class AuctionUpdate(BaseModel):
-    """설정 변경 요청. 보낸 필드만 바뀝니다. `description`에 빈 문자열을 보내면 설명을 지웁니다."""
+    """
+    설정 변경 요청. 보낸 필드만 바뀝니다.
+    `description`에 빈 문자열을 보내면 설명을 지우고, `max_increment`에 null을 보내면 최대 변동 가격을 없앱니다.
+    """
 
     name: AuctionNameText | None = Field(
         None, description=f"물품 이름 (앞뒤 공백 제외 1~{AUCTION_NAME_MAX_LENGTH}자, 생략하면 유지)"
@@ -55,6 +67,9 @@ class AuctionUpdate(BaseModel):
     )
     start_price: int | None = Field(None, ge=0, description="시작 가격 (생략하면 유지)")
     min_increment: int | None = Field(None, ge=1, description="최소 변동 가격 (생략하면 유지)")
+    max_increment: int | None = Field(
+        None, ge=1, description="최대 변동 가격 (생략하면 유지, null을 보내면 제한 없음으로 바꿈)"
+    )
 
 
 class AuctionBidCreate(BaseModel):
@@ -154,14 +169,15 @@ async def create_auction(body: AuctionCreate, auth_data: LoginDep):
             description=body.description,
             start_price=body.start_price,
             min_increment=body.min_increment,
+            max_increment=body.max_increment,
         )
         session.add(row)
         await session.flush()
 
     await on_auction_changed(row.id)
     client.logs.service_auction.info(
-        f"경매 물품 등록 - ID {row.id}({row.name}) 시작 가격 {row.start_price}, 최소 변동 {row.min_increment} "
-        f"By. {user.name}({user.id})"
+        f"경매 물품 등록 - ID {row.id}({row.name}) 시작 가격 {row.start_price}, 최소 변동 {row.min_increment}, "
+        f"최대 변동 {row.max_increment} By. {user.name}({user.id})"
     )
     return ResponseModel[AuctionResponse](success=True, data=await Auction(row).to_response())
 
@@ -197,7 +213,7 @@ async def get_auction(auction_id: int, auth_data: LoginDep):
     responses=api_responses(
         {
             200: "설정 변경 성공",
-            400: "종료되거나 취소된 경매",
+            400: "종료되거나 취소된 경매이거나, 최대 변동 가격이 최소 변동 가격보다 작음",
             401: "세션이 만료되었거나 유효하지 않음",
             403: "권한이 없음",
             404: "경매 물품을 찾을 수 없음",
@@ -206,8 +222,9 @@ async def get_auction(auction_id: int, auth_data: LoginDep):
     status_code=status.HTTP_200_OK,
     summary="경매 설정 변경",
     description=(
-        "물품 이름 · 설명 · 시작 가격 · 최소 변동 가격을 바꿉니다. 진행 중에도 바꿀 수 있으며, "
-        "시작 가격을 올려도 이미 들어온 입찰은 유지되고 다음 입찰의 최소 금액에만 반영됩니다."
+        "물품 이름 · 설명 · 시작 가격 · 최소 · 최대 변동 가격을 바꿉니다. 진행 중에도 바꿀 수 있으며, "
+        "시작 가격을 올려도 이미 들어온 입찰은 유지되고 다음 입찰의 최소 금액에만 반영됩니다. "
+        "`max_increment`에 null을 보내면 최대 변동 가격을 없앱니다."
     ),
 )
 async def update_auction(auction_id: int, body: AuctionUpdate, auth_data: LoginDep):
@@ -223,6 +240,9 @@ async def update_auction(auction_id: int, body: AuctionUpdate, auth_data: LoginD
             clear_description=description == "",
             start_price=body.start_price,
             min_increment=body.min_increment,
+            max_increment=body.max_increment,
+            # 생략(유지)과 null(제한 없음)을 구분하기 위해 요청에 실제로 들어 있었는지 확인한다.
+            clear_max_increment="max_increment" in body.model_fields_set and body.max_increment is None,
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -347,17 +367,20 @@ async def cancel_auction(auction_id: int, auth_data: LoginDep):
     responses=api_responses(
         {
             201: "입찰 성공",
-            400: "진행 중이 아니거나 금액이 최소 입찰 금액 미만",
+            400: "진행 중이 아니거나 금액이 최소 입찰 금액 미만 · 최대 입찰 금액 초과",
             401: "세션이 만료되었거나 유효하지 않음",
             402: "보유 포인트 부족",
             403: "권한이 없음",
             404: "경매 물품을 찾을 수 없음",
+            409: "이미 현재 1위(마지막 입찰자)라 다른 사람이 입찰하기 전까지 다시 입찰할 수 없음",
         }
     ),
     status_code=status.HTTP_201_CREATED,
     summary="입찰",
     description=(
-        "진행 중인 경매에 입찰합니다. 첫 입찰은 시작 가격 이상, 이후 입찰은 현재 최고가 + 최소 변동 가격 이상이어야 합니다. "
+        "진행 중인 경매에 입찰합니다. 첫 입찰은 시작 가격 이상, 이후 입찰은 현재 최고가 + 최소 변동 가격 이상이어야 하며, "
+        "최대 변동 가격이 있으면 현재 최고가 + 최대 변동 가격까지만 걸 수 있습니다. "
+        "현재 1위(마지막 입찰자)는 다른 사람이 입찰하기 전까지 다시 입찰할 수 없습니다. "
         "포인트는 입찰 시점에 차감하지 않고 보유 포인트가 입찰 금액 이상인지만 확인합니다."
     ),
 )
@@ -370,6 +393,8 @@ async def create_auction_bid(auction_id: int, body: AuctionBidCreate, auth_data:
         bid = await auction.add_bid(bidder=user, amount=body.amount)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Conflict as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     except PointInsufficient as e:
         raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail=str(e))
 

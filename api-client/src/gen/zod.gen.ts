@@ -48,7 +48,8 @@ export const zAuctionCreate = z.object({
     name: z.string().min(1).max(50),
     description: z.string().max(200).nullish(),
     start_price: z.int().gte(0).optional().default(0),
-    min_increment: z.int().gte(1).optional().default(100)
+    min_increment: z.int().gte(1).optional().default(100),
+    max_increment: z.int().gte(1).nullish()
 });
 
 /**
@@ -64,13 +65,15 @@ export const zAuctionStatus = z.enum([
 /**
  * AuctionUpdate
  *
- * 설정 변경 요청. 보낸 필드만 바뀝니다. `description`에 빈 문자열을 보내면 설명을 지웁니다.
+ * 설정 변경 요청. 보낸 필드만 바뀝니다.
+ * `description`에 빈 문자열을 보내면 설명을 지우고, `max_increment`에 null을 보내면 최대 변동 가격을 없앱니다.
  */
 export const zAuctionUpdate = z.object({
     name: z.string().min(1).max(50).nullish(),
     description: z.string().max(200).nullish(),
     start_price: z.int().gte(0).nullish(),
-    min_increment: z.int().gte(1).nullish()
+    min_increment: z.int().gte(1).nullish(),
+    max_increment: z.int().gte(1).nullish()
 });
 
 /**
@@ -1128,6 +1131,7 @@ export const zAuctionResponse = z.object({
     status: zAuctionStatus.default('Pending'),
     start_price: z.int().default(0),
     min_increment: z.int().default(100),
+    max_increment: z.int().nullable(),
     winner_id: z.int().nullable(),
     winning_amount: z.int().nullable(),
     created_at: z.iso.datetime({ offset: true }),

@@ -61,6 +61,10 @@ class AuctionBase(SQLModel):
     )
     start_price: int = Field(default=0, description="시작 가격 (첫 입찰은 이 금액 이상)")
     min_increment: int = Field(default=100, description="최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)")
+    max_increment: int | None = Field(
+        default=None,
+        description="최대 변동 가격 (한 번에 현재 최고가 + 이 금액까지만 입찰 가능, null이면 제한 없음)",
+    )
 
     winner_id: int | None = Field(
         default=None,

@@ -35,6 +35,18 @@ export const auctionNextMinBid = (
     highest: number | null | undefined,
 ) => (highest == null ? auction.start_price : Math.max(auction.start_price, highest + auction.min_increment));
 
+// 백엔드 Auction.next_max_bid와 같은 규칙: 최대 변동 가격이 없으면 null(제한 없음),
+// 있으면 (입찰이 없으면 시작 가격, 있으면 현재 최고가) + 최대 변동 가격까지만 걸 수 있다.
+// 시작 가격을 크게 올려 최소 입찰 금액이 이 값을 넘으면 최소 입찰 금액을 그대로 상한으로 둔다.
+export const auctionNextMaxBid = (
+    auction: Pick<AuctionResponse, "start_price" | "min_increment" | "max_increment">,
+    highest: number | null | undefined,
+) => {
+    if (auction.max_increment == null) return null;
+    const base = highest == null ? auction.start_price : highest;
+    return Math.max(auctionNextMinBid(auction, highest), base + auction.max_increment);
+};
+
 // 이름 뒤에 학년·반을 붙인 표시용 라벨
 export const auctionUserLabel = (user: UserSummary | null | undefined, fallback = "알 수 없음") => {
     if (!user) return fallback;

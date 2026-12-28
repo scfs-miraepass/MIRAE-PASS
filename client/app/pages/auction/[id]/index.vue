@@ -5,7 +5,7 @@ import AuctionStatusPanel from "~/components/auction/detail/status.vue";
 import AuctionResult from "~/components/auction/detail/result.vue";
 import RankingList from "~/components/auction/detail/rankingList.vue";
 import BidForm from "~/components/auction/detail/bidForm.vue";
-import { auctionErrorMessage, auctionNextMinBid, isAuctionFinished } from "@/utils/auction";
+import { auctionErrorMessage, auctionNextMaxBid, auctionNextMinBid, isAuctionFinished } from "@/utils/auction";
 
 definePageMeta({
     permissions: [UserPermission.VIEW_AUCTION] as PermissionCondition,
@@ -57,14 +57,18 @@ watch(
 );
 
 const minBid = computed(() => (auction.value ? auctionNextMinBid(auction.value, highest.value) : 0));
+// 최대 변동 가격이 없으면 null(제한 없음)
+const maxBid = computed(() => (auction.value ? auctionNextMaxBid(auction.value, highest.value) : null));
 const step = computed(() => auction.value?.min_increment ?? 100);
 const bidAmount = ref<number>(0);
 const bidding = ref<boolean>(false);
 
+// 최고가 · 설정이 바뀌어 범위를 벗어나면 금액을 범위 안으로 맞춘다.
 watch(
-    minBid,
-    (value) => {
-        if (bidAmount.value < value) bidAmount.value = value;
+    [minBid, maxBid],
+    ([min, max]) => {
+        if (bidAmount.value < min) bidAmount.value = min;
+        if (max != null && bidAmount.value > max) bidAmount.value = max;
     },
     { immediate: true },
 );
@@ -72,9 +76,15 @@ watch(
 // 보유 포인트는 세션 값(최대 5분 전)으로 안내만 하고, 실제 판정은 서버가 한다.
 const myPoint = computed(() => (canJoin.value ? (session.value?.point ?? null) : null));
 const isValidBid = computed(
-    () => bidAmount.value >= minBid.value && bidAmount.value > 0 && (myPoint.value == null || bidAmount.value <= myPoint.value),
+    () =>
+        bidAmount.value >= minBid.value &&
+        bidAmount.value > 0 &&
+        (maxBid.value == null || bidAmount.value <= maxBid.value) &&
+        (myPoint.value == null || bidAmount.value <= myPoint.value),
 );
 const canBid = computed(() => canJoin.value && auction.value?.status === "In_Progress");
+// 입찰은 항상 최고가보다 높아야 하므로 1위가 곧 마지막 입찰자다. 1위인 동안은 다른 사람이 입찰할 때까지 다시 입찰할 수 없다.
+const isLeader = computed(() => myEntry.value?.rank === 1);
 
 const submitBid = async () => {
     if (!isValidBid.value) return;
@@ -123,10 +133,21 @@ const submitBid = async () => {
                 <p class="text-p2 font-bold">{{ myEntry.amount.toLocaleString() }}P</p>
             </div>
 
+            <div
+                v-if="canBid && isLeader"
+                class="rounded-2xl light:bg-default dark:bg-muted p-6 flex flex-col items-center text-center"
+            >
+                <UIcon name="i-ph-crown-simple-fill" class="text-h4 text-primary mb-2" />
+                <p class="text-p1 font-bold">지금 1위예요</p>
+                <p class="text-ui-p2 light:text-black/50 dark:text-white/50 mt-1">
+                    다른 사람이 입찰하면 다시 입찰할 수 있어요
+                </p>
+            </div>
             <BidForm
-                v-if="canBid"
+                v-else-if="canBid"
                 v-model:amount="bidAmount"
                 :min-bid="minBid"
+                :max-bid="maxBid"
                 :step="step"
                 :my-point="myPoint"
                 :is-valid="isValidBid"
