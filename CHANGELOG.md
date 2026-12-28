@@ -1,3 +1,10 @@
+# [1.24.0-dev.2](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-28)
+
+
+### Features
+
+* 포인트 경매 중계 화면을 로그인 없이 열 수 있도록 변경 ([#85](https://github.com/scfs-miraepass/MIRAE-PASS/issues/85)) ([0841611](https://github.com/scfs-miraepass/MIRAE-PASS/commit/0841611ef26829082b68be9e6ae66acaccc50974))
+
 # [1.24.0-dev.1](https://github.com/scfs-miraepass/MIRAE-PASS/compare/v1.23.0...v1.24.0-dev.1) (2026-12-28)
 
 
