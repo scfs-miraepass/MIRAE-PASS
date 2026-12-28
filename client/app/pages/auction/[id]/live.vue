@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AuctionRanking, AuctionResponse } from "@miraepass/api-client";
-import { auctionNextMinBid, auctionStatusLabel, isAuctionFinished } from "@/utils/auction";
+import { auctionNextMaxBid, auctionNextMinBid, auctionStatusLabel, isAuctionFinished } from "@/utils/auction";
 
 // 데스크탑 · 프로젝터용 중계(전광판) 화면. app.vue의 모바일 전용 · PWA 설치 게이트는 `allowDesktop` 메타로 건너뛴다.
 definePageMeta({
@@ -45,6 +45,7 @@ const visibleRanking = computed(() => rankingItems.value.slice(0, LIVE_RANK_LIMI
 const leader = computed(() => rankingItems.value[0] ?? null);
 const highest = computed(() => leader.value?.amount ?? auction.value?.highest_bid ?? null);
 const nextMinBid = computed(() => (auction.value ? auctionNextMinBid(auction.value, highest.value) : 0));
+const nextMaxBid = computed(() => (auction.value ? auctionNextMaxBid(auction.value, highest.value) : null));
 const finished = computed(() => isAuctionFinished(auction.value?.status));
 
 // 강조할 행: 종료 후에는 실제 낙찰자(포인트 부족으로 1위가 아닐 수 있음), 진행 중에는 1위
@@ -147,8 +148,12 @@ const classLabel = (item: (typeof rankingItems.value)[number]) =>
                             <span class="text-slate-500" v-else>입찰 없음</span>
                         </p>
                         <p class="mt-4 text-[17px] text-slate-400 leading-relaxed">
-                            다음 입찰 {{ nextMinBid.toLocaleString() }}P 이상<br />
-                            최소 변동 {{ auction.min_increment.toLocaleString() }}P
+                            다음 입찰 {{ nextMinBid.toLocaleString() }}P 이상<template v-if="nextMaxBid != null">
+                                ~ {{ nextMaxBid.toLocaleString() }}P</template
+                            ><br />
+                            최소 변동 {{ auction.min_increment.toLocaleString() }}P<template v-if="auction.max_increment != null">
+                                · 최대 변동 {{ auction.max_increment.toLocaleString() }}P</template
+                            >
                         </p>
                     </template>
                 </div>
