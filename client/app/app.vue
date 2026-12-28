@@ -12,11 +12,9 @@ const isKakao = computed<boolean>(() =>  /kakaotalk/i.test(userAgent || ''))
 const config = useRuntimeConfig()
 const route = useRoute()
 
-// 포인트 경매 중계(전광판) 화면과 거기서 넘어온 로그인 페이지는 데스크탑 브라우저 · PWA 미설치 상태에서도 열 수 있어야 한다.
+// 포인트 경매 중계(전광판) 화면은 데스크탑 브라우저 · PWA 미설치 상태에서도 열 수 있어야 한다.
 // (프로젝터에 띄우는 용도) 그 밖의 페이지는 기존대로 모바일 · PWA에서만 보여준다.
-const allowDesktop = computed(() =>
-    route.meta.allowDesktop === true || (route.path.startsWith('/login') && isAuctionLivePath(route.query.redirect))
-)
+const allowDesktop = computed(() => route.meta.allowDesktop === true)
 
 useHead({
     script: [

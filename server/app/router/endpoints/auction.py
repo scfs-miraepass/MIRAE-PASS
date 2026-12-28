@@ -189,19 +189,17 @@ async def create_auction(body: AuctionCreate, auth_data: LoginDep):
     responses=api_responses(
         {
             200: "경매 조회 성공",
-            401: "세션이 만료되었거나 유효하지 않음",
-            403: "권한이 없음",
             404: "경매 물품을 찾을 수 없음",
         }
     ),
     status_code=status.HTTP_200_OK,
     summary="경매 조회",
-    description="경매 물품 하나를 현재 최고가 · 입찰 수 · 낙찰자와 함께 가져옵니다.",
+    description=(
+        "경매 물품 하나를 현재 최고가 · 입찰 수 · 낙찰자와 함께 가져옵니다. "
+        "데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 볼 수 있습니다."
+    ),
 )
-async def get_auction(auction_id: int, auth_data: LoginDep):
-    user, _ = auth_data
-    _require(user, UserPermission.VIEW_AUCTION, "포인트 경매를 볼 권한이 없습니다.")
-
+async def get_auction(auction_id: int):
     auction = await _get_auction_or_404(auction_id, cache=True)
     return ResponseModel[AuctionResponse](success=True, data=await auction.to_response())
 
@@ -408,41 +406,34 @@ async def create_auction_bid(auction_id: int, body: AuctionBidCreate, auth_data:
     responses=api_responses(
         {
             200: "순위 조회 성공",
-            401: "세션이 만료되었거나 유효하지 않음",
-            403: "권한이 없음",
             404: "경매 물품을 찾을 수 없음",
         }
     ),
     status_code=status.HTTP_200_OK,
     summary="실시간 순위 조회",
-    description="입찰한 모든 유저를 금액 내림차순으로 가져옵니다. 유저마다 마지막(최고) 입찰 하나만 포함됩니다.",
+    description=(
+        "입찰한 모든 유저를 금액 내림차순으로 가져옵니다. 유저마다 마지막(최고) 입찰 하나만 포함됩니다. "
+        "데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 볼 수 있습니다."
+    ),
 )
-async def get_auction_ranking(auction_id: int, auth_data: LoginDep):
-    user, _ = auth_data
-    _require(user, UserPermission.VIEW_AUCTION, "포인트 경매를 볼 권한이 없습니다.")
-
+async def get_auction_ranking(auction_id: int):
     auction = await _get_auction_or_404(auction_id, cache=True)
     return ResponseModel[AuctionRanking](success=True, data=await auction.get_ranking())
 
 
 @router.websocket("/{auction_id}/ws")
-async def auction_websocket(websocket: WebSocket, auth_data: LoginDep, auction_id: int):
+async def auction_websocket(websocket: WebSocket, auction_id: int):
     """
     경매 정보와 실시간 순위를 전달하는 WebSocket. 연결 직후 `auction`, `ranking` 메시지를 한 번씩 보내고,
     이후 입찰 · 설정 변경 · 상태 변경이 있을 때마다 Pub/Sub으로 전파된 메시지를 그대로 전달합니다.
+    데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 연결할 수 있습니다.
     """
-    user, _ = auth_data
     await websocket.accept()
-    client.logs.service_auction.info(f"[WS] 연결 수락 - 경매 {auction_id} / {user.name}({user.id})")
-
-    if not user.has_permission(UserPermission.VIEW_AUCTION):
-        client.logs.service_auction.warning(f"[WS] 연결 거부(권한 없음) - 경매 {auction_id} / {user.name}({user.id})")
-        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
-        return
+    client.logs.service_auction.info(f"[WS] 연결 수락 - 경매 {auction_id}")
 
     auction = await client.get_auction(auction_id, cache=True)
     if auction is None:
-        client.logs.service_auction.warning(f"[WS] 연결 거부(경매 없음) - 경매 {auction_id} / {user.name}({user.id})")
+        client.logs.service_auction.warning(f"[WS] 연결 거부(경매 없음) - 경매 {auction_id}")
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
@@ -482,7 +473,7 @@ async def auction_websocket(websocket: WebSocket, auth_data: LoginDep, auction_i
             # 클라이언트가 보내는 메시지는 사용하지 않지만, 연결 종료를 감지하기 위해 계속 받는다.
             await websocket.receive_text()
     except WebSocketDisconnect:
-        client.logs.service_auction.info(f"[WS] 연결 종료 - 경매 {auction_id} / {user.name}({user.id})")
+        client.logs.service_auction.info(f"[WS] 연결 종료 - 경매 {auction_id}")
     finally:
         listener_task.cancel()
         await auction.unsubscribe(pubsub)

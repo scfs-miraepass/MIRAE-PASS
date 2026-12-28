@@ -6352,14 +6352,6 @@ export type GetAuctionData = {
 
 export type GetAuctionErrors = {
     /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
      * 경매 물품을 찾을 수 없음
      */
     404: ErrorResponse;
@@ -6631,14 +6623,6 @@ export type GetAuctionRankingData = {
 };
 
 export type GetAuctionRankingErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
     /**
      * 경매 물품을 찾을 수 없음
      */

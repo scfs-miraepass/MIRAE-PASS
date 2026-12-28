@@ -84,7 +84,7 @@ import { Callout, Steps } from 'nextra/components'
 
 | 권한 | 할 수 있는 일 | 기본 |
 | --- | --- | --- |
-| `VIEW_AUCTION` | 물품 목록 · 순위 · 중계 화면 보기 | 학생, 교사, 관리자 |
+| `VIEW_AUCTION` | 물품 목록 · 경매 화면 보기 (중계 화면은 로그인 없이 열림) | 학생, 교사, 관리자 |
 | `JOIN_AUCTION` | 입찰 (보기 포함) | 학생, 교사 |
 | `MANAGE_AUCTION` | 물품 등록 · 설정 변경 · 삭제, 경매 시작 · 종료 · 취소 | 관리자 |
 
@@ -93,8 +93,8 @@ import { Callout, Steps } from 'nextra/components'
 | 방법 | 경로 | 설명 | 필요한 권한 |
 | --- | --- | --- | --- |
 | `GET` | `/auction` | [경매 목록](#경매-목록) | `VIEW_AUCTION` |
-| `GET` | `/auction/{auction_id}` | [경매 조회](#경매-조회) | `VIEW_AUCTION` |
-| `GET` | `/auction/{auction_id}/ranking` | [실시간 순위 조회](#실시간-순위-조회) | `VIEW_AUCTION` |
+| `GET` | `/auction/{auction_id}` | [경매 조회](#경매-조회) | 없음 (로그인 불필요) |
+| `GET` | `/auction/{auction_id}/ranking` | [실시간 순위 조회](#실시간-순위-조회) | 없음 (로그인 불필요) |
 | `POST` | `/auction/{auction_id}/bid` | [입찰](#입찰) | `JOIN_AUCTION` |
 | `POST` | `/auction` | [물품 등록](#물품-등록) | `MANAGE_AUCTION` |
 | `PATCH` | `/auction/{auction_id}` | [설정 변경](#설정-변경) | `MANAGE_AUCTION` |
@@ -102,7 +102,12 @@ import { Callout, Steps } from 'nextra/components'
 | `POST` | `/auction/{auction_id}/start` | [경매 시작](#경매-시작) | `MANAGE_AUCTION` |
 | `POST` | `/auction/{auction_id}/close` | [경매 종료 (낙찰)](#경매-종료-낙찰) | `MANAGE_AUCTION` |
 | `POST` | `/auction/{auction_id}/cancel` | [경매 취소](#경매-취소) | `MANAGE_AUCTION` |
-| `WS` | `/auction/{auction_id}/ws` | [실시간 정보](#실시간-정보-websocket) | `VIEW_AUCTION` |
+| `WS` | `/auction/{auction_id}/ws` | [실시간 정보](#실시간-정보-websocket) | 없음 (로그인 불필요) |
+
+<Callout type="warning">
+    경매 조회 · 실시간 순위 조회 · 실시간 정보는 [중계(전광판) 화면](#중계전광판-화면)을 로그인 없이 띄울 수 있도록 **로그인 없이 열려 있습니다.**
+    물품 번호만 알면 누구나 입찰자와 낙찰자의 이름 · 학년 · 반 · 유저 종류 · 고유 ID와 입찰 금액 · 시각을 볼 수 있습니다.
+</Callout>
 
 ---
 
@@ -177,20 +182,19 @@ const req = await $API.getAuctionList({ query: { limit: 20, offset: 0 } })
 
 `GET /auction/{auction_id}` · SDK `getAuction`
 
-물품 하나의 정보를 현재 최고가 · 참여 수 · 낙찰자와 함께 가져옵니다.
+물품 하나의 정보를 현재 최고가 · 참여 수 · 낙찰자와 함께 가져옵니다. 로그인 없이 호출할 수 있습니다.
 
 **응답** `200` — [경매 정보](#경매-정보)
 
 | 오류 | 이유 |
 | --- | --- |
-| `403` | `VIEW_AUCTION` 권한이 없습니다. |
 | `404` | 물품이 없습니다. |
 
 ## 실시간 순위 조회
 
 `GET /auction/{auction_id}/ranking` · SDK `getAuctionRanking`
 
-[순위 정보](#순위-정보)를 가져옵니다. 화면을 처음 열 때나 WebSocket이 끊겼다 다시 연결되었을 때 사용합니다.
+[순위 정보](#순위-정보)를 가져옵니다. 화면을 처음 열 때나 WebSocket이 끊겼다 다시 연결되었을 때 사용합니다. 로그인 없이 호출할 수 있습니다.
 
 **응답** `200` — [순위 정보](#순위-정보)
 
@@ -344,7 +348,7 @@ WebSocket이 무엇인지는 [노래방 경매 문서](/api/karaoke#websocket이
 
 ### 연결하기
 
-로그인 쿠키가 있는 상태에서 연결하면 되며, SDK 함수는 없으므로 브라우저의 `WebSocket`을 직접 사용합니다.
+로그인 없이 연결할 수 있으며, SDK 함수는 없으므로 브라우저의 `WebSocket`을 직접 사용합니다.
 
 ```ts
 const protocol = location.protocol === "https:" ? "wss" : "ws"
@@ -364,7 +368,7 @@ ws.onmessage = (event) => {
 }
 ```
 
-권한이 없거나 물품이 없으면 서버가 연결을 끊습니다. (종료 코드 `1008`)
+물품이 없으면 서버가 연결을 끊습니다. (종료 코드 `1008`)
 
 ### 받는 메시지
 
@@ -386,5 +390,6 @@ ws.onmessage = (event) => {
 
 `client`의 `/auction/{auction_id}/live`는 데스크탑 · 프로젝터용 전광판 화면입니다. 현재 최고가, 1위, 상위 10명의 순위, 낙찰 결과를 큰 글씨로 보여줍니다.
 
-- `VIEW_AUCTION` 권한이 있는 계정(교사 등)으로 로그인해 엽니다. 관리자 화면의 물품 메뉴에서 **중계 화면 열기**로 바로 열 수 있습니다.
-- `client`는 원래 모바일 · PWA에서만 열리지만, 이 화면과 여기서 넘어온 로그인 페이지(`/login?redirect=/auction/{id}/live`)는 데스크탑 브라우저에서도 열립니다.
+- **로그인 없이** 주소만으로 열립니다. 관리자 화면의 물품 메뉴에서 **중계 화면 열기**로 주소를 바로 열 수 있습니다.
+- `client`는 원래 모바일 · PWA에서만 열리지만, 이 화면은 데스크탑 브라우저에서도 열립니다.
+- 주소로 바로 여는 화면이라 SSR을 끄고 브라우저에서만 그립니다. (`client/nuxt.config.ts`의 `routeRules`)

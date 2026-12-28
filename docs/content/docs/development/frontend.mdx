@@ -152,7 +152,7 @@ Nitro의 `routeRules` 프록시는 WebSocket을 중계하지 못하므로, `clie
 | `useSession()` | `composables/useSession.ts` | 로그인한 사용자 정보 (`localStorage`의 `session.user`) |
 | `useAuth()` | `composables/useAuth.ts` | 세션을 마지막으로 확인한 시각 |
 | `fetchSession()` | `composables/fetchSession.ts` | 서버에서 세션을 다시 받아 갱신 (중복 요청 방지) |
-| `auth.global.ts` | `middleware/` | 페이지 이동마다 로그인 여부 확인, 미로그인(`401`) 시 `/login`으로 이동 |
+| `auth.global.ts` | `middleware/` | 페이지 이동마다 로그인 여부 확인, 미로그인(`401`) 시 `/login`으로 이동 (포인트 경매 중계 화면 `/auction/{id}/live`는 제외) |
 
 - 로그인 상태에서는 세션 정보를 **5분** 동안 캐시하고, 지나면 페이지 이동 시 다시 확인합니다.
 - `useSession()`의 값은 최대 5분 전 값일 수 있습니다. 포인트처럼 정확해야 하는 값은 API로 직접 받아 오세요.

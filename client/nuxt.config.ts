@@ -138,6 +138,9 @@ export default defineNuxtConfig({
         '/admin/**': {
             proxy: process.env.NODE_ENV === 'production' ? 'http://admin:5234/**' : 'http://localhost:5234/**',
         },
+        // 포인트 경매 중계 화면은 주소로 바로 여는 페이지인데, SSR 중에는 SDK의 상대 경로(/api/) 요청이 실패해
+        // "경매를 찾을 수 없어요"가 그려지고 하이드레이션이 어긋난다. 실시간 데이터는 어차피 브라우저에서 받으므로 SSR을 끈다.
+        '/auction/:id/live': { ssr: false },
     },
 
     nitro: {

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// 중계 화면에서 넘어온 로그인이면 로그인 후 그 경로로 돌아간다. (redirect 쿼리)
-const loginRoute = useRoute();
 import { Motion } from "motion-v";
 import type { User } from "@miraepass/api-client";
 
@@ -141,7 +139,7 @@ const login = async () => {
         return;
     }
     resetLastFetched();
-    await navigateTo(loginRedirectTarget(loginRoute.query.redirect), { replace: true });
+    await navigateTo("/", { replace: true });
 };
 </script>
 

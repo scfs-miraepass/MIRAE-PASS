@@ -148,7 +148,7 @@ class UserPermission(IntFlag):
     """
 
     VIEW_AUCTION = 2**28
-    """포인트 경매 물품 목록 · 실시간 순위 · 중계 화면을 볼 수 있는 권한 (기본: 학생, 교사, 관리자)"""
+    """포인트 경매 물품 목록과 경매 화면을 볼 수 있는 권한 (기본: 학생, 교사, 관리자). 중계 화면은 로그인 없이 열립니다."""
 
     _JOIN_AUCTION = 2**29
     JOIN_AUCTION = _JOIN_AUCTION | VIEW_AUCTION

@@ -3,8 +3,8 @@ import type { AuctionRanking, AuctionResponse } from "@miraepass/api-client";
 import { auctionNextMaxBid, auctionNextMinBid, auctionStatusLabel, isAuctionFinished } from "@/utils/auction";
 
 // 데스크탑 · 프로젝터용 중계(전광판) 화면. app.vue의 모바일 전용 · PWA 설치 게이트는 `allowDesktop` 메타로 건너뛴다.
+// 프로젝터에 바로 띄울 수 있도록 로그인 없이 연다. (auth.global.ts가 이 경로를 건너뛰고, 쓰는 API도 로그인 없이 열려 있음)
 definePageMeta({
-    permissions: [UserPermission.VIEW_AUCTION] as PermissionCondition,
     layout: "live",
     allowDesktop: true,
 });
