@@ -1682,7 +1682,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 경매 조회
      *
-     * 경매 물품 하나를 현재 최고가 · 입찰 수 · 낙찰자와 함께 가져옵니다.
+     * 경매 물품 하나를 현재 최고가 · 입찰 수 · 낙찰자와 함께 가져옵니다. 데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 볼 수 있습니다.
      */
     public getAuction<ThrowOnError extends boolean = false>(options: Options<GetAuctionData, ThrowOnError>): RequestResult<GetAuctionResponses, GetAuctionErrors, ThrowOnError> {
         return (options.client ?? this.client).get<GetAuctionResponses, GetAuctionErrors, ThrowOnError>({
@@ -1798,7 +1798,7 @@ export class MiraepassApi extends HeyApiClient {
     /**
      * 실시간 순위 조회
      *
-     * 입찰한 모든 유저를 금액 내림차순으로 가져옵니다. 유저마다 마지막(최고) 입찰 하나만 포함됩니다.
+     * 입찰한 모든 유저를 금액 내림차순으로 가져옵니다. 유저마다 마지막(최고) 입찰 하나만 포함됩니다. 데스크탑 중계(전광판) 화면에서 쓰므로 로그인 없이 볼 수 있습니다.
      */
     public getAuctionRanking<ThrowOnError extends boolean = false>(options: Options<GetAuctionRankingData, ThrowOnError>): RequestResult<GetAuctionRankingResponses, GetAuctionRankingErrors, ThrowOnError> {
         return (options.client ?? this.client).get<GetAuctionRankingResponses, GetAuctionRankingErrors, ThrowOnError>({
