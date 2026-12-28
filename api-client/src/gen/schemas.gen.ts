@@ -214,6 +214,19 @@ export const AuctionCreateSchema = {
             title: 'Min Increment',
             description: '최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)',
             default: 100
+        },
+        max_increment: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    minimum: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Max Increment',
+            description: '최대 변동 가격 (한 번에 현재 최고가 + 이 금액까지만 입찰 가능, 생략하면 제한 없음)'
         }
     },
     type: 'object',
@@ -363,6 +376,18 @@ export const AuctionResponseSchema = {
             description: '최소 변동 가격 (다음 입찰은 현재 최고가 + 이 금액 이상)',
             default: 100
         },
+        max_increment: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Max Increment',
+            description: '최대 변동 가격 (한 번에 현재 최고가 + 이 금액까지만 입찰 가능, null이면 제한 없음)'
+        },
         winner_id: {
             anyOf: [
                 {
@@ -457,6 +482,7 @@ export const AuctionResponseSchema = {
         'status',
         'start_price',
         'min_increment',
+        'max_increment',
         'winner_id',
         'winning_amount',
         'created_at',
@@ -535,11 +561,24 @@ export const AuctionUpdateSchema = {
             ],
             title: 'Min Increment',
             description: '최소 변동 가격 (생략하면 유지)'
+        },
+        max_increment: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    minimum: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Max Increment',
+            description: '최대 변동 가격 (생략하면 유지, null을 보내면 제한 없음으로 바꿈)'
         }
     },
     type: 'object',
     title: 'AuctionUpdate',
-    description: '설정 변경 요청. 보낸 필드만 바뀝니다. `description`에 빈 문자열을 보내면 설명을 지웁니다.'
+    description: '설정 변경 요청. 보낸 필드만 바뀝니다.\n`description`에 빈 문자열을 보내면 설명을 지우고, `max_increment`에 null을 보내면 최대 변동 가격을 없앱니다.'
 } as const;
 
 export const ChangePasswordFormSchema = {
