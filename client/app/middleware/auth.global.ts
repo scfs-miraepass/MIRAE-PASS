@@ -14,6 +14,13 @@ export const authLog = (message: string, ...args: any[]) => {
 export default defineNuxtRouteMiddleware(async (to) => {
     if (import.meta.client) {
         authLog(`'${to.path}'으로 페이지 이동`);
+
+        // 포인트 경매 중계(전광판) 화면은 프로젝터에 바로 띄울 수 있도록 로그인 없이 연다.
+        if (isAuctionLivePath(to.path)) {
+            authLog("로그인 없이 여는 페이지, 통과");
+            return;
+        }
+
         const session = useSession();
         const { lastFetched } = useAuth();
         const now = Date.now();
@@ -27,7 +34,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 const req = await fetchSession();
                 if (req.response?.status === 401 && !to.path.startsWith("/login")) {
                     authLog("세션 만료, 로그인 페이지으로 이동시킵니다.");
-                    return navigateTo(loginPathFor(to.path), { replace: true });
+                    return navigateTo("/login", { replace: true });
                 }
                 if (req.error) {
                     authLog("일시적 오류로 갱신 실패, 기존 세션을 유지합니다.");
@@ -40,7 +47,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 authLog(
                     "이미 세션이 존재합니다. 메인 페이지으로 이동시킵니다.",
                 );
-                return navigateTo(loginRedirectTarget(to.query.redirect));
+                return navigateTo("/");
             }
             authLog(
                 `통과. ${(LOGIN_CACHE_TTL - (now - lastFetched.value)) / 1000}초 후 만료됨.`,
@@ -68,7 +75,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
                 authLog(
                     "이미 세션이 존재합니다. 메인 페이지으로 이동시킵니다.",
                 );
-                return navigateTo(loginRedirectTarget(to.query.redirect));
+                return navigateTo("/");
             }
             authLog("로그인 페이지 통과");
             return;
@@ -76,8 +83,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
         if (req.response?.status === 401) {
             authLog("세션 없습니다. 로그인 페이지으로 이동시킵니다.");
-            // 포인트 경매 중계 화면은 데스크탑에서 로그인 후 다시 돌아와야 하므로 경로를 남긴다.
-            return navigateTo(loginPathFor(to.path), { replace: true });
+            return navigateTo("/login", { replace: true });
         }
 
         if (req.error) {

@@ -45,14 +45,6 @@ export const auctionUserLabel = (user: UserSummary | null | undefined, fallback 
 export const auctionErrorMessage = (err: unknown, fallback = "요청을 처리하지 못했어요.") =>
     err && typeof err === "object" && "message" in err ? String((err as { message: unknown }).message) : fallback;
 
-// 데스크탑 중계 화면 경로. app.vue의 모바일 전용·PWA 설치 게이트와 로그인 후 이동에서 예외로 다룬다.
-export const AUCTION_LIVE_PATH = /^\/auction\/\d+\/live$/;
-export const isAuctionLivePath = (value: unknown): value is string =>
-    typeof value === "string" && AUCTION_LIVE_PATH.test(value);
-
-// 로그인이 필요해 `/login`으로 보낼 때, 중계 화면이면 로그인 후 돌아올 수 있도록 `redirect`를 붙인다.
-export const loginPathFor = (path: string) =>
-    isAuctionLivePath(path) ? `/login?redirect=${encodeURIComponent(path)}` : "/login";
-
-// 로그인 후 이동할 곳. 중계 화면 경로만 허용하고 그 밖의 값은 홈으로 보낸다. (열린 리다이렉트 방지)
-export const loginRedirectTarget = (redirect: unknown) => (isAuctionLivePath(redirect) ? redirect : "/");
+// 데스크탑 중계 화면 경로. 로그인 없이 열리는 화면이라 auth.global.ts에서 인증 검사를 건너뛴다.
+export const AUCTION_LIVE_PATH = /^\/auction\/\d+\/live\/?$/;
+export const isAuctionLivePath = (path: string) => AUCTION_LIVE_PATH.test(path);
